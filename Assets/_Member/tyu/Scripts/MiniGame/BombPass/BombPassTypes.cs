@@ -1,0 +1,61 @@
+using System;
+
+namespace HaemulBibim.Tyu.MiniGame.BombPass
+{
+    public enum BombPassPhase
+    {
+        Idle,
+        Countdown,
+        Playing,
+        RoundInterval,
+        Finished
+    }
+
+    [Serializable]
+    public struct BombPassConfig
+    {
+        public float CountdownDuration;
+        public float BombDuration;
+        public float RoundIntervalDuration;
+        public float PassCooldown;
+
+        public static BombPassConfig CreateDefault()
+        {
+            return new BombPassConfig
+            {
+                CountdownDuration = 3f,
+                BombDuration = 10f,
+                RoundIntervalDuration = 1.5f,
+                PassCooldown = 0.4f
+            };
+        }
+    }
+
+    public readonly struct BombPassRankingEntry
+    {
+        public int ParticipantId { get; }
+        public string DisplayName { get; }
+        public int Rank { get; }
+        public int EliminatedRound { get; }
+        public bool IsWinner => Rank == 1;
+
+        public BombPassRankingEntry(int participantId, string displayName, int rank, int eliminatedRound)
+        {
+            ParticipantId = participantId;
+            DisplayName = displayName;
+            Rank = rank;
+            EliminatedRound = eliminatedRound;
+        }
+    }
+
+    public struct BombPassTickResult
+    {
+        public bool PhaseChanged;
+        public bool HasElimination;
+        public int EliminatedParticipantId;
+        public int EliminatedRank;
+        public bool BombHolderChanged;
+        public int CurrentBombHolderId;
+        public bool MatchFinished;
+    }
+}

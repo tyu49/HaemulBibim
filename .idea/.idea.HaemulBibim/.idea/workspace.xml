@@ -11,10 +11,15 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Scenes/MainMenu.unity" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Scenes/MainMenu.unity.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/New Folder.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/New Folder/Test_BoardMap_Edited.unity" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/New Folder/Test_BoardMap_Edited.unity.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardTurnManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardTurnManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Utils/MoneyFormatter.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Utils/MoneyFormatter.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
