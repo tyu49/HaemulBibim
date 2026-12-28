@@ -2,11 +2,14 @@ using System;
 using System.Collections;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 
 public class Boss : MonoBehaviour
 {
     [SerializeField] private Transform[] _moveTrm;
+
+    [SerializeField, Range(0, 100)] private float _gauge;
     
     [SerializeField] private float _speed; // 속도
     [SerializeField] private float _distanceTime; // 가는데 걸리는 시간
@@ -23,7 +26,10 @@ public class Boss : MonoBehaviour
         
         if (target != null)
         {
-            
+            if (Keyboard.current.tKey.wasPressedThisFrame)
+            {
+                
+            }
         }
     }
 
