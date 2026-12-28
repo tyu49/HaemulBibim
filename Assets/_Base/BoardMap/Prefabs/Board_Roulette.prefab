@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1804972916975614500
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 895557966863923603, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8635511895999067808, guid: 6d8c4799a3aa8be4c9ef5d42c01c8954, type: 3}
+    - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 603050ecbe5540148ad3bf19d604af5d, type: 2}
+    - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8223f632dbedb5842a04ebbc0c67df55, type: 2}
+    - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c32d0ad9270df9c4b8fb3e6c5cc4ddd0, type: 2}
+    - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c50b9bedb2bdbe24ea62f202343b53ce, type: 2}
+    - target: {fileID: 3497504706615225484, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_Name
+      value: Board_Roulette
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -16.97
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.63
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -34.931244
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4306130279409317430, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4356386896775603514, guid: a18be35298a269641bb388882739807c, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -8635511895999067808, guid: 6d8c4799a3aa8be4c9ef5d42c01c8954, type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a18be35298a269641bb388882739807c, type: 3}

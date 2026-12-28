@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0143e23bbe79c9c498062414356a8c19, type: 3}
   m_Name: Event_SpendMoney_Tax
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
-  eventName: "\uC138\uAE08"
+  eventName: "세금"
   description: 
-  eventImage: {fileID: 0}
+  eventImage: {fileID: 21300000, guid: 6fb214b9181035f4aba7f670dbf0fb4f, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
   amount: 5000
   statType: 0

@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0143e23bbe79c9c498062414356a8c19, type: 3}
   m_Name: Event_EarnMoney_PartTimeJob
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
-  eventName: "\uC54C\uBC14"
+  eventName: "편의점 알바"
   description: 
-  eventImage: {fileID: 0}
+  eventImage: {fileID: 21300000, guid: eec8aed91da4b984ba68febb6f15d0fe, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 10000
   statType: 0
