@@ -1,158 +1,405 @@
+using System;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using Random = UnityEngine.Random;
 
-    namespace _Member.WSH._01.Scripts
+namespace WSH._01.Scripts
+{
+    public enum GamePhase
     {
-        public class GameManager : MonoBehaviour
+        Waiting,
+        TurnStart,
+        EventRunning,
+        TurnEnd,
+        RoundEnd,
+        GameOver
+    }
+
+    public enum PlayerRunState
+    {
+        Active,
+        Finished,
+        Bankrupt,
+        Dead
+    }
+
+    public struct GameEventResult
+    {
+        public int MoneyDelta;
+        public bool IsFinished;
+        public bool IsBankrupt;
+        public bool IsDead;
+    }
+
+    public class GameManager : MonoBehaviour
+    {
+        [SerializeField] private CinemachineCamera _cinemachineCamera;
+
+        [SerializeField] private GameObject _playerPrefab;
+
+        [SerializeField] private Transform _playerParent;
+
+        [SerializeField] private int _defaultPlayerCount = 4;
+
+        [SerializeField] private int _startingMoney = 1000000;
+
+        public int _currentPlayer = 0; // 현재 플레이어 차례
+        public int _playerCount = 0; // 플레이어 수
+        public int _isLivePlayer = 0; // 진행 중인(Active) 플레이어 수
+
+        public Player[] _players;
+        public Player[] Players => _players;
+        public PlayerRunState[] _playerStates;
+
+        public GamePhase CurrentPhase { get; private set; } = GamePhase.Waiting;
+        public int CurrentRound { get; private set; } = 1;
+
+        public event Action<GamePhase> OnPhaseChanged;
+        public event Action<int> OnRoundChanged;
+        public event Action<int, Player> OnTurnChanged;
+        public event Action<int, PlayerRunState> OnPlayerStateChanged;
+        public event Action<Player, Action<GameEventResult>> OnEventRequested;
+        public event Action<Player[], PlayerRunState[]> OnGameEnded;
+
+        public static GameManager Instance;
+
+        private bool _awaitingEventResult;
+
+        private void Awake()
         {
-            [SerializeField] private CinemachineCamera _cinemachineCamera;
-        
-            [SerializeField] private GameObject _playerPrefab;
-        
-            [SerializeField] private Transform _playerParent;
-
-            [SerializeField] private int _diceValue = 0;
-            [SerializeField] private int _currentPlayer = 0; // 현재 플레이어 차례
-            [SerializeField] private int _playerCount = 0; // 플레이어 수
-            [SerializeField] private int _isLivePlayer = 0; // 살아있는 플레이어 수
-
-            [SerializeField] private int[] _path = new int[] { };
-
-            public Player[] Players { get; private set; }
-        
-            public static GameManager Instance;
-        
-            private void Awake()
+            if (Instance != null && Instance != this)
             {
-                if (Instance == null)
-                    Instance = this;
-            
-                Setting(4);
+                Destroy(gameObject);
+                return;
             }
 
-            public void Setting(int playerCount)
-            {
-                _playerCount = playerCount;
-                _isLivePlayer = _playerCount;
-                Players = new Player[_playerCount];
-                _currentPlayer = 0;
+            Instance = this;
+            Setting(_defaultPlayerCount);
+        }
 
-                if (_playerPrefab == null)
-                    return;
-            
-                for (int i = 0; i < _playerCount; i++)
+        public void Setting(int playerCount)
+        {
+            _playerCount = Mathf.Clamp(playerCount, 1, 4);
+            _players = new Player[_playerCount];
+            _playerStates = new PlayerRunState[_playerCount];
+            _currentPlayer = 0;
+            CurrentRound = 1;
+            _awaitingEventResult = false;
+
+            for (int i = 0; i < _playerCount; i++)
+            {
+                _playerStates[i] = PlayerRunState.Active;
+            }
+
+            RecountActivePlayers();
+
+            if (_playerPrefab == null)
+            {
+                SetPhase(GamePhase.Waiting);
+                return;
+            }
+
+            for (int i = 0; i < _playerCount; i++)
+            {
+                GameObject player = Instantiate(_playerPrefab, _playerParent);
+                _players[i] = player.GetComponent<Player>();
+                if (_players[i] != null)
                 {
-                    GameObject player = Instantiate(_playerPrefab, _playerParent);
-                    Players[i] = player.GetComponent<Player>();
+                    _players[i].InitializeMoney(_startingMoney);
                 }
             }
 
-            private void Update()
+            StartTurn();
+        }
+
+        private void Update()
+        {
+            if (Keyboard.current == null)
+                return;
+
+            if (Keyboard.current.tKey.wasPressedThisFrame)
             {
-                if (Keyboard.current.tKey.wasPressedThisFrame)
+                if (CurrentPhase == GamePhase.TurnStart)
                 {
-                    _currentPlayer++;
-                    ChangeTurn();
+                    RequestEvent();
                 }
-            }
-
-            #region 카메라 관련 매서드
-
-            public void ChangeView()
-            { 
-                switch (_currentPlayer)
+                else if (CurrentPhase == GamePhase.EventRunning)
                 {
-                    case 0:
-                        _cinemachineCamera.Follow = Players[0].transform;
-                        break;
-                    case 1:
-                        _cinemachineCamera.Follow = Players[1].transform;
-                        break;
-                    case 2:
-                        _cinemachineCamera.Follow = Players[2].transform;
-                        break;
-                    case 3:
-                        _cinemachineCamera.Follow = Players[3].transform;
-                        break;
-                    default:
-                        break;
+                    ReceiveEventResult(default);
                 }
-            }
-        
-            #endregion
-
-            #region 돈 관련 메서드
-
-            public void ChangeMoney(int amount, Player player)
-            {
-                player.MyWallet.Money += amount;
-            }
-        
-            #endregion
-
-            #region 주사위
-
-            void RollDice()
-            {
-                _diceValue = Random.Range(1, 7);
-                _path[_currentPlayer] += _diceValue;
-            }
-
-            #endregion
-
-            public void ChangeTurn()
-            {
-                if (AllDiePlayer()) // 다 죽으면 게임 종료
-                    GameEnd();
-            
-                TurnCheck(); // 현재 턴 사람이 죽었을 경우 => 다음 턴으로 넘기기
-
-                ChangeView();
-            }
-        
-            void DeadPlayer()
-            {
-                _isLivePlayer--;
-            }
-
-            bool AllDiePlayer() // 다 죽었을 경우
-            {
-                if (_isLivePlayer <= 0)
-                    return true;
-
-                return false;
-            }
-        
-            void TurnCheck()
-            {
-                while (true)
-                {
-                    if (AllDiePlayer())
-                    {
-                        GameEnd();
-                        return;
-                    }
-                
-                    if (_playerCount <= _currentPlayer) // 현재 할 플레이어 차례가 플레이어 수를 넘길 경우 4 <= 4
-                    {
-                        _currentPlayer = 0;
-                    }
-                
-                    if (!Players[_currentPlayer].gameObject.activeSelf) // 현재 턴 플레이어가 죽어 있을 때.
-                    {
-                        _currentPlayer++;
-                        continue;
-                    }
-
-                    break;
-                }
-            }
-
-            public void GameEnd()
-            {
-            
             }
         }
+
+        #region 카메라 관련 매서드
+
+        public void ChangeView()
+        {
+            if (_cinemachineCamera == null || _players == null)
+                return;
+
+            if (_currentPlayer < 0 || _currentPlayer >= _players.Length)
+                return;
+
+            Player target = _players[_currentPlayer];
+            if (target == null)
+                return;
+
+            _cinemachineCamera.Follow = target.transform;
+        }
+
+        #endregion
+
+        #region 돈 관련 메서드
+
+        public void ChangeMoney(int amount, Player player)
+        {
+            if (player == null || player.MyWallet == null)
+            {
+                Debug.LogWarning("Player 또는 Wallet이 초기화되지 않았습니다.");
+                return;
+            }
+
+            player.MyWallet.Money += amount;
+        }
+
+        #endregion
+
+        #region 이벤트 흐름
+
+        public void RequestEvent()
+        {
+            if (CurrentPhase != GamePhase.TurnStart)
+                return;
+
+            Player current = GetCurrentPlayer();
+            if (current == null || !IsPlayerActive(_currentPlayer))
+            {
+                ChangeTurn();
+                return;
+            }
+
+            _awaitingEventResult = true;
+            SetPhase(GamePhase.EventRunning);
+
+            if (OnEventRequested == null)
+            {
+                Debug.LogWarning("OnEventRequested 구독자가 없습니다. 빈 결과로 턴을 진행합니다.");
+                ReceiveEventResult(default);
+                return;
+            }
+
+            OnEventRequested.Invoke(current, ReceiveEventResult);
+        }
+
+        public void ReceiveEventResult(GameEventResult result)
+        {
+            if (CurrentPhase != GamePhase.EventRunning || !_awaitingEventResult)
+                return;
+
+            _awaitingEventResult = false;
+            ApplyEventResult(_currentPlayer, result);
+            CompleteTurn();
+        }
+
+        private void ApplyEventResult(int playerIndex, GameEventResult result)
+        {
+            Player player = GetPlayer(playerIndex);
+
+            if (result.MoneyDelta != 0)
+            {
+                ChangeMoney(result.MoneyDelta, player);
+            }
+
+            if (result.IsDead)
+            {
+                SetPlayerState(playerIndex, PlayerRunState.Dead);
+            }
+            else if (result.IsBankrupt)
+            {
+                SetPlayerState(playerIndex, PlayerRunState.Bankrupt);
+            }
+            else if (result.IsFinished)
+            {
+                SetPlayerState(playerIndex, PlayerRunState.Finished);
+            }
+        }
+
+        #endregion
+
+        #region 턴 / 라운드 / 상태 관리
+
+        private void StartTurn()
+        {
+            if (AllDiePlayer())
+            {
+                GameEnd();
+                return;
+            }
+
+            ChangeView();
+            SetPhase(GamePhase.TurnStart);
+            OnTurnChanged?.Invoke(_currentPlayer, GetCurrentPlayer());
+        }
+
+        private void CompleteTurn()
+        {
+            SetPhase(GamePhase.TurnEnd);
+
+            if (AllDiePlayer())
+            {
+                GameEnd();
+                return;
+            }
+
+            ChangeTurn();
+        }
+
+        public void ChangeTurn()
+        {
+            if (AllDiePlayer())
+            {
+                GameEnd();
+                return;
+            }
+
+            bool wrappedRound = MoveToNextActivePlayer();
+            if (AllDiePlayer())
+            {
+                GameEnd();
+                return;
+            }
+
+            if (wrappedRound)
+            {
+                CompleteRound();
+            }
+
+            StartTurn();
+        }
+
+        private bool MoveToNextActivePlayer()
+        {
+            if (_playerCount <= 0 || _playerStates == null)
+                return false;
+
+            bool wrapped = false;
+            int checkedCount = 0;
+
+            while (checkedCount < _playerCount)
+            {
+                _currentPlayer++;
+                if (_currentPlayer >= _playerCount)
+                {
+                    _currentPlayer = 0;
+                    wrapped = true;
+                }
+
+                checkedCount++;
+
+                if (IsPlayerActive(_currentPlayer))
+                    return wrapped;
+            }
+
+            return wrapped;
+        }
+
+        private void CompleteRound()
+        {
+            SetPhase(GamePhase.RoundEnd);
+            CurrentRound++;
+            OnRoundChanged?.Invoke(CurrentRound);
+        }
+
+        public void SetPlayerState(int playerIndex, PlayerRunState newState)
+        {
+            if (_playerStates == null || playerIndex < 0 || playerIndex >= _playerStates.Length)
+                return;
+
+            if (_playerStates[playerIndex] == newState)
+                return;
+
+            _playerStates[playerIndex] = newState;
+            RecountActivePlayers();
+            OnPlayerStateChanged?.Invoke(playerIndex, newState);
+        }
+
+        public bool IsPlayerActive(int playerIndex)
+        {
+            if (_players == null || _playerStates == null)
+                return false;
+
+            if (playerIndex < 0 || playerIndex >= _playerCount)
+                return false;
+
+            if (_players[playerIndex] != null && !_players[playerIndex].gameObject.activeSelf)
+                return false;
+
+            return _playerStates[playerIndex] == PlayerRunState.Active;
+        }
+
+        public bool IsSpectating(int playerIndex)
+        {
+            return !IsPlayerActive(playerIndex);
+        }
+
+        public Player GetCurrentPlayer()
+        {
+            return GetPlayer(_currentPlayer);
+        }
+
+        private Player GetPlayer(int playerIndex)
+        {
+            if (_players == null || playerIndex < 0 || playerIndex >= _players.Length)
+                return null;
+
+            return _players[playerIndex];
+        }
+
+        private void RecountActivePlayers()
+        {
+            int count = 0;
+            if (_playerStates != null)
+            {
+                for (int i = 0; i < _playerStates.Length; i++)
+                {
+                    if (_playerStates[i] == PlayerRunState.Active)
+                        count++;
+                }
+            }
+
+            _isLivePlayer = count;
+        }
+
+        void DeadPlayer()
+        {
+            SetPlayerState(_currentPlayer, PlayerRunState.Dead);
+        }
+
+        bool AllDiePlayer() // 진행 중인 플레이어가 없을 경우
+        {
+            RecountActivePlayers();
+            return _isLivePlayer <= 0;
+        }
+
+        private void SetPhase(GamePhase phase)
+        {
+            if (CurrentPhase == phase)
+                return;
+
+            CurrentPhase = phase;
+            OnPhaseChanged?.Invoke(phase);
+        }
+
+        public void GameEnd()
+        {
+            if (CurrentPhase == GamePhase.GameOver)
+                return;
+
+            _awaitingEventResult = false;
+            SetPhase(GamePhase.GameOver);
+            OnGameEnded?.Invoke(_players, _playerStates);
+        }
+
+        #endregion
     }
+}

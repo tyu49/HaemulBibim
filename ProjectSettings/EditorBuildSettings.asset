@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/BoardGameRelayLobby/Scenes/Lobby.unity
     guid: e948df3af1351661d639d1b4827efcd5
   - enabled: 1
+    path: Assets/Scenes/New Folder/Test_BoardMap_Edited.unity
+    guid: 774ec2ed311ef924fa2711d6d590828e
+  - enabled: 0
     path: Assets/BoardGameRelayLobby/Scenes/GameScene.unity
     guid: 1d59572cb4250b2996cc3ab6953b0481
   - enabled: 1

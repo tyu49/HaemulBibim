@@ -15,7 +15,8 @@ namespace HaemulBibim.Board
         Rolling,      // 주사위 연출
         Moving,       // 말 이동 연출
         ChooseBranch, // 갈림길 선택 대기
-        TurnEnd       // 도착 후 짧은 여운
+        TurnEnd,      // 도착 후 짧은 여운
+        MapChange     // 다음 맵으로 넘어가는 컷신
     }
 
     public struct BoardTurnPlayer : INetworkSerializable, IEquatable<BoardTurnPlayer>
@@ -46,7 +47,12 @@ namespace HaemulBibim.Board
     {
         public const int MaxPlayers = 4;
 
-        [SerializeField] private BoardGraph graph;
+        [Header("맵 (수명 순서대로)")]
+        [SerializeField] private BoardEraMap[] maps = new BoardEraMap[0];
+        [Tooltip("한 맵에서 진행하는 라운드 수. 다 지나면 다음 맵으로 바뀌고, 마지막 맵은 계속 이어진다.")]
+        [SerializeField, Min(1)] private int roundsPerMap = 12;
+        [Tooltip("처음 시작할 맵 번호. 0이면 첫 맵이다. 테스트할 때 바꿔 쓴다.")]
+        [SerializeField, Min(0)] private int startMap;
 
         [Header("시간(초)")]
         [SerializeField] private float turnStartSeconds = 1.5f;
@@ -55,6 +61,9 @@ namespace HaemulBibim.Board
         [SerializeField] private float turnEndSeconds = 0.9f;
         [SerializeField] private float rollingTimeoutSeconds = 8f;
         [SerializeField] private float movingTimeoutPerTile = 1.2f;
+        [SerializeField] private float mapChangeTimeoutSeconds = 60f;
+        [SerializeField] private float loadingTimeoutSeconds = 15f;
+        [SerializeField] private float minLoadingSeconds = 1.2f;
 
         public readonly NetworkVariable<BoardTurnPhase> Phase = new NetworkVariable<BoardTurnPhase>();
         public readonly NetworkVariable<ulong> ActiveClientId = new NetworkVariable<ulong>();
@@ -63,6 +72,11 @@ namespace HaemulBibim.Board
         /// <summary>같은 눈이 나와서 한 번 더 굴리는 차례인지.</summary>
         public readonly NetworkVariable<bool> IsExtraRoll = new NetworkVariable<bool>();
         public readonly NetworkVariable<double> Deadline = new NetworkVariable<double>();
+        public readonly NetworkVariable<bool> IsLoading = new NetworkVariable<bool>();
+        public readonly NetworkVariable<int> LoadedCount = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> ExpectedCount = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> MapIndex = new NetworkVariable<int>();
+        public readonly NetworkVariable<int> MapStartRound = new NetworkVariable<int>(1);
 
         public NetworkList<BoardTurnPlayer> Players { get; private set; }
 
@@ -71,14 +85,21 @@ namespace HaemulBibim.Board
         public event Action<ulong, int, int, int, int> RollStarted;
         /// <summary>움직이는 사람, 밟을 칸들, 주사위 합, 출발 시점의 남은 칸, 보고 번호</summary>
         public event Action<ulong, int[], int, int, int> MoveStarted;
+        public event Action<int, int> MapChangeStarted;
 
         private readonly HashSet<ulong> reported = new HashSet<ulong>();
+        private readonly HashSet<ulong> loadedClients = new HashSet<ulong>();
         private BoardMoveRules rules;
         private int sequence;
         private int total;
-        private bool autoStart;
+        private bool autoStart, forceNextMap;
+        private double minLoadUntil;
 
-        public BoardGraph Graph => graph;
+        public IReadOnlyList<BoardEraMap> Maps => maps;
+        public int StartMap => maps.Length == 0 ? 0 : Mathf.Clamp(startMap, 0, maps.Length - 1);
+        public int RoundsPerMap => roundsPerMap;
+        public int RoundInMap => Round.Value - MapStartRound.Value + 1;
+        public bool HasNextMap => MapIndex.Value + 1 < maps.Length;
         public bool IsMyTurn => IsSpawned && Phase.Value != BoardTurnPhase.Waiting && ActiveClientId.Value == NetworkManager.LocalClientId;
         public float RemainingSeconds => IsSpawned ? Mathf.Max(0f, (float)(Deadline.Value - NetworkManager.ServerTime.Time)) : 0f;
 
@@ -96,18 +117,32 @@ namespace HaemulBibim.Board
             ActiveClientId.OnValueChanged += OnActiveChanged;
             Round.OnValueChanged += OnNumberChanged;
             Remaining.OnValueChanged += OnNumberChanged;
+            MapIndex.OnValueChanged += OnNumberChanged;
+            MapStartRound.OnValueChanged += OnNumberChanged;
+            IsLoading.OnValueChanged += OnBoolChanged;
+            LoadedCount.OnValueChanged += OnNumberChanged;
+            ExpectedCount.OnValueChanged += OnNumberChanged;
             Players.OnListChanged += OnPlayersChanged;
 
             if (IsServer)
             {
+                MapIndex.Value = StartMap;
+                BoardGraph graph = maps[StartMap].Graph;
                 rules = new BoardMoveRules(graph.BuildLinks(), graph.StartIndex, Environment.TickCount);
                 NetworkManager.OnClientConnectedCallback += OnClientConnected;
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
                 RefreshWaitingPlayers();
 
-                // 로비를 거쳐 왔으면 버튼 없이 바로 시작한다.
                 autoStart = LobbyNetworkState.Instance != null;
-                if (autoStart) Deadline.Value = NetworkManager.ServerTime.Time + 1.5d;
+                if (autoStart)
+                {
+                    loadedClients.Clear();
+                    LoadedCount.Value = 0;
+                    ExpectedCount.Value = Mathf.Max(1, NetworkManager.ConnectedClientsIds.Count);
+                    IsLoading.Value = true;
+                    minLoadUntil = NetworkManager.ServerTime.Time + minLoadingSeconds;
+                    Deadline.Value = NetworkManager.ServerTime.Time + loadingTimeoutSeconds;
+                }
             }
 
             StateChanged?.Invoke();
@@ -119,6 +154,11 @@ namespace HaemulBibim.Board
             ActiveClientId.OnValueChanged -= OnActiveChanged;
             Round.OnValueChanged -= OnNumberChanged;
             Remaining.OnValueChanged -= OnNumberChanged;
+            MapIndex.OnValueChanged -= OnNumberChanged;
+            MapStartRound.OnValueChanged -= OnNumberChanged;
+            IsLoading.OnValueChanged -= OnBoolChanged;
+            LoadedCount.OnValueChanged -= OnNumberChanged;
+            ExpectedCount.OnValueChanged -= OnNumberChanged;
             Players.OnListChanged -= OnPlayersChanged;
 
             if (IsServer)
@@ -158,6 +198,30 @@ namespace HaemulBibim.Board
             if (finishedSequence == sequence) reported.Add(rpc.Receive.SenderClientId);
         }
 
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void ReportSceneLoadedRpc(RpcParams rpc = default)
+        {
+            if (!IsServer || Phase.Value != BoardTurnPhase.Waiting) return;
+            loadedClients.Add(rpc.Receive.SenderClientId);
+            ExpectedCount.Value = Mathf.Max(ExpectedCount.Value, NetworkManager.ConnectedClientsIds.Count);
+            LoadedCount.Value = loadedClients.Count;
+        }
+
+        private bool AllLoaded()
+        {
+            if (NetworkManager == null || NetworkManager.ConnectedClientsIds.Count == 0)
+                return false;
+
+            for (int i = 0; i < NetworkManager.ConnectedClientsIds.Count; i++)
+            {
+                if (!loadedClients.Contains(NetworkManager.ConnectedClientsIds[i]))
+                    return false;
+            }
+            return true;
+        }
+
+        private void OnBoolChanged(bool _, bool __) => StateChanged?.Invoke();
+
         private bool IsActiveSender(RpcParams rpc) => rules.Active != null && rules.Active.ClientId == rpc.Receive.SenderClientId;
 
         // ---------- 서버 → 전원 (일회성 연출) ----------
@@ -170,6 +234,9 @@ namespace HaemulBibim.Board
         private void PlayMoveRpc(ulong actor, int[] path, int diceTotal, int stepsLeft, int id) =>
             MoveStarted?.Invoke(actor, path, diceTotal, stepsLeft, id);
 
+        [Rpc(SendTo.ClientsAndHost)]
+        private void PlayMapChangeRpc(int map, int id) => MapChangeStarted?.Invoke(map, id);
+
         // ---------- 서버 상태 머신 ----------
 
         private void Update()
@@ -180,7 +247,11 @@ namespace HaemulBibim.Board
             switch (Phase.Value)
             {
                 case BoardTurnPhase.Waiting:
-                    if (autoStart && expired) BeginMatch();
+                    if (autoStart && NetworkManager.ServerTime.Time >= minLoadUntil && (expired || AllLoaded()))
+                    {
+                        IsLoading.Value = false;
+                        BeginMatch();
+                    }
                     break;
                 case BoardTurnPhase.TurnStart:
                     if (expired) Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
@@ -205,6 +276,9 @@ namespace HaemulBibim.Board
                         StartTurn(extra);
                     }
                     break;
+                case BoardTurnPhase.MapChange:
+                    if (expired || AllReported()) StartTurn();
+                    break;
             }
         }
 
@@ -218,7 +292,11 @@ namespace HaemulBibim.Board
             if (ids.Count == 0) return;
 
             rules.Begin(ids);
-            StartTurn();
+            MapStartRound.Value = rules.Round;
+            Round.Value = rules.Round;
+
+            EnterPresentation(BoardTurnPhase.MapChange, mapChangeTimeoutSeconds);
+            PlayMapChangeRpc(MapIndex.Value, sequence);
         }
 
         private void StartTurn(bool extraRoll = false)
@@ -229,11 +307,42 @@ namespace HaemulBibim.Board
                 return;
             }
 
+            if (HasNextMap && (forceNextMap || rules.Round - MapStartRound.Value >= roundsPerMap))
+            {
+                ChangeMap();
+                return;
+            }
+
             ActiveClientId.Value = rules.Active.ClientId;
             Round.Value = rules.Round;
             Remaining.Value = 0;
             IsExtraRoll.Value = extraRoll;
             Enter(BoardTurnPhase.TurnStart, turnStartSeconds);
+        }
+
+        private void ChangeMap()
+        {
+            forceNextMap = false;
+            int map = MapIndex.Value + 1;
+            BoardGraph graph = maps[map].Graph;
+            rules.ChangeBoard(graph.BuildLinks(), graph.StartIndex);
+            foreach (BoardMoveRules.Player player in rules.Players) SyncTile(player);
+
+            MapIndex.Value = map;
+            MapStartRound.Value = rules.Round;
+            Round.Value = rules.Round;
+            Remaining.Value = 0;
+            EnterPresentation(BoardTurnPhase.MapChange, mapChangeTimeoutSeconds);
+            PlayMapChangeRpc(map, sequence);
+        }
+
+        [ContextMenu("다음 맵으로 (테스트, Play 중 방장만)")]
+        public void SkipToNextMap()
+        {
+            if (!IsSpawned || !IsServer || !HasNextMap || Phase.Value == BoardTurnPhase.Waiting || Phase.Value == BoardTurnPhase.MapChange) return;
+
+            forceNextMap = true;
+            if (Phase.Value == BoardTurnPhase.TurnStart || Phase.Value == BoardTurnPhase.WaitForRoll) StartTurn();
         }
 
         private void Roll()
@@ -312,7 +421,7 @@ namespace HaemulBibim.Board
                 {
                     ClientId = id,
                     Name = new FixedString64Bytes(FindLobbyName(id) ?? $"플레이어 {slot + 1}"),
-                    Tile = graph.StartIndex,
+                    Tile = maps[MapIndex.Value].Graph.StartIndex,
                     Slot = (byte)slot
                 });
             }
@@ -340,7 +449,9 @@ namespace HaemulBibim.Board
             for (int i = Players.Count - 1; i >= 0; i--)
                 if (Players[i].ClientId == id) Players.RemoveAt(i);
 
-            if (Phase.Value != BoardTurnPhase.Waiting && rules.Remove(id)) StartTurn();
+            if (Phase.Value == BoardTurnPhase.Waiting || !rules.Remove(id)) return;
+
+            if (Phase.Value != BoardTurnPhase.MapChange || rules.Active == null) StartTurn();
         }
 
         private void OnPhaseChanged(BoardTurnPhase _, BoardTurnPhase __) => StateChanged?.Invoke();

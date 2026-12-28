@@ -210,8 +210,22 @@ namespace HaemulBibim.Board
             if (LobbyNetworkState.Instance == null || !LobbyNetworkState.Instance.IsSpawned)
                 return;
 
+            if (startGameButton != null)
+                startGameButton.interactable = false;
+            if (readyToggleButton != null)
+                readyToggleButton.interactable = false;
+            if (startRequirementText != null)
+            {
+                startRequirementText.text = "게임 맵 로딩 중... 잠시만 기다려 주세요.";
+                startRequirementText.color = BoardGameUITheme.AccentAmber;
+            }
+
             if (!LobbyNetworkState.Instance.StartGameAsHost(out string reason))
             {
+                if (startGameButton != null)
+                    startGameButton.interactable = true;
+                if (readyToggleButton != null)
+                    readyToggleButton.interactable = true;
                 if (startRequirementText != null)
                 {
                     startRequirementText.text = reason;
