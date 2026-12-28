@@ -11,13 +11,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
+      <change afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork.cs.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/WSHScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/WSHScene.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -41,6 +39,7 @@
 }</component>
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.ai.assistant@b3e9736707ce/Modules/Unity.AI.Toolkit.Accounts/Services/States/ApiAccessibleState.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
