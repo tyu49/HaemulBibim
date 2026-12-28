@@ -11,104 +11,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/indexLayout.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Readme.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Readme.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/DefaultVolumeProfile.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/DefaultVolumeProfile.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/InputSystem_Actions.inputactions" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/InputSystem_Actions.inputactions.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Lit2DSceneTemplate.scenetemplate" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Lit2DSceneTemplate.scenetemplate.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/PhysicsCoreSettings2D.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/PhysicsCoreSettings2D.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Renderer2D.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Renderer2D.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Scenes.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Scenes/URP2DSceneTemplate.unity" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/Scenes/URP2DSceneTemplate.unity.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/UniversalRP.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/UniversalRP.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/Settings/UniversalRenderPipelineGlobalSettings.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/DataInspector.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/DataInspector.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/DatabaseInspector.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/DatabaseInspector.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/ModuleInspector.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/ModuleInspector.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/PreviewTransport.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/PreviewTransport.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/SoundSystem.Editor.asmdef" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Editor/SoundSystem.Editor.asmdef.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/README.md.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources/SoundSystem.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources/SoundSystem/AudioConfig.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources/SoundSystem/AudioConfig.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources/SoundSystem/SoundDatabase.asset" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Resources/SoundSystem/SoundDatabase.asset.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioBank.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioBank.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioConfig.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioConfig.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioEmitter.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioEmitter.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioHandle.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioHandle.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioManager.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioManager.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioPointerRelay.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioPointerRelay.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioService.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioService.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioSourcePool.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioSourcePool.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioZone.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/AudioZone.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/MixerVolume.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/MixerVolume.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/Modules.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/Modules.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/MusicController.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/MusicController.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundData.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundData.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundDatabase.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundDatabase.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundEvent.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundEvent.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundSystem.asmdef" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/Runtime/SoundSystem.asmdef.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/package.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/SoundSystem/package.json.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Editor.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Editor/ReadmeEditor.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Editor/ReadmeEditor.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Icons.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Icons/2d-template.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Icons/2d-template.png.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Readme.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/Readme.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditor.uss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditor.uss.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditorDark.uss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditorDark.uss.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditorLight.uss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TutorialInfo/StyleSheets/ReadmeEditorLight.uss.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Packages/manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/Packages/manifest.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Packages/packages-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/Packages/packages-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/QualitySettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/QualitySettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/ShaderGraphSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ShaderGraphSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -145,6 +49,7 @@
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.MCP Project settings loaded": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.cidr.known.project.marker": "true",
@@ -153,7 +58,7 @@
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "main",
+    "git-widget-placeholder": "WSH",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
