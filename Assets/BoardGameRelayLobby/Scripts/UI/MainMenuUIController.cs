@@ -36,7 +36,7 @@ namespace BoardGameRelayLobby
         public Text noticeModalBodyText;
         public Button noticeModalCloseButton;
 
-        private int _selectedMaxPlayers = 4;
+        private const int DefaultMaxPlayers = 4;
         private bool _isBusy;
 
         private async void Start()
@@ -54,7 +54,7 @@ namespace BoardGameRelayLobby
             if (nicknameInput != null)
                 nicknameInput.text = SessionNotice.GetOrCreateNickname();
 
-            SelectMaxPlayers(4);
+            HideMaxPlayerSelectionButtons();
             ShowPendingDisconnectNoticeIfAny();
 
             await InitializeUgsAsync();
@@ -62,10 +62,6 @@ namespace BoardGameRelayLobby
 
         private void BindUIEvents()
         {
-            if (maxPlayers2Button != null) maxPlayers2Button.onClick.AddListener(() => SelectMaxPlayers(2));
-            if (maxPlayers3Button != null) maxPlayers3Button.onClick.AddListener(() => SelectMaxPlayers(3));
-            if (maxPlayers4Button != null) maxPlayers4Button.onClick.AddListener(() => SelectMaxPlayers(4));
-
             if (createRoomButton != null) createRoomButton.onClick.AddListener(OnClickCreateRoom);
             if (joinRoomButton != null) joinRoomButton.onClick.AddListener(OnClickJoinRoom);
             if (retryAuthButton != null) retryAuthButton.onClick.AddListener(OnClickRetryAuth);
@@ -153,7 +149,7 @@ namespace BoardGameRelayLobby
             string nick = nicknameInput != null ? nicknameInput.text : SessionNotice.GetOrCreateNickname();
             SetBusy(true, "Relay 서버 할당 및 6자리 코드 발급 중...");
 
-            var result = await RelaySessionManager.Instance.CreateRelayRoomAsync(_selectedMaxPlayers, nick);
+            var result = await RelaySessionManager.Instance.CreateRelayRoomAsync(DefaultMaxPlayers, nick);
             if (!result.success)
             {
                 SetBusy(false, result.message);
@@ -178,18 +174,11 @@ namespace BoardGameRelayLobby
             }
         }
 
-        private void SelectMaxPlayers(int count)
+        private void HideMaxPlayerSelectionButtons()
         {
-            _selectedMaxPlayers = Mathf.Clamp(count, 2, 4);
-            UpdatePlayerCountButtonVisual(maxPlayers2Button, _selectedMaxPlayers == 2);
-            UpdatePlayerCountButtonVisual(maxPlayers3Button, _selectedMaxPlayers == 3);
-            UpdatePlayerCountButtonVisual(maxPlayers4Button, _selectedMaxPlayers == 4);
-        }
-
-        private static void UpdatePlayerCountButtonVisual(Button btn, bool selected)
-        {
-            if (btn == null || btn.targetGraphic == null) return;
-            btn.targetGraphic.color = selected ? BoardGameUITheme.PrimaryIndigo : BoardGameUITheme.SlotSurface;
+            if (maxPlayers2Button != null) maxPlayers2Button.gameObject.SetActive(false);
+            if (maxPlayers3Button != null) maxPlayers3Button.gameObject.SetActive(false);
+            if (maxPlayers4Button != null) maxPlayers4Button.gameObject.SetActive(false);
         }
 
         private void SetBusy(bool busy, string feedbackMessage)
@@ -203,9 +192,6 @@ namespace BoardGameRelayLobby
         {
             if (createRoomButton != null) createRoomButton.interactable = interactable;
             if (joinRoomButton != null) joinRoomButton.interactable = interactable;
-            if (maxPlayers2Button != null) maxPlayers2Button.interactable = interactable;
-            if (maxPlayers3Button != null) maxPlayers3Button.interactable = interactable;
-            if (maxPlayers4Button != null) maxPlayers4Button.interactable = interactable;
             if (nicknameInput != null) nicknameInput.interactable = interactable;
             if (joinCodeInput != null) joinCodeInput.interactable = interactable;
         }

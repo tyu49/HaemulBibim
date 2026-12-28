@@ -23,25 +23,44 @@ namespace HaemulBibim.Board
         [SerializeField] private Button addButton;
         [SerializeField] private Button resetButton;
         [SerializeField] private Text countLabel;
+        [SerializeField] private float slotSpacing = 1.45f;
+        [SerializeField] private Vector3 centerOffset = new Vector3(0f, 0f, -0.25f);
+        [SerializeField] private bool hideEmptySeats = true;
 
         private readonly List<string> names = new(4);
+        private readonly List<bool> readyStates = new(4);
+        private readonly List<bool> hostStates = new(4);
 
         private void Awake()
         {
-            addButton.onClick.AddListener(AddPreviewPlayer);
-            resetButton.onClick.AddListener(ResetPreview);
+            if (addButton != null) addButton.onClick.AddListener(AddPreviewPlayer);
+            if (resetButton != null) resetButton.onClick.AddListener(ResetPreview);
             RefreshSeats();
         }
 
-        /// <summary>Apply the current display names in server arrival order.</summary>
         public void SetPlayers(IReadOnlyList<string> displayNames)
         {
+            SetPlayers(displayNames, null, null);
+        }
+
+        public void SetPlayers(
+            IReadOnlyList<string> displayNames,
+            IReadOnlyList<bool> isReadyList,
+            IReadOnlyList<bool> isHostList)
+        {
             names.Clear();
+            readyStates.Clear();
+            hostStates.Clear();
+
             if (displayNames != null)
             {
                 int count = Mathf.Min(seatsByArrival.Length, displayNames.Count);
                 for (int i = 0; i < count; i++)
+                {
                     names.Add(displayNames[i]);
+                    readyStates.Add(isReadyList != null && i < isReadyList.Count && isReadyList[i]);
+                    hostStates.Add(isHostList != null && i < isHostList.Count && isHostList[i]);
+                }
             }
 
             RefreshSeats();
@@ -51,37 +70,91 @@ namespace HaemulBibim.Board
         {
             if (names.Count >= seatsByArrival.Length) return;
             names.Add($"플레이어 {names.Count + 1:00}");
+            readyStates.Add(false);
+            hostStates.Add(names.Count == 1);
             RefreshSeats();
         }
 
         public void ResetPreview()
         {
             names.Clear();
+            readyStates.Clear();
+            hostStates.Clear();
             RefreshSeats();
         }
 
         private void RefreshSeats()
         {
+            int activeCount = names.Count;
+
             for (int i = 0; i < seatsByArrival.Length; i++)
             {
                 Seat seat = seatsByArrival[i];
-                bool occupied = i < names.Count;
+                if (seat == null || seat.avatar == null) continue;
+
+                bool occupied = i < activeCount;
                 bool wasActive = seat.avatar.gameObject.activeSelf;
+
+                Transform slotRoot = seat.avatar.transform.parent;
+                if (slotRoot != null)
+                {
+                    slotRoot.gameObject.SetActive(occupied || !hideEmptySeats);
+                    if (occupied && activeCount > 0)
+                    {
+                        float offsetIndex = i - (activeCount - 1) * 0.5f;
+                        Vector3 localPos = slotRoot.localPosition;
+                        localPos.x = centerOffset.x + offsetIndex * slotSpacing;
+                        localPos.z = centerOffset.z;
+                        slotRoot.localPosition = localPos;
+                    }
+                }
+
                 seat.avatar.gameObject.SetActive(occupied);
-                seat.nameLabel.text = occupied && !string.IsNullOrWhiteSpace(names[i])
-                    ? names[i].Trim()
-                    : occupied ? $"플레이어 {i + 1:00}" : "빈자리";
+
+                if (seat.nameLabel != null)
+                {
+                    Transform nameplateRoot = seat.nameLabel.rectTransform.parent;
+                    if (nameplateRoot != null)
+                    {
+                        nameplateRoot.gameObject.SetActive(occupied || !hideEmptySeats);
+                    }
+
+                    if (occupied)
+                    {
+                        string baseName = !string.IsNullOrWhiteSpace(names[i])
+                            ? names[i].Trim()
+                            : $"플레이어 {i + 1:00}";
+                        string hostTag = (i < hostStates.Count && hostStates[i]) ? "[방장] " : string.Empty;
+                        string readyTag = (i < readyStates.Count && readyStates[i]) ? " ✓" : string.Empty;
+                        seat.nameLabel.text = $"{hostTag}{baseName}{readyTag}";
+                        seat.nameLabel.color = (i < readyStates.Count && readyStates[i])
+                            ? new Color(0.50f, 0.96f, 0.68f, 1f)
+                            : Color.white;
+                    }
+                    else
+                    {
+                        seat.nameLabel.text = "빈자리";
+                        seat.nameLabel.color = Color.white;
+                    }
+                }
 
                 if (occupied && !wasActive)
                 {
                     seat.avatar.Play(seat.pose, 0, 0f);
-                    seat.avatar.GetComponent<BoardPlayerMotion>().SetColors(seat.color, new Color(.015f, .019f, .027f));
+                    var motion = seat.avatar.GetComponent<BoardPlayerMotion>();
+                    if (motion != null)
+                    {
+                        motion.SetColors(seat.color, new Color(.015f, .019f, .027f));
+                    }
                 }
             }
 
-            countLabel.text = $"{names.Count} / {seatsByArrival.Length}";
-            addButton.interactable = names.Count < seatsByArrival.Length;
-            resetButton.interactable = names.Count > 0;
+            if (countLabel != null)
+                countLabel.text = $"{names.Count} / {seatsByArrival.Length}";
+            if (addButton != null)
+                addButton.interactable = names.Count < seatsByArrival.Length;
+            if (resetButton != null)
+                resetButton.interactable = names.Count > 0;
             UpdateNameplates();
         }
 
@@ -89,13 +162,24 @@ namespace HaemulBibim.Board
 
         private void UpdateNameplates()
         {
-            foreach (Seat seat in seatsByArrival)
+            if (sceneCamera == null || nameLayer == null || seatsByArrival == null)
+                return;
+
+            for (int i = 0; i < seatsByArrival.Length; i++)
             {
+                Seat seat = seatsByArrival[i];
+                if (seat == null || seat.nameAnchor == null || seat.nameLabel == null)
+                    continue;
+
+                Transform nameplateRoot = seat.nameLabel.rectTransform.parent;
+                if (nameplateRoot == null || !nameplateRoot.gameObject.activeSelf)
+                    continue;
+
                 Vector3 screenPoint = sceneCamera.WorldToScreenPoint(seat.nameAnchor.position);
                 if (screenPoint.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     nameLayer, screenPoint, null, out Vector2 localPoint))
                 {
-                    seat.nameLabel.rectTransform.parent.GetComponent<RectTransform>().anchoredPosition = localPoint;
+                    nameplateRoot.GetComponent<RectTransform>().anchoredPosition = localPoint;
                 }
             }
         }

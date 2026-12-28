@@ -333,18 +333,13 @@ namespace BoardGameRelayLobby.Editor
             SetAnchoredRect(hostDesc.rectTransform, 0f, 68f, 464f, 54f);
 
             Text maxLabel = BoardGameUITheme.CreateText(
-                "MaxPlayersLabel", hostCard.transform, "최대 인원 선택", 19, BoardGameUITheme.TextPrimary,
+                "MaxPlayersLabel", hostCard.transform, "참가 인원: 최대 4명 (2명 이상 준비 시 시작 가능)", 19, BoardGameUITheme.TextPrimary,
                 TextAnchor.MiddleLeft, FontStyle.Bold, font);
-            SetAnchoredRect(maxLabel.rectTransform, 0f, 8f, 464f, 32f);
+            SetAnchoredRect(maxLabel.rectTransform, 0f, -16f, 464f, 44f);
 
-            ctrl.maxPlayers2Button = BoardGameUITheme.CreateButton("Max2Btn", hostCard.transform, "2인", BoardGameUITheme.SlotSurface, 20, roundedSprite, font);
-            SetAnchoredRect(ctrl.maxPlayers2Button.GetComponent<RectTransform>(), -158f, -42f, 144f, 50f);
-
-            ctrl.maxPlayers3Button = BoardGameUITheme.CreateButton("Max3Btn", hostCard.transform, "3인", BoardGameUITheme.SlotSurface, 20, roundedSprite, font);
-            SetAnchoredRect(ctrl.maxPlayers3Button.GetComponent<RectTransform>(), 0f, -42f, 144f, 50f);
-
-            ctrl.maxPlayers4Button = BoardGameUITheme.CreateButton("Max4Btn", hostCard.transform, "4인", BoardGameUITheme.PrimaryIndigo, 20, roundedSprite, font);
-            SetAnchoredRect(ctrl.maxPlayers4Button.GetComponent<RectTransform>(), 158f, -42f, 144f, 50f);
+            ctrl.maxPlayers2Button = null;
+            ctrl.maxPlayers3Button = null;
+            ctrl.maxPlayers4Button = null;
 
             ctrl.createRoomButton = BoardGameUITheme.CreateButton(
                 "CreateRoomButton", hostCard.transform, "방 만들기 (코드 발급)", BoardGameUITheme.AccentGreen, 24, roundedSprite, font);
