@@ -268,5 +268,22 @@ namespace BoardGameRelayLobby
             }
             return $"Player_{clientId}";
         }
+
+        public bool RemovePlayerByClientId(ulong clientId)
+        {
+            if (!IsServer || Players == null)
+                return false;
+
+            for (int i = Players.Count - 1; i >= 0; i--)
+            {
+                if (Players[i].ClientId == clientId)
+                {
+                    Players.RemoveAt(i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

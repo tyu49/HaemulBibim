@@ -478,7 +478,7 @@ namespace BoardGameRelayLobby.Editor
             SetAnchoredRect(rosterCard.rectTransform, 0f, 24f, 1200f, 486f);
 
             Text rosterHeader = BoardGameUITheme.CreateText(
-                "RosterHeader", rosterCard.transform, "참가자 목록 (이탈 시 세션이 즉시 종료되고 전원 메인 메뉴로 복귀합니다)", 20,
+                "RosterHeader", rosterCard.transform, "참가자 목록 (로비에서는 참가자 이탈 시 방이 유지되며, 방장 이탈 시에만 종료됩니다)", 20,
                 BoardGameUITheme.TextMuted, TextAnchor.MiddleLeft, FontStyle.Normal, font);
             SetAnchoredRect(rosterHeader.rectTransform, 0f, 206f, 1136f, 36f);
 

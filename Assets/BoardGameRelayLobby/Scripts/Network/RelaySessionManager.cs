@@ -466,7 +466,7 @@ namespace BoardGameRelayLobby
                 return;
             }
 
-            // 2) 서버(방장) 측: 승인된 참가자 중 1명이라도 이탈 시 즉시 전원 게임 중지 & 메인 메뉴 복귀
+            // 2) 서버(방장) 측: 로비에서는 이탈한 참가자만 제거하고 방 유지, 게임 시작 후에만 전원 종료
             if (_networkManager.IsServer)
             {
                 if (clientId == NetworkManager.ServerClientId)
@@ -478,6 +478,17 @@ namespace BoardGameRelayLobby
                 string leaverName = LobbyNetworkState.Instance != null
                     ? LobbyNetworkState.Instance.GetPlayerNameByClientId(clientId)
                     : $"Player_{clientId}";
+
+                if (!SessionNotice.GameStarted)
+                {
+                    if (LobbyNetworkState.Instance != null)
+                    {
+                        LobbyNetworkState.Instance.RemovePlayerByClientId(clientId);
+                    }
+
+                    Debug.Log($"[RelaySessionManager] 로비에서 {leaverName} 님이 나갔습니다. 세션을 유지합니다.");
+                    return;
+                }
 
                 AbortSessionAsHost($"{leaverName} 님이 이탈하여 세션이 종료되었습니다.");
                 return;
