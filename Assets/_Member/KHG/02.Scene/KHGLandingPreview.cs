@@ -55,8 +55,12 @@ public sealed class KHGLandingPreview : MonoBehaviour
         int index = destination;
         destination = -1;
         if (!turns.IsSpawned || mover != turns.ActiveClientId.Value ||
-            !turns.Graph || index >= turns.Graph.Count) return;
-        var node = turns.Graph[index];
+            turns.Maps == null) return;
+        int mapIndex = turns.MapIndex.Value;
+        if ((uint)mapIndex >= (uint)turns.Maps.Count) return;
+        var map = turns.Maps[mapIndex];
+        if (!map || !map.Graph || index >= map.Graph.Count) return;
+        var node = map.Graph[index];
         if (!node || !node.TryGetComponent<BoardTile>(out var tile) || !tile.TileData) return;
         var card = SelectCard(tile, index);
         if (!card || !card.EventImage) return;
