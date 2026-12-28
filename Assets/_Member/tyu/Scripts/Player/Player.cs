@@ -9,4 +9,5 @@ public class Player : MonoBehaviour, IPlayer
     public StatHolder MyStatHolder { get; private set;}
     
     
+    
 }
