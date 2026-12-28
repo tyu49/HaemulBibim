@@ -3802,7 +3802,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
   NoiseProfile: {fileID: 11400000, guid: 1baba07f4330e87409f0e6e395c035fa, type: 2}
   PivotOffset: {x: 0, y: 0, z: 0}
-  AmplitudeGain: 1
+  AmplitudeGain: 7.7
   FrequencyGain: 0.72
   m_NoiseOffsets: {x: 0, y: 0, z: 0}
 --- !u!114 &393222704
