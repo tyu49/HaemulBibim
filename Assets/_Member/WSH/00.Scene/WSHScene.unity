@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9920201}
   - component: {fileID: 9920200}
+  - component: {fileID: 9920202}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -163,6 +164,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9920202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9920199}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40604c940e47cd34ca0e65ac23c7a412, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Member.WSH._01.Scripts.GameResult
+  saves: []
 --- !u!1 &471954433
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,10 +662,11 @@ MonoBehaviour:
   _cinemachineCamera: {fileID: 471954436}
   _playerPrefab: {fileID: 9920199}
   _playerParent: {fileID: 1167755205}
+  _diceValue: 0
   _currentPlayer: 0
   _playerCount: 0
   _isLivePlayer: 0
-  _players: []
+  _path: 
 --- !u!4 &1428784751
 Transform:
   m_ObjectHideFlags: 0
