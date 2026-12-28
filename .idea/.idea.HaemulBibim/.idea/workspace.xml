@@ -10,7 +10,9 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="" />
+    <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
