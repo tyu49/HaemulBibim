@@ -12,7 +12,20 @@
   <component name="ChangeListManager">
     <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/00.Scene.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/00.Scene/WSHScene.unity.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/GameManager.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/GameManager.cs.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/PTPlayer.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/PTPlayer.cs.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/PlayerManager.cs" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/01.Scripts/PlayerManager.cs.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/02.Prefab.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/03.Animation.meta" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/WSH/04.Sprite.meta" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,6 +47,9 @@
     &quot;accountId&quot;: &quot;e1d4f56a-e0c2-44ba-81f6-9b42c15611fd&quot;
   }
 }</component>
+  <component name="HighlightingSettingsPerFile">
+    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.ai.assistant@b3e9736707ce/Modules/Unity.AI.Toolkit.Accounts/Services/States/ApiAccessibleState.cs" root0="SKIP_HIGHLIGHTING" />
+  </component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
