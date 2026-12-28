@@ -17,8 +17,8 @@ namespace HaemulBibim.Board
             public int Tile;
         }
 
-        private readonly int[][] next;
-        private readonly int startTile;
+        private int[][] next;
+        private int startTile;
         private readonly List<Player> players = new List<Player>();
         private readonly Random random;
 
@@ -51,6 +51,15 @@ namespace HaemulBibim.Board
             Round = 1;
             Remaining = 0;
             ExtraRoll = false;
+        }
+
+        /// <summary>다음 맵으로 바꾼다. 차례와 라운드는 그대로 두고 모두 새 시작 칸에 세운다.</summary>
+        public void ChangeBoard(int[][] newNext, int newStartTile)
+        {
+            next = newNext;
+            startTile = newStartTile;
+            Remaining = 0;
+            foreach (Player player in players) player.Tile = startTile;
         }
 
         public void Roll(out int first, out int second)

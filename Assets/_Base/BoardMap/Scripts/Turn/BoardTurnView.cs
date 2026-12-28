@@ -22,12 +22,14 @@ namespace HaemulBibim.Board
         [SerializeField] private BoardTurnHud hud;
         [SerializeField] private BoardFollowCamera followCamera;
         [SerializeField] private BoardDiceRoller dice;
+        [SerializeField] private BoardMapTransition transition;
         [SerializeField] private BoardPlayerMotion[] pawns = new BoardPlayerMotion[4];
 
         [Header("갈림길")]
         [SerializeField] private BoardBranchArrow arrowPrefab;
         [SerializeField] private Transform landingMarker;
-        [SerializeField] private float arrowDistance = 2.7f;
+        [SerializeField] private float arrowDistance = 3f;
+        [SerializeField] private float arrowHeight = 0.9f;
 
         [Header("이동 속도 (주사위 합 2 → 12)")]
         [SerializeField] private float slowestJumpSpeed = 1.3f;
@@ -43,8 +45,9 @@ namespace HaemulBibim.Board
         private readonly List<BoardBranchArrow> arrows = new List<BoardBranchArrow>();
         private readonly Transform[] seats = new Transform[4];
         private readonly int[] tiles = { -1, -1, -1, -1 };
+        private BoardEraMap map;
         private int movingSlot = -1;
-        private bool playing, choiceSent;
+        private bool playing, choiceSent, changingMap, mapShown;
         private BoardTurnPhase shownPhase = BoardTurnPhase.Waiting;
         private ulong shownActive = ulong.MaxValue;
         private BoardBranchArrow hovered;
@@ -64,11 +67,35 @@ namespace HaemulBibim.Board
 
             // 씬 뷰를 가리지 않게 HUD를 꺼 두고 작업해도 Play에서는 켜진다.
             hud.gameObject.SetActive(true);
+
+            for (int i = 0; i < manager.Maps.Count; i++) manager.Maps[i].gameObject.SetActive(false);
+            map = manager.Maps[manager.StartMap];
+        }
+
+        /// <summary>컷신 없이 바로 이 맵을 보여준다. 컷신을 놓친 사람도 게임은 이어서 할 수 있다.</summary>
+        private void UseMap(int index)
+        {
+            if (map != null) map.gameObject.SetActive(false);
+            map = manager.Maps[index];
+            map.gameObject.SetActive(true);
+            transition.SetIsland(map);
+            transition.Surface();
+            followCamera.SetOccluders(map);
+            mapShown = true;
+            foreach (BoardPlayerMotion pawn in pawns) pawn.transform.localScale = Vector3.one;
         }
 
         private void Start()
         {
             for (int i = 0; i < pawns.Length; i++) pawns[i].SetColors(PlayerColors[i], new Color(0.16f, 0.17f, 0.24f));
+
+            // 게임이 시작되면 섬이 떠오르므로 그전에는 바다만 보여준다.
+            if (!mapShown)
+            {
+                transition.Submerge();
+                foreach (BoardPlayerMotion pawn in pawns) pawn.transform.localScale = Vector3.zero;
+            }
+
             Refresh();
         }
 
@@ -77,6 +104,7 @@ namespace HaemulBibim.Board
             manager.StateChanged += Refresh;
             manager.RollStarted += OnRollStarted;
             manager.MoveStarted += OnMoveStarted;
+            manager.MapChangeStarted += OnMapChangeStarted;
         }
 
         private void OnDisable()
@@ -84,6 +112,7 @@ namespace HaemulBibim.Board
             manager.StateChanged -= Refresh;
             manager.RollStarted -= OnRollStarted;
             manager.MoveStarted -= OnMoveStarted;
+            manager.MapChangeStarted -= OnMapChangeStarted;
         }
 
         // ---------- 상태 반영 ----------
@@ -91,6 +120,9 @@ namespace HaemulBibim.Board
         private void Refresh()
         {
             if (!manager.IsSpawned) return;
+
+            // 방장이 시작 맵을 바꿔 둔 경우 참가자 화면도 맞춘다.
+            if (!mapShown && manager.Phase.Value == BoardTurnPhase.Waiting) map = manager.Maps[manager.MapIndex.Value];
 
             for (int slot = 0; slot < pawns.Length; slot++)
             {
@@ -136,7 +168,7 @@ namespace HaemulBibim.Board
             if (tile < 0) return;
 
             List<int> slots = SlotsOn(tile);
-            Vector3 middle = manager.Graph[tile].StandPoint.position;
+            Vector3 middle = map.Graph[tile].StandPoint.position;
             for (int i = 0; i < slots.Count; i++)
             {
                 Vector3 offset = slots.Count == 1
@@ -170,10 +202,11 @@ namespace HaemulBibim.Board
             int slot = SlotOf(active);
             if (phase != BoardTurnPhase.ChooseBranch) ClearArrows();
             if (slot < 0 || phase == BoardTurnPhase.Waiting) return;
+            if (!mapShown && phase != BoardTurnPhase.MapChange) UseMap(manager.MapIndex.Value);
 
             if (phase == BoardTurnPhase.TurnStart || phase == BoardTurnPhase.WaitForRoll)
             {
-                followCamera.KeepVisible(TilesAhead(manager.Graph[tiles[slot]], 1));
+                followCamera.KeepVisible(TilesAhead(map.Graph[tiles[slot]], 1));
                 followCamera.Follow(pawns[slot].transform, 10f);
             }
 
@@ -190,6 +223,8 @@ namespace HaemulBibim.Board
 
         private void UpdateIdlePawns()
         {
+            if (changingMap) return;
+
             for (int i = 0; i < pawns.Length; i++)
             {
                 if (tiles[i] < 0 || i == movingSlot) continue;
@@ -208,9 +243,15 @@ namespace HaemulBibim.Board
         private void OnMoveStarted(ulong actor, int[] path, int total, int stepsLeft, int id) =>
             queue.Enqueue(PlayMove(SlotOf(actor), path, total, stepsLeft, id));
 
+        private void OnMapChangeStarted(int newMap, int id) => queue.Enqueue(PlayMapChange(newMap, id));
+
         private IEnumerator PlayQueue()
         {
             playing = true;
+
+            // 한 번의 이동에서 갈림길을 연달아 만나면 단계가 "선택 → 선택"으로 이어진다.
+            // 연출이 시작되면 직전에 보여준 단계를 잊어야 두 번째 갈림길의 화살표도 뜬다.
+            shownPhase = BoardTurnPhase.Moving;
             while (queue.Count > 0) yield return queue.Dequeue();
             playing = false;
         }
@@ -258,7 +299,7 @@ namespace HaemulBibim.Board
                     ArrangeSeats(from);
                     ArrangeSeats(path[i]);
 
-                    followCamera.KeepVisible(TilesAhead(manager.Graph[path[i]], 1));
+                    followCamera.KeepVisible(TilesAhead(map.Graph[path[i]], 1));
                     stepsLeft--;
                     bool last = stepsLeft == 0;
                     yield return Hop(pawn, seats[slot], speed, () => Landed(pawn, stepsLeft, slot, i, last));
@@ -270,6 +311,40 @@ namespace HaemulBibim.Board
                 hud.HideSteps(stepsLeft > 0);
             }
 
+            manager.ReportDoneRpc(id);
+        }
+
+        /// <summary>섬이 가라앉고 다음 시대의 섬이 떠오르는 컷신. 게임을 시작할 때는 떠오르는 부분만 나온다. 끝나면 모두 시작 칸에 서 있다.</summary>
+        private IEnumerator PlayMapChange(int newMap, int id)
+        {
+            ClearArrows();
+            changingMap = true;
+            hud.HideSteps(false);
+            hud.SetCinematic(true);
+
+            var standing = new List<Transform>();
+            for (int slot = 0; slot < pawns.Length; slot++)
+                if (tiles[slot] >= 0) standing.Add(pawns[slot].transform);
+
+            BoardEraMap next = manager.Maps[newMap];
+            if (mapShown) yield return transition.Leave(map, standing);
+            map = next;
+            mapShown = true;
+            yield return transition.Arrive(next);
+            followCamera.SetOccluders(next);
+
+            for (int slot = 0; slot < pawns.Length; slot++)
+                if (tiles[slot] >= 0) tiles[slot] = next.Graph.StartIndex;
+            ArrangeSeats(next.Graph.StartIndex);
+
+            var landing = new List<Vector3>();
+            for (int slot = 0; slot < pawns.Length; slot++)
+                if (tiles[slot] >= 0 && standing.Contains(pawns[slot].transform)) landing.Add(seats[slot].position);
+            standing.RemoveAll(pawn => !pawn.gameObject.activeSelf);
+            yield return transition.PopOut(standing, landing, next.Graph[next.Graph.StartIndex].StandPoint.position);
+
+            hud.SetCinematic(false);
+            changingMap = false;
             manager.ReportDoneRpc(id);
         }
 
@@ -322,17 +397,20 @@ namespace HaemulBibim.Board
             ClearArrows();
             choiceSent = false;
 
-            BoardPathNode node = manager.Graph[tiles[slot]];
+            BoardPathNode node = map.Graph[tiles[slot]];
             Vector3 origin = node.StandPoint.position;
             Vector3 middle = origin;
+            Vector3[] directions = ArrowDirections(node);
             for (int i = 0; i < node.Next.Count; i++)
             {
-                Vector3 direction = node.Next[i].StandPoint.position - origin;
-                middle += direction * 0.5f;
-                direction.y = 0f;
-                direction.Normalize();
+                middle += (node.Next[i].StandPoint.position - origin) * 0.5f;
 
-                BoardBranchArrow arrow = Instantiate(arrowPrefab, origin + direction * arrowDistance + Vector3.up * 0.9f, Quaternion.LookRotation(direction), transform);
+                // 오르막길이면 화살표가 땅에 묻히지 않게 경사만큼 더 띄운다.
+                Vector3 toNext = node.Next[i].StandPoint.position - origin;
+                float run = new Vector2(toNext.x, toNext.z).magnitude;
+                float climb = run > 0.01f ? Mathf.Max(0f, toNext.y / run) * arrowDistance : 0f;
+
+                BoardBranchArrow arrow = Instantiate(arrowPrefab, origin + directions[i] * arrowDistance + Vector3.up * (arrowHeight + climb), Quaternion.LookRotation(directions[i]), transform);
                 arrow.Setup(i, manager.IsMyTurn);
                 arrows.Add(arrow);
             }
@@ -341,6 +419,33 @@ namespace HaemulBibim.Board
             followCamera.KeepVisible(TilesAhead(node, 3));
             followCamera.LookAtPoint(middle, 13.5f);
             hud.HideSteps(false);
+        }
+
+        /// <summary>갈래마다 화살표 방향. 두 길이 비슷한 쪽으로 나가면 겹치지 않게 벌린다.</summary>
+        private static Vector3[] ArrowDirections(BoardPathNode node)
+        {
+            const float minAngle = 62f;
+            var directions = new Vector3[node.Next.Count];
+            for (int i = 0; i < directions.Length; i++)
+            {
+                directions[i] = node.Next[i].StandPoint.position - node.StandPoint.position;
+                directions[i].y = 0f;
+                directions[i].Normalize();
+            }
+
+            for (int i = 0; i < directions.Length; i++)
+            {
+                for (int j = i + 1; j < directions.Length; j++)
+                {
+                    float angle = Vector3.SignedAngle(directions[i], directions[j], Vector3.up);
+                    float push = (minAngle - Mathf.Abs(angle)) * 0.5f * (angle < 0f ? -1f : 1f);
+                    if (Mathf.Abs(angle) >= minAngle) continue;
+                    directions[i] = Quaternion.Euler(0f, -push, 0f) * directions[i];
+                    directions[j] = Quaternion.Euler(0f, push, 0f) * directions[j];
+                }
+            }
+
+            return directions;
         }
 
         /// <summary>모든 갈래를 depth칸까지 따라간 위치들.</summary>
@@ -404,7 +509,7 @@ namespace HaemulBibim.Board
             landingMarker.gameObject.SetActive(hovered != null);
             if (hovered == null) return;
 
-            BoardPathNode node = manager.Graph[tiles[SlotOf(manager.ActiveClientId.Value)]].Next[hovered.Option];
+            BoardPathNode node = map.Graph[tiles[SlotOf(manager.ActiveClientId.Value)]].Next[hovered.Option];
             for (int left = manager.Remaining.Value - 1; left > 0 && !node.IsBranch; left--) node = node.Next[0];
             landingMarker.position = node.StandPoint.position;
         }
