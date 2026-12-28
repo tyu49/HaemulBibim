@@ -19,6 +19,7 @@ namespace HaemulBibim.Board
 
         [SerializeField] private BoardTurnManager manager;
         [SerializeField] private Camera worldCamera;
+        [SerializeField] private CanvasGroup group;
 
         [Header("플레이어")]
         [SerializeField] private PlayerCard[] cards = new PlayerCard[4];
@@ -48,7 +49,7 @@ namespace HaemulBibim.Board
 
         private Transform stepsTarget;
         private float bannerAge = 99f, sumAge = 99f, stepsAge = 99f, diceShown;
-        private bool diceVisible, rollSent;
+        private bool diceVisible, rollSent, cinematic;
 
         private void Awake()
         {
@@ -78,6 +79,13 @@ namespace HaemulBibim.Board
         private bool CanRoll => manager.IsMyTurn && manager.Phase.Value == BoardTurnPhase.WaitForRoll;
 
         // ---------- 연출에서 부르는 표시 ----------
+
+        /// <summary>컷신 동안 UI를 숨긴다.</summary>
+        public void SetCinematic(bool on)
+        {
+            cinematic = on;
+            group.interactable = group.blocksRaycasts = !on;
+        }
 
         public void ShowTurnBanner(int slot)
         {
@@ -156,7 +164,9 @@ namespace HaemulBibim.Board
             }
 
             roundText.transform.parent.gameObject.SetActive(online && !waiting);
-            roundText.text = online ? $"{manager.Round.Value} 라운드" : string.Empty;
+            roundText.text = !online ? string.Empty
+                : manager.HasNextMap ? $"{manager.RoundInMap} / {manager.RoundsPerMap} 라운드"
+                : $"{manager.RoundInMap} 라운드";
             startButton.gameObject.SetActive(online && waiting && manager.IsServer);
             rollButton.gameObject.SetActive(online && CanRoll);
         }
@@ -165,6 +175,7 @@ namespace HaemulBibim.Board
         {
             if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
 
+            group.alpha = Mathf.MoveTowards(group.alpha, cinematic ? 0f : 1f, Time.deltaTime * 3f);
             UpdatePrompt();
             UpdateBanner();
             UpdateDice();

@@ -1,0 +1,626 @@
+P	Landmarks	Landmark_Bank	Landmark_은행	30	2.570	-23.500	0	180	1
+P	Landmarks	Sign_Bank	Sign_Bank	27.984	2.570	-26.500	0	180	1
+P	Landmarks	Landmark_SkyTower	Landmark_전망대	31	2.570	-0.500	0	180	1
+P	Landmarks	Landmark_SubwayEntrance	Landmark_지하철_도시역	65.200	2.570	-9	0	-90	1
+P	Landmarks	Sign_Train	Sign_Train	62.600	2.430	-10.728	0	-90	1
+P	Landmarks	Landmark_DepartmentStore	Landmark_백화점	-63.500	2.570	-11	0	110	1
+P	Landmarks	Landmark_Racecourse	Landmark_경마장	-46.500	2.570	6.500	0	180	1
+P	Landmarks	Sign_Race	Sign_Race	-51.540	2.568	-0.700	0	180	1
+P	Landmarks	Landmark_School	Landmark_학교	-36	2.705	24.500	0	180	1
+P	Landmarks	Landmark_SubwayEntrance	Landmark_지하철_자연역	-52	2.570	25.200	0	180	1
+P	Landmarks	Landmark_Courthouse	Landmark_법원	-31	2.570	-9.500	0	180	1
+P	Landmarks	Sign_Court	Sign_Court	-33.088	2.489	-12.600	0	180	1
+P	Landmarks	Landmark_Hospital	Landmark_병원	-26	2.570	-23.400	0	180	1
+P	Landmarks	Landmark_Prison	Landmark_감옥	-41.500	2.570	-22	0	180	1
+P	Landmarks	Landmark_SubwayEntrance	Landmark_지하철_마을역	-37	2.479	-34.600	0	0	1
+P	Props	Steamboat	Steamboat	5	1.870	-7	0	65	1
+P	Props	Airship	Airship	24	21.600	4	0	60	1.150
+P	Props	Airship	Airship	-30	24.600	34	0	-70	0.900
+P	Props	Start_Gate	Start_Gate	0	2.700	-23.600	0	0	0.620
+P	Props	Prop_GasLamp	Prop_GasLamp	-5.800	2.700	-32.200	0	0	1
+P	Props	Prop_GasLamp	Prop_GasLamp	-5.800	2.700	-25.400	0	0	1
+P	Props	Prop_GasLamp	Prop_GasLamp	5.800	2.700	-32.200	0	0	1
+P	Props	Prop_GasLamp	Prop_GasLamp	5.800	2.700	-25.400	0	0	1
+P	Buildings	Steam_Mine	Steam_Mine	25	9.570	36.200	0	180	1.200
+P	Buildings	Steam_Mine	Steam_Mine	-21	2.961	36	0	180	1.000
+P	Buildings	West_Windmill	West_Windmill	-30.604	2.451	-27.704	0	-173.741	1
+P	Buildings	West_ShopB	West_ShopB	-17.857	2.483	-11.767	0	-154.554	1
+P	Buildings	West_Windmill	West_Windmill	-20.417	2.441	-27.654	0	167.277	1
+P	Buildings	West_ShopD	West_ShopD	-26.669	2.482	-27.816	0	-175.329	1
+P	Buildings	West_ShopC	West_ShopC	-54.857	2.512	0.977	0	-123.909	1
+P	Buildings	West_Cabin	West_Cabin	-38.933	2.512	-11.964	0	-170.314	1
+P	Buildings	West_ShopB	West_ShopB	-26.070	2.480	-11.607	0	164.764	1
+P	Buildings	West_Cabin	West_Cabin	-14.736	2.701	11.109	0	180	1
+P	Buildings	West_WaterTower	West_WaterTower	-41.370	2.472	-1.477	0	165.327	1
+P	Buildings	West_ShopD	West_ShopD	-29.155	2.485	1.821	0	143.186	1
+P	Buildings	West_Saloon	West_Saloon	-56.444	2.569	9.593	0	-69.408	1
+P	Buildings	West_ShopB	West_ShopB	-50.541	2.481	-20.956	0	-115.232	1
+P	Buildings	West_ShopA	West_ShopA	-22.477	2.570	-35.326	0	180	1
+P	Buildings	West_WaterTower	West_WaterTower	-62.198	2.457	0.305	0	62.259	1
+P	Buildings	West_Cabin	West_Cabin	-57.601	2.463	-11.947	0	118.187	1
+P	Buildings	West_Cabin	West_Cabin	-14.003	2.559	-32.605	0	180	1
+P	Buildings	West_ShopC	West_ShopC	-47.687	2.508	-13.128	0	68.120	1
+P	Buildings	West_Barn	West_Barn	-47.061	2.565	-23.797	0	-156.432	1
+P	Buildings	West_ShopA	West_ShopA	-34.015	2.570	0.984	0	172.428	1
+P	Buildings	West_Windmill	West_Windmill	-46.294	2.436	-2.942	0	-170.426	1
+P	Buildings	West_ShopD	West_ShopD	-35.100	2.570	-20.310	0	180	1
+P	Buildings	West_ShopA	West_ShopA	-17.835	2.671	7.732	0	-98.953	1
+P	Buildings	West_Cabin	West_Cabin	-56.190	2.490	-6.896	0	180	1
+P	Buildings	West_Barn	West_Barn	-26.614	2.570	-5.534	0	180	1
+P	Buildings	West_Cabin	West_Cabin	-25.155	2.474	6.842	0	78.556	1
+P	Buildings	West_Cabin	West_Cabin	-32.780	2.532	-34.226	0	180	1
+P	Buildings	West_ShopC	West_ShopC	-50.509	2.570	-17.103	0	-98.787	1
+P	Buildings	West_ShopC	West_ShopC	-19.375	2.570	-0.799	0	180	1
+P	Buildings	West_ShopD	West_ShopD	-14.155	2.570	-12.900	0	-140.726	1
+P	Buildings	West_ShopA	West_ShopA	-19.411	2.570	-20.529	0	180	1
+P	Buildings	West_WaterTower	West_WaterTower	-38.602	2.459	-26.457	0	-174.818	1
+P	Buildings	West_ShopA	West_ShopA	-29.672	2.570	9.689	0	180	1
+P	Buildings	West_ShopB	West_ShopB	-65.329	2.577	3.810	0	73.997	1
+P	Buildings	West_ShopC	West_ShopC	-18.627	2.570	-24.573	0	158.896	1
+P	Buildings	West_Windmill	West_Windmill	-35.237	2.570	-11.563	0	-176.085	1
+P	Buildings	West_Saloon	West_Saloon	-38.227	2.570	11.414	0	180	1
+P	Buildings	West_ShopA	West_ShopA	-27.971	2.570	-35.463	0	180	1
+P	Buildings	West_ShopD	West_ShopD	-17.768	2.570	-35.888	0	180	1
+P	Buildings	West_ShopD	West_ShopD	-61.124	2.570	-16.138	0	90.650	1
+P	Buildings	West_ShopC	West_ShopC	-21.810	2.570	-8.642	0	178.147	1
+P	Buildings	West_ShopB	West_ShopB	-18.619	2.554	3.302	0	-67.868	1
+P	Buildings	West_ShopB	West_ShopB	-33.791	2.570	-23.836	0	-169.972	1
+P	Buildings	West_Cabin	West_Cabin	-56.679	2.472	-23.318	0	66.164	1
+P	Buildings	West_Barn	West_Barn	-62.850	2.570	-4.097	0	180	1
+P	Buildings	West_ShopC	West_ShopC	-30.504	2.570	-20.641	0	180	1
+P	Buildings	West_ShopB	West_ShopB	-44.582	2.566	-17.835	0	180	1
+P	Buildings	West_Cabin	West_Cabin	-65.742	2.570	0.276	0	66.062	1
+P	Buildings	West_ShopD	West_ShopD	-32.062	2.570	6.823	0	180	1
+P	Buildings	West_ShopA	West_ShopA	-38.306	2.570	0.388	0	168.267	1
+P	Buildings	West_ShopA	West_ShopA	-36.686	2.570	-8.557	0	180	1
+P	Buildings	West_ShopD	West_ShopD	-24.809	2.480	-38.305	0	180	1
+P	Buildings	West_ShopC	West_ShopC	-14.477	2.570	3.021	0	-74.510	1
+P	Buildings	West_ShopB	West_ShopB	-56.351	2.580	5.453	0	-110.155	1
+P	Buildings	West_Windmill	West_Windmill	14.909	9.442	33.186	0	175.943	1
+P	Buildings	West_Cabin	West_Cabin	32.015	9.568	27.462	0	180	1
+P	Buildings	West_Cabin	West_Cabin	20.446	9.570	25.907	0	180	1
+P	Buildings	West_Cabin	West_Cabin	41.310	9.570	25.753	0	180	1
+P	Buildings	West_WaterTower	West_WaterTower	9.712	9.570	33.305	0	176.607	1
+P	Buildings	West_Windmill	West_Windmill	8.961	9.570	24.014	0	180	1
+P	Buildings	West_Cabin	West_Cabin	28.454	9.570	26.644	0	180	1
+P	Buildings	West_WaterTower	West_WaterTower	25.085	9.570	24.482	0	180	1
+P	Buildings	West_Cabin	West_Cabin	-6.232	9.570	35.602	0	-177.739	1
+P	Buildings	Steam_Crane	Steam_Crane	44.430	2.570	-0.129	0	145.936	1
+P	Buildings	Steam_Crane	Steam_Crane	40.538	2.570	-9.079	0	180	1
+P	Buildings	Steam_Crane	Steam_Crane	48.450	2.453	-24.295	0	144.315	1
+P	Buildings	Steam_Gasometer	Steam_Gasometer	22.696	2.563	16.818	0	-169.317	1
+P	Buildings	Steam_BrickB	Steam_BrickB	29.130	2.570	-16.221	0	180	1
+P	Buildings	Steam_BrickA	Steam_BrickA	27.692	2.598	16.636	0	170.575	1
+P	Buildings	Steam_BrickC	Steam_BrickC	29.094	2.570	-6.330	0	146.712	1
+P	Buildings	Steam_Boiler	Steam_Boiler	51.536	2.569	-19.937	0	131.795	1
+P	Buildings	Steam_BrickA	Steam_BrickA	55.884	2.567	-13.495	0	112.336	1
+P	Buildings	Steam_BrickC	Steam_BrickC	39.914	2.570	-1.386	0	151.006	1
+P	Buildings	Steam_Boiler	Steam_Boiler	42.911	2.570	-26.768	0	150.534	1
+P	Buildings	Steam_BrickC	Steam_BrickC	15.652	2.570	-22.820	0	158.120	1
+P	Buildings	Steam_BrickB	Steam_BrickB	24.173	2.570	-9.312	0	139.773	1
+P	Buildings	Steam_BrickB	Steam_BrickB	45.593	2.570	4.324	0	89.273	1
+P	Buildings	Steam_BrickA	Steam_BrickA	18.157	2.570	-16.827	0	114.068	1
+P	Buildings	Steam_Gasometer	Steam_Gasometer	20.070	2.570	8.615	0	180	1
+P	Buildings	Steam_BrickA	Steam_BrickA	21.697	2.570	-13.263	0	125.752	1
+P	Buildings	Steam_BrickB	Steam_BrickB	33.914	2.689	17.576	0	168.622	1
+P	Buildings	Steam_BrickA	Steam_BrickA	50.458	2.856	13.715	0	145.805	1
+P	Buildings	Steam_BrickC	Steam_BrickC	37.669	2.570	-28.208	0	162.839	1
+P	Buildings	Steam_BrickC	Steam_BrickC	62.290	2.518	0.400	0	-112.799	1
+P	Buildings	Steam_Gasometer	Steam_Gasometer	19.537	2.564	-30.456	0	180	1
+P	Buildings	Steam_BrickB	Steam_BrickB	50.021	2.570	-6.069	0	180	1
+P	Buildings	Steam_BrickA	Steam_BrickA	33.413	2.570	-13.047	0	180	1
+P	Buildings	Steam_Gasometer	Steam_Gasometer	35.074	2.728	9.289	0	180	1
+P	Buildings	Steam_BrickB	Steam_BrickB	38.124	2.564	18.025	0	-170.142	1
+P	Buildings	Steam_BrickB	Steam_BrickB	63.881	2.524	-4.613	0	-98.981	1
+P	Buildings	Steam_Boiler	Steam_Boiler	58.545	2.620	6.423	0	-140.545	1
+P	Buildings	Steam_BrickA	Steam_BrickA	37.576	2.570	-13.006	0	180	1
+P	Buildings	Steam_Boiler	Steam_Boiler	63.006	2.570	12.071	0	-61.508	1
+P	Buildings	Steam_BrickC	Steam_BrickC	33.446	2.503	-30.430	0	-164.379	1
+P	Buildings	Steam_BrickA	Steam_BrickA	42.980	2.509	16.028	0	-157.549	1
+P	Buildings	Steam_BrickB	Steam_BrickB	56.217	2.570	-8.943	0	87.621	1
+P	Buildings	Steam_BrickC	Steam_BrickC	18.303	2.635	17.552	0	-169.873	1
+P	Buildings	Steam_BrickA	Steam_BrickA	54.446	2.570	-4.638	0	71.270	1
+P	Buildings	Steam_BrickC	Steam_BrickC	35.138	2.570	-3.255	0	163.601	1
+P	Buildings	Steam_Boiler	Steam_Boiler	13.847	2.570	7.953	0	180	1
+P	Buildings	Steam_BrickC	Steam_BrickC	45.121	2.570	-22.623	0	143.166	1
+P	Buildings	Steam_BrickB	Steam_BrickB	24.929	2.570	-36.268	0	180	1
+P	Buildings	Steam_BrickA	Steam_BrickA	14.434	2.538	18.069	0	-174.314	1
+P	Buildings	Steam_BrickB	Steam_BrickB	30.269	2.570	5.662	0	180	1
+P	Buildings	Steam_Factory	Steam_Factory	39.933	2.627	4.282	0	180	1
+P	Buildings	Steam_Factory	Steam_Factory	15.068	2.570	-35.715	0	180	1
+P	Buildings	Steam_Factory	Steam_Factory	45.742	2.570	-12.453	0	180	1
+P	Buildings	Steam_Factory	Steam_Factory	66.480	2.609	4.202	0	-119.687	1
+P	Buildings	Steam_Factory	Steam_Factory	24.198	2.579	3.019	0	180	1
+P	Buildings	Steam_Factory	Steam_Factory	21.457	2.570	-4.228	0	139.782	1
+P	Props	Prop_GasLamp	Prop_GasLamp	9.490	2.492	-30.717	0	86.735	1
+P	Props	Prop_GasLamp	Prop_GasLamp	26.242	2.430	-33.174	0	124.284	1
+P	Props	Prop_GasLamp	Prop_GasLamp	36.393	2.430	-36.131	0	82.211	1
+P	Props	Prop_GasLamp	Prop_GasLamp	45.757	2.430	-32.581	0	60.063	1
+P	Props	Prop_GasLamp	Prop_GasLamp	53.592	2.430	-26.906	0	47.646	1
+P	Props	Prop_GasLamp	Prop_GasLamp	59.928	2.430	-19.432	0	31.801	1
+P	Props	Prop_GasLamp	Prop_GasLamp	53.821	2.430	7.614	0	-50.603	1
+P	Props	Prop_GasLamp	Prop_GasLamp	-41.337	2.430	-12.495	0	122.862	1
+P	Props	Prop_GasLamp	Prop_GasLamp	-33.467	2.430	-13.763	0	91.468	1
+P	Props	Prop_GasLamp	Prop_GasLamp	-14.463	2.430	-15.612	0	136.481	1
+P	Props	Prop_GasLamp	Prop_GasLamp	-10.943	2.430	-25.542	0	178.723	1
+P	Props	Prop_Wagon	Prop_Wagon	-12	2.579	9	0	100	1
+P	Props	Prop_Crates	Prop_Crates	9.639	2.473	-32.122	0	167.466	1.120
+P	Props	Prop_Crates	Prop_Crates	59.059	2.360	-20.594	0	73.213	1.093
+P	Props	Prop_Crates	Prop_Crates	32.580	2.500	-6.246	0	110.054	1.180
+P	Props	Prop_Barrels	Prop_Barrels	-25.848	2.412	-18.366	0	254.780	1.055
+P	Props	Prop_Barrels	Prop_Barrels	13.720	2.422	11.381	0	149.814	0.925
+P	Props	Prop_Barrels	Prop_Barrels	-47.264	2.360	-30.907	0	205.883	1.035
+P	Props	Prop_Barrels	Prop_Barrels	-57.840	2.360	-4.143	0	282.780	1.082
+P	Props	Prop_Barrels	Prop_Barrels	10.462	2.500	-24.083	0	149.816	1.082
+P	Props	Prop_Barrels	Prop_Barrels	-32.466	2.607	10.517	0	111.760	0.993
+P	Props	Prop_Barrels	Prop_Barrels	-5.742	2.784	9.875	0	73.364	0.991
+P	Props	Prop_Barrels	Prop_Barrels	-11.359	2.360	-21.265	0	266.686	1.065
+P	Props	Prop_Barrels	Prop_Barrels	18.337	2.500	-19.816	0	28.199	0.926
+P	Props	Prop_Barrels	Prop_Barrels	-16.757	2.360	-26.687	0	221.615	1.073
+P	Props	Prop_Barrels	Prop_Barrels	-41.978	2.393	-32.368	0	70.093	1.018
+P	Props	Prop_Barrels	Prop_Barrels	-59.323	2.500	-18.487	0	68.834	1.047
+P	Props	Prop_Barrels	Prop_Barrels	47.173	2.500	-5.717	0	166.834	1.066
+P	Props	Prop_Crates	Prop_Crates	53.721	2.500	-1.392	0	10.838	1.177
+P	Props	Prop_Crates	Prop_Crates	-63.515	2.360	8.934	0	213.071	1.124
+P	Props	Prop_Crates	Prop_Crates	-35.226	2.360	-5.647	0	137.401	1.090
+P	Props	Prop_Barrels	Prop_Barrels	-38.532	2.360	-6.699	0	286.341	0.974
+P	Props	Prop_Barrels	Prop_Barrels	-50.197	2.441	-13.360	0	185.317	1.027
+P	Props	Prop_Crates	Prop_Crates	52.673	2.360	-27.944	0	281.795	1.162
+P	Props	Prop_Barrels	Prop_Barrels	-41.823	2.402	-9.236	0	355.872	1.018
+P	Props	Prop_Barrels	Prop_Barrels	62.122	2.360	-19.024	0	95.176	1.020
+P	Props	Prop_Barrels	Prop_Barrels	6.742	2.469	10.594	0	284.309	0.978
+P	Props	Prop_Barrels	Prop_Barrels	64.089	2.472	-13.053	0	238.662	1.018
+P	Props	Prop_Crates	Prop_Crates	25.156	2.500	-21.001	0	112.095	1.200
+P	Props	Prop_Crates	Prop_Crates	-10.455	2.360	-24.486	0	172.120	0.996
+P	Props	Prop_Barrels	Prop_Barrels	-29.403	2.360	-18.163	0	40.836	1.027
+P	Props	Prop_Barrels	Prop_Barrels	-55.967	2.360	-10.258	0	148.336	1.037
+P	Props	Prop_Barrels	Prop_Barrels	17.302	2.602	9.212	0	43.124	0.924
+P	Props	Prop_Crates	Prop_Crates	16.211	2.445	-31.110	0	208.211	0.988
+P	Props	Prop_Barrels	Prop_Barrels	-53.985	2.405	-7.699	0	331.305	1.010
+P	Props	Prop_Crates	Prop_Crates	27.754	2.361	9.841	0	194.410	1.123
+P	Props	Prop_CactusB	Prop_CactusB	-63.104	2.360	17.252	0	118.395	0.947
+P	Props	Prop_CactusB	Prop_CactusB	6.665	9.500	26.580	0	184.933	1.099
+P	Props	Prop_CactusA	Prop_CactusA	-17.684	2.500	-8.163	0	222.778	0.940
+P	Props	Prop_CactusB	Prop_CactusB	-36.332	2.500	30.170	0	52.907	1.143
+P	Props	Prop_Rocks	Prop_Rocks	36.066	9.500	24.532	0	85.779	1.362
+P	Props	Prop_CactusA	Prop_CactusA	-12.595	2.500	-3.828	0	295.645	1.034
+P	Props	Prop_Rocks	Prop_Rocks	-10.724	2.500	-3.257	0	2.526	0.857
+P	Props	Prop_CactusA	Prop_CactusA	-16.469	2.500	-3.601	0	18.849	1.290
+P	Props	Prop_Rocks	Prop_Rocks	-1.547	2.500	-16.297	0	191.428	1.171
+P	Props	Prop_CactusB	Prop_CactusB	-7.449	2.500	-17.082	0	114.722	1.396
+P	Props	Prop_CactusA	Prop_CactusA	48.493	7.702	25.761	0	340.336	1.262
+P	Props	Prop_Rocks	Prop_Rocks	-3.104	9.500	32.730	0	60.188	1.295
+P	Props	Prop_CactusB	Prop_CactusB	-30.951	2.847	19.116	0	199.285	0.999
+P	Props	Prop_CactusA	Prop_CactusA	-4.738	2.493	-40.314	0	323.452	1.198
+P	Props	Prop_CactusA	Prop_CactusA	-27.681	6.431	30.153	0	268.871	0.997
+P	Props	Prop_DeadTree	Prop_DeadTree	43.507	8.971	22.471	0	228.399	0.965
+P	Props	Prop_DeadTree	Prop_DeadTree	-10.625	9.500	24.350	0	303.940	1.237
+P	Props	Prop_DeadTree	Prop_DeadTree	-46.642	2.632	15.756	0	91.751	1.126
+P	Props	Prop_CactusB	Prop_CactusB	-29.424	3.607	31.149	0	231.401	1.211
+P	Props	Prop_Rocks	Prop_Rocks	10.492	2.447	-40.365	0	248.131	0.814
+P	Props	Prop_DeadTree	Prop_DeadTree	-24.992	2.545	35.064	0	123.156	1.029
+P	Props	Prop_Rocks	Prop_Rocks	-51.846	2.633	14.284	0	151.007	1.129
+P	Props	Tree_CoastalPine	Tree_CoastalPine	1.029	2.372	41.702	0	297.110	1.276
+P	Props	Prop_CactusA	Prop_CactusA	30.925	8.665	22.246	0	58.370	1.090
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-12.822	2.500	-1.432	0	252.630	1.716
+P	Props	Prop_DeadTree	Prop_DeadTree	-48.679	2.360	23.831	0	48.394	0.964
+P	Props	Prop_CactusB	Prop_CactusB	-7.633	2.500	-37.981	0	14.623	0.920
+P	Props	Prop_CactusA	Prop_CactusA	47.269	5.695	24.261	0	238.114	0.909
+P	Props	Prop_DeadTree	Prop_DeadTree	11.204	2.500	-15.221	0	113.168	1.220
+P	Props	Prop_DeadTree	Prop_DeadTree	46.564	2.500	19.376	0	82.340	0.915
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-60.945	2.389	-19.253	0	2.490	1.274
+P	Props	Prop_DeadTree	Prop_DeadTree	8.853	2.612	18.290	0	109.205	1.261
+P	Props	Tree_CoastalPine	Tree_CoastalPine	3.274	2.500	-38.617	0	340.828	1.473
+P	Props	Prop_CactusB	Prop_CactusB	-53.320	2.479	15.624	0	186.613	1.182
+P	Props	Prop_Rocks	Prop_Rocks	-10.771	2.500	0.577	0	19.469	1.337
+P	Props	Prop_CactusB	Prop_CactusB	-34.598	2.361	18.005	0	205.765	0.982
+P	Props	Prop_Rocks	Prop_Rocks	-30.722	2.363	16.733	0	141.451	1.444
+P	Props	Prop_Rocks	Prop_Rocks	-64.695	2.464	7.109	0	36.611	1.065
+P	Props	Prop_CactusB	Prop_CactusB	-18.291	2.380	12.058	0	205.105	1.009
+P	Props	Prop_DeadTree	Prop_DeadTree	-1.753	2.499	-40.242	0	318.006	1.298
+P	Props	Prop_CactusA	Prop_CactusA	-4.601	2.500	8.244	0	174.275	0.993
+P	Props	Prop_DeadTree	Prop_DeadTree	-9.743	2.500	-36.623	0	98.095	1.069
+P	Props	Prop_CactusB	Prop_CactusB	13.705	9.500	25.167	0	22.646	0.904
+P	Props	Prop_CactusA	Prop_CactusA	-14.657	2.500	6.837	0	78.853	1.207
+P	Props	Prop_CactusB	Prop_CactusB	-16.375	2.374	-22.218	0	71.252	1.335
+P	Props	Prop_Rocks	Prop_Rocks	-17.527	2.521	18.081	0	44.139	1.193
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-30.879	2.500	4.270	0	93.704	1.245
+P	Props	Prop_Rocks	Prop_Rocks	-6.894	2.500	5.227	0	358.187	0.930
+P	Props	Prop_CactusA	Prop_CactusA	-20.709	2.543	20.044	0	156.073	1.314
+P	Props	Prop_DeadTree	Prop_DeadTree	-17.644	2.500	-38.737	0	209.928	1.297
+P	Props	Prop_DeadTree	Prop_DeadTree	-6.453	9.500	24.450	0	106.384	0.933
+P	Props	Prop_DeadTree	Prop_DeadTree	62.389	2.500	15.811	0	357.489	1.259
+P	Props	Prop_CactusB	Prop_CactusB	-43.279	2.723	25.786	0	242.575	1.375
+P	Props	Prop_Rocks	Prop_Rocks	1.463	2.500	-17.287	0	29.610	1.152
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-20.670	2.500	-4.970	0	32.621	1.658
+P	Props	Prop_CactusA	Prop_CactusA	-11.113	2.500	-38.103	0	1.440	1.030
+P	Props	Prop_CactusA	Prop_CactusA	-17.542	2.360	40.433	0	218.311	1.084
+P	Props	Prop_CactusB	Prop_CactusB	-20.247	2.831	23.339	0	141.440	0.934
+P	Props	Prop_CactusA	Prop_CactusA	6.234	2.500	-20.560	0	203.811	1.154
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-55.183	2.363	14.417	0	47.274	1.493
+P	Props	Tree_CoastalPine	Tree_CoastalPine	28.000	9.500	23.440	0	266.733	1.530
+P	Props	Prop_Rocks	Prop_Rocks	19.908	9.500	35.527	0	174.960	0.932
+P	Props	Prop_CactusA	Prop_CactusA	5.372	8.984	36.397	0	72.650	1.166
+P	Props	Prop_CactusA	Prop_CactusA	8.136	2.500	-38.312	0	156.789	1.386
+P	Props	Prop_CactusA	Prop_CactusA	-5.629	9.500	38.251	0	252.014	1.026
+P	Props	Prop_CactusA	Prop_CactusA	49.934	5.529	23.558	0	229.346	1.262
+P	Props	Prop_CactusA	Prop_CactusA	-30.095	5.166	25.273	0	187.855	1.060
+P	Props	Prop_DeadTree	Prop_DeadTree	-28.389	2.937	34.675	0	162.602	1.294
+P	Props	Prop_Rocks	Prop_Rocks	7.417	2.500	-18.000	0	250.377	1.043
+P	Props	Prop_CactusB	Prop_CactusB	-34.433	2.671	29.924	0	124.888	0.996
+P	Props	Prop_Rocks	Prop_Rocks	-7.056	2.500	-34.868	0	120.605	0.819
+P	Props	Prop_CactusA	Prop_CactusA	-9.225	2.581	10.615	0	188.023	1.195
+P	Props	Prop_CactusA	Prop_CactusA	11.111	2.500	-17.526	0	39.593	1.237
+P	Props	Prop_CactusB	Prop_CactusB	-9.474	2.500	-13.828	0	30.029	1.034
+P	Props	Prop_CactusA	Prop_CactusA	11.151	2.500	-38.440	0	160.890	1.299
+P	Props	Prop_Rocks	Prop_Rocks	-22.192	2.368	-17.207	0	114.512	1.450
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-48.207	2.416	17.976	0	141.938	1.417
+P	Props	Prop_Rocks	Prop_Rocks	6.734	2.565	41.167	0	131.817	1.411
+P	Props	Prop_DeadTree	Prop_DeadTree	10.352	2.500	5.129	0	125.300	0.927
+P	Props	Prop_CactusA	Prop_CactusA	11.454	9.500	35.478	0	298.723	1.325
+P	Props	Prop_CactusA	Prop_CactusA	3.603	2.525	41.352	0	49.301	1.376
+P	Props	Prop_DeadTree	Prop_DeadTree	-10.073	2.500	2.430	0	54.716	1.110
+P	Props	Prop_Rocks	Prop_Rocks	61.058	4.095	17.082	0	11.564	1.255
+P	Props	Prop_Rocks	Prop_Rocks	-11.327	2.423	-31.056	0	230.883	0.869
+P	Props	Prop_DeadTree	Prop_DeadTree	-5.206	2.500	-35.758	0	265.640	1.227
+P	Props	Prop_CactusA	Prop_CactusA	2.218	2.499	-40.305	0	221.831	1.399
+P	Props	Prop_Rocks	Prop_Rocks	-17.849	2.500	-5.008	0	32.788	1.271
+P	Props	Prop_CactusB	Prop_CactusB	-27.998	3.201	17.552	0	293.970	0.911
+P	Props	Prop_CactusA	Prop_CactusA	-66.092	2.360	13.319	0	218.002	0.942
+P	Props	Prop_CactusB	Prop_CactusB	-33.717	2.636	20.285	0	3.392	1.325
+P	Props	Prop_CactusA	Prop_CactusA	-9.414	2.500	-9.206	0	280.650	1.037
+P	Props	Prop_CactusA	Prop_CactusA	5.432	2.500	-18.177	0	142.676	1.170
+P	Props	Prop_CactusB	Prop_CactusB	-34.418	2.599	9.501	0	356.542	1.024
+P	Props	Prop_CactusA	Prop_CactusA	-7.907	2.647	7.757	0	174.868	1.295
+P	Props	Prop_CactusA	Prop_CactusA	-11.890	2.352	12.528	0	273.300	1.252
+P	Props	Prop_CactusA	Prop_CactusA	31.932	9.492	34.551	0	158.215	1.362
+P	Props	Prop_Rocks	Prop_Rocks	-2.442	2.500	-38.122	0	161.084	0.944
+P	Props	Prop_CactusA	Prop_CactusA	8.069	2.508	5.022	0	4.745	1.075
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-8.512	8.782	22.305	0	357.675	1.618
+P	Props	Prop_CactusA	Prop_CactusA	-63.590	3.520	13.293	0	136.553	1.201
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-30.678	4.184	22.058	0	302.800	1.532
+P	Props	Prop_CactusA	Prop_CactusA	-10.545	2.500	-32.912	0	315.967	0.984
+P	Props	Prop_CactusA	Prop_CactusA	-49.300	2.500	-1.008	0	157.344	0.982
+P	Props	Prop_Rocks	Prop_Rocks	-15.569	3.306	22.001	0	178.272	1.313
+P	Props	Prop_CactusA	Prop_CactusA	-67.286	2.515	-9.205	0	10.734	1.108
+P	Props	Prop_Rocks	Prop_Rocks	-68.558	2.422	3.334	0	306.385	0.858
+P	Props	Prop_Rocks	Prop_Rocks	9.619	2.259	11.986	0	236.610	0.946
+P	Props	Prop_CactusA	Prop_CactusA	-44.969	2.473	18.175	0	288.594	1.044
+P	Props	Prop_Rocks	Prop_Rocks	-69.265	2.366	0.104	0	124.727	0.884
+P	Props	Prop_CactusA	Prop_CactusA	-7.156	2.523	18.686	0	304.460	1.218
+P	Props	Prop_CactusA	Prop_CactusA	-36.244	2.383	19.872	0	216.089	1.056
+P	Props	Prop_CactusA	Prop_CactusA	-66.729	2.363	11.368	0	139.296	1.073
+P	Props	Prop_CactusB	Prop_CactusB	0.428	2.500	-39.071	0	46.962	1.379
+P	Props	Tree_CoastalPine	Tree_CoastalPine	9.086	2.732	40.944	0	26.126	1.672
+P	Props	Prop_CactusA	Prop_CactusA	-46.369	2.396	24.807	0	302.608	1.152
+P	Props	Prop_CactusA	Prop_CactusA	47.817	2.651	16.198	0	243.421	1.096
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-11.938	2.500	-10.627	0	121.975	1.680
+P	Props	Prop_CactusB	Prop_CactusB	-32.890	2.500	27.663	0	283.669	0.958
+P	Props	Prop_CactusA	Prop_CactusA	-40.157	2.410	-32.753	0	188.627	0.911
+P	Props	Prop_DeadTree	Prop_DeadTree	48.426	3.422	22.514	0	176.466	1.056
+P	Props	Prop_CactusA	Prop_CactusA	9.713	2.500	-34.595	0	348.831	1.049
+P	Props	Prop_CactusA	Prop_CactusA	-38.830	2.365	-18.472	0	121.343	1.188
+P	Props	Prop_CactusB	Prop_CactusB	-7.243	2.500	0.202	0	272.113	1.130
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-22.239	6.618	26.041	0	311.713	1.287
+P	Props	Prop_Rocks	Prop_Rocks	4.213	2.500	-21.415	0	286.312	1.214
+P	Props	Prop_Rocks	Prop_Rocks	-8.801	9.500	24.833	0	344.930	1.159
+P	Props	Prop_DeadTree	Prop_DeadTree	-31.906	2.360	-37.134	0	261.120	1.084
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-10.998	9.059	22.465	0	254.582	1.595
+P	Props	Prop_CactusB	Prop_CactusB	-36.432	2.522	28.407	0	299.359	0.964
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-8.288	2.500	3.656	0	42.362	1.401
+P	Props	Prop_CactusB	Prop_CactusB	17.222	9.500	24.421	0	55.758	0.906
+P	Props	Prop_CactusA	Prop_CactusA	-26.802	2.420	3.772	0	354.011	1.383
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-4.184	2.361	41.718	0	244.676	1.527
+P	Props	Prop_CactusA	Prop_CactusA	54.018	2.891	15.590	0	177.145	1.238
+P	Props	Prop_DeadTree	Prop_DeadTree	46.129	8.382	26.654	0	48.427	1.000
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-37.486	2.550	3.819	0	181.470	1.510
+P	Props	Tree_CoastalPine	Tree_CoastalPine	17.298	9.392	33.570	0	343.167	1.298
+P	Props	Prop_Rocks	Prop_Rocks	-6.162	9.417	26.248	0	222.888	0.970
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-20.942	2.382	17.291	0	201.884	1.787
+P	Props	Prop_CactusA	Prop_CactusA	-10.660	9.500	33.977	0	2.000	1.011
+P	Props	Prop_CactusA	Prop_CactusA	-9.989	2.365	41.232	0	72.355	1.122
+P	Props	Prop_Rocks	Prop_Rocks	-30.591	2.500	-24.945	0	296.406	1.445
+P	Props	Prop_CactusA	Prop_CactusA	-22.143	2.500	-19.326	0	211.545	1.383
+P	Props	Prop_CactusA	Prop_CactusA	9.396	2.764	8.516	0	53.716	0.928
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-16.820	2.525	24.036	0	33.848	1.460
+P	Props	Prop_CactusB	Prop_CactusB	30.705	9.500	24.776	0	171.673	1.316
+P	Props	Prop_CactusB	Prop_CactusB	-2.759	2.500	-19.057	0	194.050	1.127
+P	Props	Prop_CactusA	Prop_CactusA	-14.547	2.500	-6.960	0	103.455	1.031
+P	Props	Prop_CactusA	Prop_CactusA	-37.384	2.500	-23.468	0	53.045	1.102
+P	Props	Prop_CactusA	Prop_CactusA	-9.554	2.486	-40.126	0	52.924	1.255
+P	Props	Prop_DeadTree	Prop_DeadTree	-35.734	2.360	35.703	0	296.067	1.223
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-11.718	9.250	26.743	0	336.320	1.270
+P	Props	Prop_CactusB	Prop_CactusB	43.392	2.736	19.200	0	29.332	1.014
+P	Props	Prop_CactusA	Prop_CactusA	-4.164	2.500	-20.667	0	51.201	1.069
+P	Props	Prop_CactusA	Prop_CactusA	49.861	2.554	17.834	0	284.983	1.038
+P	Props	Prop_CactusB	Prop_CactusB	-23.836	2.360	39.141	0	131.342	1.349
+P	Props	Prop_CactusA	Prop_CactusA	21.233	9.364	33.578	0	298.090	0.966
+P	Props	Prop_DeadTree	Prop_DeadTree	-58.394	2.500	-9.317	0	245.014	0.923
+P	Props	Prop_CactusA	Prop_CactusA	10.532	2.500	-21.885	0	264.932	1.288
+P	Props	Prop_CactusA	Prop_CactusA	-66.124	2.500	-2.511	0	9.439	1.040
+P	Props	Prop_CactusB	Prop_CactusB	-32.462	2.657	25.586	0	213.719	1.063
+P	Props	Prop_CactusA	Prop_CactusA	10.147	2.259	17.055	0	96.081	1.126
+P	Props	Prop_Rocks	Prop_Rocks	-68.057	2.404	6.353	0	228.304	0.810
+P	Props	Prop_CactusB	Prop_CactusB	-27.831	2.415	37.814	0	159.305	1.193
+P	Props	Prop_DeadTree	Prop_DeadTree	-22.248	2.426	-1.281	0	198.970	0.923
+P	Props	Tree_CoastalPine	Tree_CoastalPine	8.728	9.500	37.219	0	186.380	1.523
+P	Props	Prop_CactusB	Prop_CactusB	7.030	2.500	-34.056	0	18.121	1.276
+P	Props	Prop_CactusA	Prop_CactusA	-6.493	2.500	-22.006	0	65.542	1.379
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-4.989	9.500	23.386	0	35.099	1.712
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-33.761	2.360	11.747	0	105.402	1.650
+P	Props	Prop_Rocks	Prop_Rocks	-34.855	2.573	5.596	0	163.809	1.136
+P	Props	Prop_DeadTree	Prop_DeadTree	34.341	9.500	23.981	0	276.375	0.910
+P	Props	Prop_CactusA	Prop_CactusA	11.793	2.500	1.827	0	319.866	1.055
+P	Props	Tree_CoastalPine	Tree_CoastalPine	12.472	9.479	33.874	0	33.666	1.285
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-9.505	2.498	-6.885	0	238.941	1.318
+P	Props	Prop_DeadTree	Prop_DeadTree	-18.970	2.549	19.136	0	327.501	1.027
+P	Props	Prop_DeadTree	Prop_DeadTree	46.206	2.378	13.682	0	319.333	1.074
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-26.778	2.731	35.964	0	54.314	1.327
+P	Props	Prop_CactusA	Prop_CactusA	-11.308	2.516	4.943	0	324.618	1.266
+P	Props	Prop_CactusB	Prop_CactusB	-17.789	2.520	21.754	0	225.169	1.173
+P	Props	Prop_CactusA	Prop_CactusA	54.702	5.103	19.436	0	151.213	1.055
+P	Props	Tree_CoastalPine	Tree_CoastalPine	-33.403	2.379	36.525	0	314.219	1.478
+P	Props	Prop_Rocks	Prop_Rocks	-11.266	2.500	-14.148	0	18.505	1.500
+P	Props	Prop_CactusB	Prop_CactusB	-9.152	2.500	5.725	0	51.652	0.901
+P	Props	Prop_Rocks	Prop_Rocks	-14.312	7.723	26.340	0	50.232	1.407
+P	Props	Prop_Rocks	Prop_Rocks	-48.926	2.655	15.854	0	249.584	1.017
+P	Props	Prop_CactusA	Prop_CactusA	-29.291	2.707	32.961	0	45.765	1.190
+P	Props	Prop_Rocks	Prop_Rocks	-23.648	5.071	24.496	0	182.738	1.099
+P	Props	Prop_Rocks	Prop_Rocks	-2.010	3.017	41.080	0	25.211	1.297
+P	Props	Prop_CactusA	Prop_CactusA	-22.169	2.811	22.611	0	359.186	1.180
+P	Props	Prop_Fence	Prop_Fence	-22.234	2.500	-22.627	0	317.698	1.000
+P	Props	Prop_Fence	Prop_Fence	-15.530	2.500	-0.558	0	275.618	1.000
+P	Props	Prop_Fence	Prop_Fence	-67.582	2.498	-4.669	0	332.928	1.000
+P	Props	Prop_Fence	Prop_Fence	-28.558	2.542	6.778	0	299.659	1.000
+P	Props	Tree_Windswept	Tree_Windswept	17.002	2.500	1.161	0	121.473	1.524
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-11.770	2.500	-5.756	0	342.733	1.500
+P	Props	Tree_Windswept	Tree_Windswept	13.978	2.500	-16.305	0	41.493	1.367
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-4.926	2.500	6.308	0	172.912	1.254
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	8.817	2.500	-14.616	0	211.909	1.328
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	17.054	2.500	-13.216	0	2.209	1.403
+P	Props	Tree_Windswept	Tree_Windswept	-6.727	2.500	-14.368	0	345.424	1.252
+P	Props	Tree_Windswept	Tree_Windswept	-5.246	2.500	0.781	0	129.333	1.203
+P	Props	Tree_Windswept	Tree_Windswept	-3.877	2.500	2.209	0	129.899	1.519
+P	Props	Tree_Windswept	Tree_Windswept	-8.927	2.500	-2.428	0	351.380	1.424
+P	Props	Tree_Windswept	Tree_Windswept	16.703	2.500	-1.190	0	56.616	1.394
+P	Props	Tree_Windswept	Tree_Windswept	11.886	2.500	3.804	0	128.315	1.270
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	13.507	2.500	1.434	0	236.757	1.408
+P	Props	Tree_Windswept	Tree_Windswept	16.188	1.969	-3.010	0	20.036	1.542
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	15.138	2.500	-13.029	0	338.272	1.366
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-2.886	2.529	5.580	0	315.947	1.180
+P	Props	Tree_Windswept	Tree_Windswept	18.958	2.500	-0.464	0	129.214	1.528
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-11.275	2.500	-8.109	0	260.550	1.464
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-3.983	2.534	3.957	0	243.288	1.368
+P	Props	Tree_Windswept	Tree_Windswept	8.331	1.981	2.168	0	265.149	1.561
+P	Props	Tree_HoneyLocust	Tree_HoneyLocust	-4.640	2.500	-14.271	0	217.975	1.435
+P	Terrain	Terrain_Board	Terrain_Board	0	0	0	0	0	1
+P	Terrain	Path_Brick	Path_Brick	0	0	0	0	0	1
+P	Terrain	Path_Catwalk	Path_Catwalk	0	0	0	0	0	1
+P	Terrain	Path_Dirt	Path_Dirt	0	0	0	0	0	1
+P	Terrain	Path_Trestle	Path_Trestle	0	0	0	0	0	1
+P	Terrain	Path_Plank	Path_Plank	0	0	0	0	0	1
+P	Terrain	Path_Rail	Path_Rail	0	0	0	0	0	1
+P	Terrain	Plaza_Start	Plaza_Start	0	0	0	0	0	1
+P	Water	Water_Lake	Water_Lake	0	0	0	0	0	1
+P	Water	Water_Fall_Mountain	Water_Fall_Mountain	0	0	0	0	0	1
+N	Tile_000_Start	Start	city	0	2.940	-28.800	Tile_001	
+N	Tile_001	Basic	city	3.394	2.940	-28.743	Tile_002_Event	
+N	Tile_002_Event	Event	city	6.788	2.717	-28.662	Tile_003	
+N	Tile_003	Basic	city	10.178	2.662	-28.472	Tile_004	
+N	Tile_004	Basic	city	13.549	2.604	-28.090	Tile_005_Event	
+N	Tile_005_Event	Event	city	16.810	2.593	-27.160	Tile_006	
+N	Tile_006	Basic	city	20.000	2.600	-26.000	Tile_007_Special_은행,Tile_008	
+N	Tile_007_Special_은행	Special	city	22.911	2.600	-27.927	Tile_009	Landmark_은행
+N	Tile_008	Basic	city	21.145	3.157	-22.682	Tile_010_Event	
+N	Tile_009	Basic	city	25.707	2.600	-30.021	Tile_011_Event	
+N	Tile_010_Event	Event	city	22.273	3.711	-19.358	Tile_012	
+N	Tile_011_Event	Event	city	28.576	2.600	-32.010	Tile_013	
+N	Tile_012	Basic	city	23.844	4.345	-16.227	Tile_014	
+N	Tile_013	Basic	city	31.707	2.600	-33.542	Tile_015	
+N	Tile_014	Basic	city	26.091	5.170	-13.536	Tile_016_Event	
+N	Tile_015	Basic	city	35.147	2.600	-33.994	Tile_017_Event	
+N	Tile_016_Event	Event	city	28.733	6.068	-11.229	Tile_018_Special_전망대	
+N	Tile_017_Event	Event	city	38.571	2.600	-33.348	Tile_019	
+N	Tile_018_Special_전망대	Special	city	31.620	6.745	-9.234	Tile_020	Landmark_전망대
+N	Tile_019	Basic	city	41.827	2.600	-32.093	Tile_021	
+N	Tile_020	Basic	city	34.767	7.047	-7.693	Tile_022_Event	
+N	Tile_021	Basic	city	44.917	2.600	-30.467	Tile_023_Event	
+N	Tile_022_Event	Event	city	38.091	7.097	-6.567	Tile_024	
+N	Tile_023_Event	Event	city	47.857	2.600	-28.582	Tile_025	
+N	Tile_024	Basic	city	41.370	6.882	-5.320	Tile_026	
+N	Tile_025	Basic	city	50.647	2.600	-26.481	Tile_027	
+N	Tile_026	Basic	city	44.474	6.279	-3.680	Tile_028_Event	
+N	Tile_027	Basic	city	53.237	2.600	-24.140	Tile_029_Event	
+N	Tile_028_Event	Event	city	47.418	5.312	-1.777	Tile_030	
+N	Tile_029_Event	Event	city	55.599	2.600	-21.569	Tile_031	
+N	Tile_030	Basic	city	49.454	4.296	1.021	Tile_032	
+N	Tile_031	Basic	city	57.683	2.600	-18.768	Tile_033	
+N	Tile_032	Basic	city	49.870	3.431	4.494	Tile_034_Event	
+N	Tile_033	Basic	city	59.365	2.600	-15.712	Tile_035_Event	
+N	Tile_034_Event	Event	city	50.000	2.600	8.000	Tile_036,Tile_037	
+N	Tile_035_Event	Event	city	60.384	2.600	-12.380	Tile_038_Special_지하철_도시역	
+N	Tile_036	Basic	canyon	52.684	2.956	10.230	Tile_039	
+N	Tile_037	Basic	canyon	46.997	2.600	9.694	Tile_040	
+N	Tile_038_Special_지하철_도시역	Special	city	60.667	2.600	-8.903	Tile_041	Landmark_지하철_도시역
+N	Tile_039	Basic	canyon	55.443	3.284	12.369	Tile_042_Event	
+N	Tile_040	Basic	canyon	44.048	2.600	11.482	Tile_043_Event	
+N	Tile_041	Basic	city	60.346	2.600	-5.429	Tile_044_Event	
+N	Tile_042_Event	Event	canyon	57.689	3.776	15.011	Tile_045	
+N	Tile_043_Event	Event	canyon	40.989	2.600	13.071	Tile_046	
+N	Tile_044_Event	Event	city	59.440	2.600	-2.061	Tile_047	
+N	Tile_045	Basic	canyon	57.784	4.613	18.425	Tile_048	
+N	Tile_046	Basic	canyon	37.692	2.600	14.046	Tile_049	
+N	Tile_047	Basic	city	57.759	2.600	0.982	Tile_050	
+N	Tile_048	Basic	canyon	56.403	5.495	21.622	Tile_051_Event	
+N	Tile_049	Basic	canyon	34.258	2.600	13.928	Tile_052_Event	
+N	Tile_050	Basic	city	55.312	2.600	3.468	Tile_053	
+N	Tile_051_Event	Event	canyon	54.427	6.356	24.497	Tile_054	
+N	Tile_052_Event	Event	canyon	30.887	2.600	13.202	Tile_055	
+N	Tile_053	Basic	city	52.619	2.600	5.691	Tile_034_Event	
+N	Tile_054	Basic	canyon	51.999	7.200	27.001	Tile_056	
+N	Tile_055	Basic	canyon	27.498	2.600	12.573	Tile_057	
+N	Tile_056	Basic	canyon	49.010	8.022	28.782	Tile_058_Event	
+N	Tile_057	Basic	canyon	24.056	2.604	12.623	Tile_059_Event	
+N	Tile_058_Event	Event	canyon	45.701	8.749	29.888	Tile_060_Roulette	
+N	Tile_059_Event	Event	canyon	20.648	2.621	13.144	Tile_061	
+N	Tile_060_Roulette	Roulette	canyon	42.286	9.326	30.616	Tile_062	
+N	Tile_061	Basic	canyon	17.266	2.633	13.820	Tile_063	
+N	Tile_062	Basic	canyon	38.837	9.693	31.158	Tile_064_Event	
+N	Tile_063	Basic	canyon	13.869	2.615	14.411	Tile_065_Event	
+N	Tile_064_Event	Event	canyon	35.351	9.789	31.353	Tile_066	
+N	Tile_065_Event	Event	canyon	10.426	2.499	14.577	Tile_067	
+N	Tile_066	Basic	canyon	31.860	9.728	31.284	Tile_068	
+N	Tile_067	Basic	canyon	6.978	2.350	14.500	Tile_069	
+N	Tile_068	Basic	canyon	28.372	9.630	31.108	Tile_070_Event	
+N	Tile_069	Basic	canyon	3.529	2.312	14.477	Tile_071_Event	
+N	Tile_070_Event	Event	canyon	24.883	9.600	30.953	Tile_072	
+N	Tile_071_Event	Event	canyon	0.081	2.318	14.460	Tile_073	
+N	Tile_072	Basic	canyon	21.398	9.600	30.733	Tile_074	
+N	Tile_073	Basic	canyon	-3.368	2.356	14.512	Tile_075	
+N	Tile_074	Basic	canyon	17.918	9.600	30.449	Tile_076_Event	
+N	Tile_075	Basic	canyon	-6.809	2.452	14.745	Tile_077_Event	
+N	Tile_076_Event	Event	canyon	14.437	9.600	30.167	Tile_078	
+N	Tile_077_Event	Event	canyon	-10.249	2.564	14.978	Tile_079	
+N	Tile_078	Basic	canyon	10.952	9.602	29.932	Tile_080	
+N	Tile_079	Basic	canyon	-13.697	2.617	14.942	Tile_081	
+N	Tile_080	Basic	canyon	7.470	9.634	29.663	Tile_082_Event	
+N	Tile_081	Basic	canyon	-17.136	2.621	14.679	Tile_083_Event	
+N	Tile_082_Event	Event	canyon	3.990	9.677	29.378	Tile_084	
+N	Tile_083_Event	Event	canyon	-20.567	2.609	14.330	Tile_085	
+N	Tile_084	Basic	canyon	0.507	9.712	29.123	Tile_086	
+N	Tile_085	Basic	canyon	-24.000	2.600	14.000	Tile_087,Tile_088	
+N	Tile_086	Basic	canyon	-2.981	9.717	28.947	Tile_089_Event	
+N	Tile_087	Basic	west	-27.470	2.600	13.957	Tile_090_Event	
+N	Tile_088	Basic	west	-22.973	2.600	10.803	Tile_091	
+N	Tile_089_Event	Event	canyon	-6.472	9.660	28.925	Tile_092	
+N	Tile_090_Event	Event	west	-30.940	2.600	13.934	Tile_093	
+N	Tile_091	Basic	west	-21.980	2.600	7.597	Tile_094_Event	
+N	Tile_092	Basic	canyon	-9.940	9.491	29.286	Tile_095	
+N	Tile_093	Basic	west	-34.328	2.600	14.625	Tile_096	
+N	Tile_094_Event	Event	west	-22.257	2.600	4.309	Tile_097	
+N	Tile_095	Basic	canyon	-13.296	9.220	30.246	Tile_098_Event	
+N	Tile_096	Basic	west	-37.191	2.600	16.561	Tile_099_Special_학교	
+N	Tile_097	Basic	west	-24.208	2.600	1.593	Tile_100	
+N	Tile_098_Event	Event	canyon	-16.693	8.803	31.023	Tile_101	
+N	Tile_099_Special_학교	Special	west	-39.737	2.600	18.922	Tile_102_Event	Landmark_학교
+N	Tile_100	Basic	west	-26.763	2.600	-0.583	Tile_103_Event	
+N	Tile_101	Basic	canyon	-20.142	8.241	30.587	Tile_104	
+N	Tile_102_Event	Event	west	-42.517	2.600	20.984	Tile_105	
+N	Tile_103_Event	Event	west	-29.637	2.600	-2.313	Tile_106	
+N	Tile_104	Basic	canyon	-23.421	7.604	29.401	Tile_107_Event	
+N	Tile_105	Basic	west	-45.888	2.600	21.636	Tile_108	
+N	Tile_106	Basic	west	-32.869	2.600	-3.201	Tile_109	
+N	Tile_107_Event	Event	canyon	-26.235	6.749	27.378	Tile_110	
+N	Tile_108	Basic	west	-49.318	2.600	21.155	Tile_111_Special_지하철_자연역	
+N	Tile_109	Basic	west	-36.197	2.600	-3.667	Tile_112_Event	
+N	Tile_110	Basic	canyon	-26.877	5.525	24.050	Tile_113	
+N	Tile_111_Special_지하철_자연역	Special	west	-52.577	2.600	19.973	Tile_114_Event	Landmark_지하철_자연역
+N	Tile_112_Event	Event	west	-39.484	2.600	-4.357	Tile_115	
+N	Tile_113	Basic	canyon	-26.140	4.398	20.638	Tile_116	
+N	Tile_114_Event	Event	west	-55.487	2.600	18.100	Tile_117	
+N	Tile_115	Basic	west	-42.743	2.600	-5.174	Tile_118_Special_경마장	
+N	Tile_116	Basic	canyon	-25.206	3.441	17.277	Tile_085	
+N	Tile_117	Basic	west	-57.830	2.600	15.546	Tile_119	
+N	Tile_118_Special_경마장	Special	west	-46.000	2.600	-6.000	Tile_120,Tile_121_Event	Landmark_경마장
+N	Tile_119	Basic	west	-59.652	2.600	12.596	Tile_122_Event	
+N	Tile_120	Basic	west	-45.123	2.600	-9.361	Tile_123	
+N	Tile_121_Event	Event	west	-48.883	2.600	-8.139	Tile_124	
+N	Tile_122_Event	Event	west	-60.824	2.600	9.338	Tile_125	
+N	Tile_123	Basic	west	-44.057	2.600	-12.660	Tile_126_Special_감옥	
+N	Tile_124	Basic	west	-51.845	2.600	-10.172	Tile_127_Special_백화점	
+N	Tile_125	Basic	west	-60.835	2.600	5.890	Tile_128_Roulette	
+N	Tile_126_Special_감옥	Special	west	-41.484	2.600	-14.879	Tile_129_Event	Landmark_감옥
+N	Tile_127_Special_백화점	Special	west	-54.392	2.600	-12.680	Tile_130_Event	Landmark_백화점
+N	Tile_128_Roulette	Roulette	west	-59.807	2.600	2.581	Tile_131_Event	
+N	Tile_129_Event	Event	west	-38.110	2.600	-15.679	Tile_132	
+N	Tile_130_Event	Event	west	-55.208	2.600	-16.116	Tile_133	
+N	Tile_131_Event	Event	west	-58.158	2.600	-0.468	Tile_134	
+N	Tile_132	Basic	west	-34.644	2.600	-15.929	Tile_135_Special_법원	
+N	Tile_133	Basic	west	-54.596	2.600	-19.647	Tile_136	
+N	Tile_134	Basic	west	-55.896	2.600	-3.088	Tile_137	
+N	Tile_135_Special_법원	Special	west	-31.168	2.600	-15.985	Tile_138_Event	Landmark_법원
+N	Tile_136	Basic	west	-53.233	2.600	-22.965	Tile_139_Event	
+N	Tile_137	Basic	west	-52.795	2.600	-4.589	Tile_140	
+N	Tile_138_Event	Event	west	-27.743	2.600	-15.411	Tile_141	
+N	Tile_139_Event	Event	west	-51.138	2.600	-25.867	Tile_142	
+N	Tile_140	Basic	west	-49.394	2.600	-5.280	Tile_118_Special_경마장	
+N	Tile_141	Basic	west	-24.361	2.600	-14.606	Tile_143	
+N	Tile_142	Basic	west	-48.095	2.600	-27.730	Tile_144	
+N	Tile_143	Basic	west	-20.911	2.600	-14.311	Tile_145_Event	
+N	Tile_144	Basic	west	-44.642	2.600	-28.707	Tile_146_Event	
+N	Tile_145_Event	Event	west	-17.744	2.600	-15.656	Tile_147	
+N	Tile_146_Event	Event	west	-41.098	2.600	-29.293	Tile_148_Special_지하철_마을역	
+N	Tile_147	Basic	west	-15.251	2.600	-18.063	Tile_149	
+N	Tile_148_Special_지하철_마을역	Special	west	-37.536	2.600	-29.767	Tile_150	Landmark_지하철_마을역
+N	Tile_149	Basic	west	-13.575	2.600	-21.085	Tile_151_Event	
+N	Tile_150	Basic	west	-33.988	2.600	-30.326	Tile_152_Event	
+N	Tile_151_Event	Event	west	-13.166	2.600	-24.529	Tile_153	
+N	Tile_152_Event	Event	west	-30.429	2.600	-30.818	Tile_154	
+N	Tile_153	Basic	west	-13.000	2.600	-28.000	Tile_155	
+N	Tile_154	Basic	west	-26.850	2.600	-31.126	Tile_156_Special_병원	
+N	Tile_155	Basic	west	-9.768	2.668	-28.427	Tile_157	
+N	Tile_156_Special_병원	Special	west	-23.259	2.600	-31.119	Tile_158	Landmark_병원
+N	Tile_157	Basic	west	-6.519	2.722	-28.680	Tile_159_Event	
+N	Tile_158	Basic	west	-19.722	2.600	-30.530	Tile_160	
+N	Tile_159_Event	Event	west	-3.260	2.940	-28.750	Tile_000_Start	
+N	Tile_160	Basic	west	-16.346	2.600	-29.306	Tile_153	
+P	PathArrows	Arrow_Path	Arrow	1.629	2.990	-28.768	1.655	89.114	0.620
+P	PathArrows	Arrow_Path	Arrow	11.802	2.687	-28.340	2.324	84.020	0.620
+P	PathArrows	Arrow_Branch	Arrow	21.361	2.650	-26.843	-0.000	123.523	0.620
+P	PathArrows	Arrow_Path	Arrow	30.261	2.650	-32.946	-0.000	115.825	0.620
+P	PathArrows	Arrow_Path	Arrow	40.323	2.650	-32.737	-0.000	68.539	0.620
+P	PathArrows	Arrow_Path	Arrow	49.301	2.650	-27.536	-0.000	53.039	0.620
+P	PathArrows	Arrow_Path	Arrow	56.659	2.650	-20.228	-0.000	36.803	0.620
+P	PathArrows	Arrow_Path	Arrow	60.598	2.650	-10.757	-0.000	4.890	0.620
+P	PathArrows	Arrow_Path	Arrow	58.817	2.650	-0.627	-0.000	-27.524	0.620
+P	PathArrows	Arrow_Path	Arrow	51.171	2.650	6.909	-0.000	-48.692	0.620
+P	PathArrows	Arrow_Branch	Arrow	20.556	2.844	-24.488	-20.858	18.881	0.620
+P	PathArrows	Arrow_Path	Arrow	23.011	4.136	-17.672	-23.462	26.540	0.620
+P	PathArrows	Arrow_Path	Arrow	30.176	6.477	-10.180	-24.842	55.474	0.620
+P	PathArrows	Arrow_Path	Arrow	39.724	7.046	-6.004	8.358	69.719	0.620
+P	PathArrows	Arrow_Path	Arrow	48.591	4.947	-0.594	35.171	38.061	0.620
+P	PathArrows	Arrow_Branch	Arrow	51.194	2.775	9.071	-13.765	50.549	0.620
+P	PathArrows	Arrow_Path	Arrow	58.045	4.079	16.514	-30.452	1.769	0.620
+P	PathArrows	Arrow_Path	Arrow	53.158	6.975	25.925	-30.149	-44.384	0.620
+P	PathArrows	Arrow_Path	Arrow	43.885	9.160	30.309	-21.628	-78.251	0.620
+P	PathArrows	Arrow_Path	Arrow	33.534	9.804	31.340	2.407	-91.297	0.620
+P	PathArrows	Arrow_Path	Arrow	23.117	9.650	30.854	-0.000	-93.664	0.620
+P	PathArrows	Arrow_Path	Arrow	12.718	9.651	30.045	-0.097	-93.748	0.620
+P	PathArrows	Arrow_Path	Arrow	2.319	9.742	29.249	-1.381	-94.233	0.620
+P	PathArrows	Arrow_Path	Arrow	-8.098	9.647	29.008	6.642	-85.273	0.620
+P	PathArrows	Arrow_Path	Arrow	-18.269	8.670	30.965	21.232	-97.939	0.620
+P	PathArrows	Arrow_Path	Arrow	-26.926	5.945	25.603	40.899	-174.434	0.620
+P	PathArrows	Arrow_Path	Arrow	-24.543	2.944	15.510	30.025	159.322	0.620
+P	PathArrows	Arrow_Branch	Arrow	48.584	2.650	8.758	-0.000	-60.491	0.620
+P	PathArrows	Arrow_Path	Arrow	42.711	2.650	12.233	-0.000	-61.886	0.620
+P	PathArrows	Arrow_Path	Arrow	32.664	2.650	13.615	-0.000	-102.522	0.620
+P	PathArrows	Arrow_Path	Arrow	22.356	2.662	12.848	-0.671	-81.149	0.620
+P	PathArrows	Arrow_Path	Arrow	12.068	2.597	14.556	4.593	-87.542	0.620
+P	PathArrows	Arrow_Path	Arrow	-8.391	2.541	14.872	-4.475	-85.818	0.620
+P	PathArrows	Arrow_Path	Arrow	-18.806	2.666	14.513	0.502	-95.868	0.620
+P	PathArrows	Arrow_Branch	Arrow	-25.605	2.650	14.020	-0.000	-90.978	0.620
+P	PathArrows	Arrow_Path	Arrow	-29.215	2.650	13.900	-0.000	-90.835	0.620
+P	PathArrows	Arrow_Path	Arrow	-38.491	2.650	17.757	-0.000	-46.629	0.620
+P	PathArrows	Arrow_Path	Arrow	-47.667	2.650	21.487	-0.000	-98.362	0.620
+P	PathArrows	Arrow_Path	Arrow	-56.773	2.650	16.833	-0.000	-137.933	0.620
+P	PathArrows	Arrow_Path	Arrow	-61.006	2.650	7.525	-0.000	179.018	0.620
+P	PathArrows	Arrow_Path	Arrow	-57.044	2.650	-1.939	-0.000	139.190	0.620
+P	PathArrows	Arrow_Path	Arrow	-47.558	2.650	-5.615	-0.000	101.669	0.620
+P	PathArrows	Arrow_Branch	Arrow	-23.560	2.650	12.455	-0.000	161.629	0.620
+P	PathArrows	Arrow_Path	Arrow	-21.846	2.650	5.890	-0.000	-176.064	0.620
+P	PathArrows	Arrow_Path	Arrow	-28.162	2.650	-1.513	-0.000	-121.460	0.620
+P	PathArrows	Arrow_Path	Arrow	-37.814	2.650	-3.957	-0.000	-102.566	0.620
+P	PathArrows	Arrow_Branch	Arrow	-45.537	2.650	-7.540	-0.000	166.013	0.620
+P	PathArrows	Arrow_Path	Arrow	-39.921	2.650	-15.364	-0.000	103.081	0.620
+P	PathArrows	Arrow_Path	Arrow	-29.515	2.650	-15.782	-0.000	80.103	0.620
+P	PathArrows	Arrow_Path	Arrow	-19.287	2.650	-14.771	-0.000	113.746	0.620
+P	PathArrows	Arrow_Path	Arrow	-13.266	2.650	-22.779	-0.000	174.156	0.620
+P	PathArrows	Arrow_Branch	Arrow	-47.253	2.650	-7.005	-0.000	-126.437	0.620
+P	PathArrows	Arrow_Path	Arrow	-50.239	2.650	-9.042	-0.000	-123.916	0.620
+P	PathArrows	Arrow_Path	Arrow	-55.031	2.650	-17.802	-0.000	170.246	0.620
+P	PathArrows	Arrow_Path	Arrow	-49.742	2.650	-26.937	-0.000	120.860	0.620
+P	PathArrows	Arrow_Path	Arrow	-39.284	2.650	-29.534	-0.000	97.412	0.620
+P	PathArrows	Arrow_Path	Arrow	-28.542	2.650	-31.010	-0.000	94.902	0.620
+P	PathArrows	Arrow_Path	Arrow	-17.860	2.650	-29.909	-0.000	69.345	0.620
+P	PathArrows	Arrow_Path	Arrow	-8.146	2.745	-28.589	-2.283	94.375	0.620
+R	72.15,2.60,0.00;72.13,2.60,1.07;72.07,2.60,2.15;71.96,2.60,3.22;71.81,2.60,4.29;71.62,2.60,5.35;71.39,2.60,6.42;71.12,2.60,7.48;70.81,2.60,8.53;70.45,2.60,9.58;70.05,2.60,10.63;69.62,2.60,11.66;69.14,2.60,12.70;68.62,2.60,13.72;68.06,2.60,14.74;67.46,2.60,15.74;66.82,2.60,16.74;66.15,2.60,17.73;65.43,2.60,18.71;64.68,2.60,19.68;63.89,2.60,20.63;63.06,2.60,21.58;62.19,2.60,22.51;61.29,2.60,23.43;60.35,2.60,24.33;59.38,2.60,25.22;58.37,2.60,26.10;57.33,2.60,26.96;56.25,2.60,27.80;55.15,2.60,28.63;54.01,2.60,29.44;52.83,2.60,30.24;51.63,2.60,31.01;50.40,2.60,31.77;49.14,2.60,32.51;47.84,2.60,33.23;46.53,2.60,33.94;45.18,2.60,34.62;43.81,2.60,35.28;42.41,2.60,35.92;40.99,2.60,36.54;39.54,2.60,37.14;38.07,2.60,37.72;36.58,2.60,38.27;35.06,2.60,38.80;33.53,2.60,39.31;31.98,2.60,39.80;30.40,2.60,40.27;28.81,2.60,40.71;27.21,2.60,41.12;25.58,2.60,41.51;23.95,2.60,41.88;22.30,2.60,42.23;20.63,2.60,42.55;18.95,2.60,42.84;17.27,2.60,43.11;15.57,2.60,43.35;13.86,2.60,43.57;12.15,2.60,43.77;10.42,2.60,43.93;8.70,2.60,44.08;6.96,2.60,44.19;5.23,2.60,44.28;3.49,2.60,44.35;1.74,2.60,44.39;0.00,2.60,44.40;-1.74,2.60,44.39;-3.49,2.60,44.35;-5.23,2.60,44.28;-6.96,2.60,44.19;-8.70,2.60,44.08;-10.42,2.60,43.93;-12.15,2.60,43.77;-13.86,2.60,43.57;-15.57,2.60,43.35;-17.27,2.60,43.11;-18.95,2.60,42.84;-20.63,2.60,42.55;-22.30,2.60,42.23;-23.95,2.60,41.88;-25.58,2.60,41.51;-27.21,2.60,41.12;-28.81,2.60,40.71;-30.40,2.60,40.27;-31.98,2.60,39.80;-33.53,2.60,39.31;-35.06,2.60,38.80;-36.58,2.60,38.27;-38.07,2.60,37.72;-39.54,2.60,37.14;-40.99,2.60,36.54;-42.41,2.60,35.92;-43.81,2.60,35.28;-45.18,2.60,34.62;-46.53,2.60,33.94;-47.84,2.60,33.23;-49.14,2.60,32.51;-50.40,2.60,31.77;-51.63,2.60,31.01;-52.83,2.60,30.24;-54.01,2.60,29.44;-55.15,2.60,28.63;-56.25,2.60,27.80;-57.33,2.60,26.96;-58.37,2.60,26.10;-59.38,2.60,25.22;-60.35,2.60,24.33;-61.29,2.60,23.43;-62.19,2.60,22.51;-63.06,2.60,21.58;-63.89,2.60,20.63;-64.68,2.60,19.68;-65.43,2.60,18.71;-66.15,2.60,17.73;-66.82,2.60,16.74;-67.46,2.60,15.74;-68.06,2.60,14.74;-68.62,2.60,13.72;-69.14,2.60,12.70;-69.62,2.60,11.66;-70.05,2.60,10.63;-70.45,2.60,9.58;-70.81,2.60,8.53;-71.12,2.60,7.48;-71.39,2.60,6.42;-71.62,2.60,5.35;-71.81,2.60,4.29;-71.96,2.60,3.22;-72.07,2.60,2.15;-72.13,2.60,1.07;-72.15,2.60,0.00;-72.13,2.60,-1.07;-72.07,2.60,-2.15;-71.96,2.60,-3.22;-71.81,2.60,-4.29;-71.62,2.60,-5.35;-71.39,2.60,-6.42;-71.12,2.60,-7.48;-70.81,2.60,-8.53;-70.45,2.60,-9.58;-70.05,2.60,-10.63;-69.62,2.60,-11.66;-69.14,2.60,-12.70;-68.62,2.60,-13.72;-68.06,2.60,-14.74;-67.46,2.60,-15.74;-66.82,2.60,-16.74;-66.15,2.60,-17.73;-65.43,2.60,-18.71;-64.68,2.60,-19.68;-63.89,2.60,-20.63;-63.06,2.60,-21.58;-62.19,2.60,-22.51;-61.29,2.60,-23.43;-60.35,2.60,-24.33;-59.38,2.60,-25.22;-58.37,2.60,-26.10;-57.33,2.60,-26.96;-56.25,2.60,-27.80;-55.15,2.60,-28.63;-54.01,2.60,-29.44;-52.83,2.60,-30.24;-51.63,2.60,-31.01;-50.40,2.60,-31.77;-49.14,2.60,-32.51;-47.84,2.60,-33.23;-46.53,2.60,-33.94;-45.18,2.60,-34.62;-43.81,2.60,-35.28;-42.41,2.60,-35.92;-40.99,2.60,-36.54;-39.54,2.60,-37.14;-38.07,2.60,-37.72;-36.58,2.60,-38.27;-35.06,2.60,-38.80;-33.53,2.60,-39.31;-31.98,2.60,-39.80;-30.40,2.60,-40.27;-28.81,2.60,-40.71;-27.21,2.60,-41.12;-25.58,2.60,-41.51;-23.95,2.60,-41.88;-22.30,2.60,-42.23;-20.63,2.60,-42.55;-18.95,2.60,-42.84;-17.27,2.60,-43.11;-15.57,2.60,-43.35;-13.86,2.60,-43.57;-12.15,2.60,-43.77;-10.42,2.60,-43.93;-8.70,2.60,-44.08;-6.96,2.60,-44.19;-5.23,2.60,-44.28;-3.49,2.60,-44.35;-1.74,2.60,-44.39;-0.00,2.60,-44.40;1.74,2.60,-44.39;3.49,2.60,-44.35;5.23,2.60,-44.28;6.96,2.60,-44.19;8.70,2.60,-44.08;10.42,2.60,-43.93;12.15,2.60,-43.77;13.86,2.60,-43.57;15.57,2.60,-43.35;17.27,2.60,-43.11;18.95,2.60,-42.84;20.63,2.60,-42.55;22.30,2.60,-42.23;23.95,2.60,-41.88;25.58,2.60,-41.51;27.21,2.60,-41.12;28.81,2.60,-40.71;30.40,2.60,-40.27;31.98,2.60,-39.80;33.53,2.60,-39.31;35.06,2.60,-38.80;36.58,2.60,-38.27;38.07,2.60,-37.72;39.54,2.60,-37.14;40.99,2.60,-36.54;42.41,2.60,-35.92;43.81,2.60,-35.28;45.18,2.60,-34.62;46.53,2.60,-33.94;47.84,2.60,-33.23;49.14,2.60,-32.51;50.40,2.60,-31.77;51.63,2.60,-31.01;52.83,2.60,-30.24;54.01,2.60,-29.44;55.15,2.60,-28.63;56.25,2.60,-27.80;57.33,2.60,-26.96;58.37,2.60,-26.10;59.38,2.60,-25.22;60.35,2.60,-24.33;61.29,2.60,-23.43;62.19,2.60,-22.51;63.06,2.60,-21.58;63.89,2.60,-20.63;64.68,2.60,-19.68;65.43,2.60,-18.71;66.15,2.60,-17.73;66.82,2.60,-16.74;67.46,2.60,-15.74;68.06,2.60,-14.74;68.62,2.60,-13.72;69.14,2.60,-12.70;69.62,2.60,-11.66;70.05,2.60,-10.63;70.45,2.60,-9.58;70.81,2.60,-8.53;71.12,2.60,-7.48;71.39,2.60,-6.42;71.62,2.60,-5.35;71.81,2.60,-4.29;71.96,2.60,-3.22;72.07,2.60,-2.15;72.13,2.60,-1.07

@@ -9,9 +9,9 @@ namespace HaemulBibim.Board
     [RequireComponent(typeof(Camera))]
     public sealed class BoardFollowCamera : MonoBehaviour
     {
+        private static readonly string[] OccluderGroups = { "Buildings", "Landmarks", "Props" };
         private static readonly float[] Pitches = { 46f, 54f, 62f, 70f, 78f };
 
-        [SerializeField] private Transform[] occluderRoots = new Transform[0];
         [SerializeField] private float smoothTime = 0.28f;
 
         private Bounds[] occluders = new Bounds[0];
@@ -21,15 +21,38 @@ namespace HaemulBibim.Board
         private float distance, wantedDistance, distanceVelocity;
         private float pitch, wantedPitch, pitchVelocity;
         private float shake, nextCheck;
-        private bool following;
+        private bool following, manual;
 
-        private void Awake()
+        public Vector3 Center => center;
+        public float Distance => distance;
+        public float Pitch => pitch;
+
+        private void Awake() => ReadPose();
+
+        /// <summary>말을 가릴 수 있는 건물을 새로 읽는다. 맵이 제자리에 다 놓인 뒤에 부른다.</summary>
+        public void SetOccluders(BoardEraMap map)
         {
             var list = new System.Collections.Generic.List<Bounds>();
-            foreach (Transform root in occluderRoots)
+            foreach (string groupName in OccluderGroups)
+            {
+                Transform root = map.Group(groupName);
+                if (root == null) continue;
                 foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
                     if (part.bounds.size.y > 2.5f) list.Add(part.bounds);
+            }
+
             occluders = list.ToArray();
+        }
+
+        /// <summary>컷신이 카메라를 직접 움직인다. 다시 Follow를 부르면 그 자리에서 자연스럽게 이어진다.</summary>
+        public void Drive(Vector3 newCenter, float newDistance, float newPitch)
+        {
+            manual = following = true;
+            center = newCenter;
+            distance = newDistance;
+            pitch = newPitch;
+            centerVelocity = Vector3.zero;
+            distanceVelocity = pitchVelocity = 0f;
         }
 
         public void Follow(Transform pawn, float newDistance)
@@ -59,10 +82,16 @@ namespace HaemulBibim.Board
         {
             wantedDistance = newDistance;
             nextCheck = 0f;
+            manual = false;
             if (following) return;
 
             // 처음에는 전체 맵을 보던 자리에서 자연스럽게 내려온다.
             following = true;
+            ReadPose();
+        }
+
+        private void ReadPose()
+        {
             pitch = transform.eulerAngles.x;
             distance = 70f;
             center = transform.position + transform.forward * distance;
@@ -72,6 +101,16 @@ namespace HaemulBibim.Board
         {
             if (!following) return;
 
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.2f);
+            if (!manual) MoveToGoal();
+
+            Quaternion rotation = Quaternion.Euler(pitch, 0f, 0f);
+            Vector3 jitter = Random.insideUnitSphere * shake;
+            transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance + jitter, rotation);
+        }
+
+        private void MoveToGoal()
+        {
             Vector3 goal = (target != null ? target.position : fixedPoint) + Vector3.up * 0.8f;
             if (Time.time >= nextCheck)
             {
@@ -82,11 +121,6 @@ namespace HaemulBibim.Board
             center = Vector3.SmoothDamp(center, goal, ref centerVelocity, smoothTime);
             distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceVelocity, smoothTime * 1.6f);
             pitch = Mathf.SmoothDamp(pitch, wantedPitch, ref pitchVelocity, smoothTime * 1.6f);
-            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.2f);
-
-            Quaternion rotation = Quaternion.Euler(pitch, 0f, 0f);
-            Vector3 jitter = Random.insideUnitSphere * shake;
-            transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance + jitter, rotation);
         }
 
         private float FindClearPitch(Vector3 goal)
