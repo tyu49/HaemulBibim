@@ -1,0 +1,121 @@
+using UnityEngine;
+
+namespace HaemulBibim.Board
+{
+    /// <summary>
+    /// 차례인 말을 따라가는 카메라. 방향은 항상 북쪽 고정이라 칸의 그림이 바로 보인다.
+    /// 건물이 말을 가리면 더 위에서 내려다본다.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    public sealed class BoardFollowCamera : MonoBehaviour
+    {
+        private static readonly float[] Pitches = { 46f, 54f, 62f, 70f, 78f };
+
+        [SerializeField] private Transform[] occluderRoots = new Transform[0];
+        [SerializeField] private float smoothTime = 0.28f;
+
+        private Bounds[] occluders = new Bounds[0];
+        private Transform target;
+        private readonly System.Collections.Generic.List<Vector3> keepVisible = new System.Collections.Generic.List<Vector3>();
+        private Vector3 fixedPoint, center, centerVelocity;
+        private float distance, wantedDistance, distanceVelocity;
+        private float pitch, wantedPitch, pitchVelocity;
+        private float shake, nextCheck;
+        private bool following;
+
+        private void Awake()
+        {
+            var list = new System.Collections.Generic.List<Bounds>();
+            foreach (Transform root in occluderRoots)
+                foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
+                    if (part.bounds.size.y > 2.5f) list.Add(part.bounds);
+            occluders = list.ToArray();
+        }
+
+        public void Follow(Transform pawn, float newDistance)
+        {
+            target = pawn;
+            SetGoal(newDistance);
+        }
+
+        public void LookAtPoint(Vector3 point, float newDistance)
+        {
+            target = null;
+            fixedPoint = point;
+            SetGoal(newDistance);
+        }
+
+        /// <summary>대상 말고도 건물에 가려지면 안 되는 지점(앞으로 갈 칸).</summary>
+        public void KeepVisible(System.Collections.Generic.IEnumerable<Vector3> points)
+        {
+            keepVisible.Clear();
+            keepVisible.AddRange(points);
+            nextCheck = 0f;
+        }
+
+        public void Shake(float amount) => shake = Mathf.Max(shake, amount);
+
+        private void SetGoal(float newDistance)
+        {
+            wantedDistance = newDistance;
+            nextCheck = 0f;
+            if (following) return;
+
+            // 처음에는 전체 맵을 보던 자리에서 자연스럽게 내려온다.
+            following = true;
+            pitch = transform.eulerAngles.x;
+            distance = 70f;
+            center = transform.position + transform.forward * distance;
+        }
+
+        private void LateUpdate()
+        {
+            if (!following) return;
+
+            Vector3 goal = (target != null ? target.position : fixedPoint) + Vector3.up * 0.8f;
+            if (Time.time >= nextCheck)
+            {
+                nextCheck = Time.time + 0.2f;
+                wantedPitch = FindClearPitch(goal);
+            }
+
+            center = Vector3.SmoothDamp(center, goal, ref centerVelocity, smoothTime);
+            distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceVelocity, smoothTime * 1.6f);
+            pitch = Mathf.SmoothDamp(pitch, wantedPitch, ref pitchVelocity, smoothTime * 1.6f);
+            shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.2f);
+
+            Quaternion rotation = Quaternion.Euler(pitch, 0f, 0f);
+            Vector3 jitter = Random.insideUnitSphere * shake;
+            transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance + jitter, rotation);
+        }
+
+        private float FindClearPitch(Vector3 goal)
+        {
+            // 대상이 보이는 각도 중에서 앞길이 가장 많이 보이는 낮은 각도를 고른다.
+            float best = Pitches[Pitches.Length - 1];
+            int bestScore = int.MinValue;
+            foreach (float candidate in Pitches)
+            {
+                Vector3 eye = goal + Quaternion.Euler(candidate, 0f, 0f) * Vector3.back * wantedDistance;
+                int score = IsBlocked(goal, eye) ? -100 : 0;
+                foreach (Vector3 point in keepVisible)
+                    if (IsBlocked(point, eye)) score--;
+
+                if (score <= bestScore) continue;
+                best = candidate;
+                bestScore = score;
+            }
+
+            return best;
+        }
+
+        private bool IsBlocked(Vector3 point, Vector3 eye)
+        {
+            Vector3 toEye = eye - point;
+            var ray = new Ray(point, toEye);
+            foreach (Bounds bounds in occluders)
+                if (bounds.IntersectRay(ray, out float hit) && hit < toEye.magnitude) return true;
+            return false;
+        }
+    }
+}
