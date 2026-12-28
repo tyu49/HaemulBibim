@@ -1,0 +1,229 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3681886043980297313
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4193816117424793601}
+  - component: {fileID: 790863536510599664}
+  - component: {fileID: 2195641897322604226}
+  m_Layer: 0
+  m_Name: BoardGameSampleController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4193816117424793601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3681886043980297313}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &790863536510599664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3681886043980297313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 3734774303
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  GhostObject: {fileID: 0}
+  HasGhost: 0
+  HadBridge: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 0
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 1
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+  NetworkObjectBridge: {fileID: 0}
+--- !u!114 &2195641897322604226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3681886043980297313}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2557387849667ac18d00980f8d85fc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardGameRelayLobby.BoardGameSampleController
+  ShowTopMostFoldoutHeaderGroup: 1
+  CurrentTurnIndex:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  LastDiceValue:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue: 0
+  LastActionLog:
+    UpdateTraits:
+      MinSecondsBetweenUpdates: 0
+      MaxSecondsBetweenUpdates: 0
+    m_InternalValue:
+      utf8LengthInBytes: 93
+      bytes:
+        offset0000:
+          byte0000: 234
+          byte0001: 178
+          byte0002: 140
+          byte0003: 236
+          byte0004: 158
+          byte0005: 132
+          byte0006: 236
+          byte0007: 157
+          byte0008: 180
+          byte0009: 32
+          byte0010: 236
+          byte0011: 139
+          byte0012: 156
+          byte0013: 236
+          byte0014: 158
+          byte0015: 145
+        offset0016:
+          byte0000: 235
+          byte0001: 144
+          byte0002: 152
+          byte0003: 236
+          byte0004: 151
+          byte0005: 136
+          byte0006: 236
+          byte0007: 138
+          byte0008: 181
+          byte0009: 235
+          byte0010: 139
+          byte0011: 136
+          byte0012: 235
+          byte0013: 139
+          byte0014: 164
+          byte0015: 33
+        offset0032:
+          byte0000: 32
+          byte0001: 236
+          byte0002: 178
+          byte0003: 171
+          byte0004: 32
+          byte0005: 235
+          byte0006: 178
+          byte0007: 136
+          byte0008: 236
+          byte0009: 167
+          byte0010: 184
+          byte0011: 32
+          byte0012: 237
+          byte0013: 148
+          byte0014: 140
+          byte0015: 235
+        offset0048:
+          byte0000: 160
+          byte0001: 136
+          byte0002: 236
+          byte0003: 157
+          byte0004: 180
+          byte0005: 236
+          byte0006: 150
+          byte0007: 180
+          byte0008: 235
+          byte0009: 182
+          byte0010: 128
+          byte0011: 237
+          byte0012: 132
+          byte0013: 176
+          byte0014: 32
+          byte0015: 236
+        offset0064:
+          byte0000: 163
+          byte0001: 188
+          byte0002: 236
+          byte0003: 130
+          byte0004: 172
+          byte0005: 236
+          byte0006: 156
+          byte0007: 132
+          byte0008: 235
+          byte0009: 165
+          byte0010: 188
+          byte0011: 32
+          byte0012: 234
+          byte0013: 181
+          byte0014: 180
+          byte0015: 235
+        offset0080:
+          byte0000: 160
+          byte0001: 164
+          byte0002: 32
+          byte0003: 235
+          byte0004: 179
+          byte0005: 180
+          byte0006: 236
+          byte0007: 132
+          byte0008: 184
+          byte0009: 236
+          byte0010: 154
+          byte0011: 148
+          byte0012: 46
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        offset0096:
+          byte0000: 0
+          byte0001: 0
+          byte0002: 0
+          byte0003: 0
+          byte0004: 0
+          byte0005: 0
+          byte0006: 0
+          byte0007: 0
+          byte0008: 0
+          byte0009: 0
+          byte0010: 0
+          byte0011: 0
+          byte0012: 0
+          byte0013: 0
+          byte0014: 0
+          byte0015: 0
+        byte0112: 0
+        byte0113: 0
+        byte0114: 0
+        byte0115: 0
+        byte0116: 0
+        byte0117: 0
+        byte0118: 0
+        byte0119: 0
+        byte0120: 0
+        byte0121: 0
+        byte0122: 0
+        byte0123: 0
+        byte0124: 0
+        byte0125: 0
