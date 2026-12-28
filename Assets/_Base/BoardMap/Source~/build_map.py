@@ -204,13 +204,12 @@ def tcol(f):
     if x>8 and z<9.5-abs(x-30)*.03 and ell(x,z)<.93: return random.choice([KERB,WALK,KERB,T(0,0)])
     if x<-8 and z<5: return random.choice([I(1,0),I(2,0)])
     return random.choice([I(0,0),I(3,0),I(1,1),T(3,5)]) if z>5 else GR[0]
-me_v=[(x,y,z) for x,y,z in V]; m.v=me_v; m.f=[(list(f),tcol(f)) for f in F]
+m.f=[(list(f),tcol(f)) for f in F]; tm,tV,tF=m,V,F   # 색은 누르기 전 모양으로 정한다. 높이는 길을 정리한 뒤 넣는다
 def finish_open(m):   # 열린 지형 메시: 법선을 위로 통일
     o=m.make(); me=o.data; bm=bmesh.new(); bm.from_mesh(me)
     for f in bm.faces:
         if f.normal.z<0: f.normal_flip()
     bm.to_mesh(me); bm.free(); return o
-objs.append(finish_open(m))
 # ---------- 길 메시 ----------
 def strip(m,R,o0,o1,y0,y1,c,top=None):
     vs=[]; fs=[]
@@ -226,13 +225,16 @@ def obox(m,x,y,z,dx,dz,w,h,l,c):
     for b in(-1,1):
         for a,d in((-1,-1),(1,-1),(1,1),(-1,1)): vs.append((x+dz*a*w/2+dx*d*l/2,y+b*h/2,z-dx*a*w/2+dz*d*l/2))
     m.solid(vs,[((0,1,2,3),c),((4,5,6,7),c)]+[((i,(i+1)%4,4+(i+1)%4,4+i),c) for i in range(4)])
+ROAD_STYLE={'asphalt':(3,1.3,.3,.09,ASPH,CREAM),'bridge':(2,1.4,.3,.35,KERB,CREAM),'dirt':(1,1.3,0,0,T(2,0),None),'stones':(1,1.3,0,0,T(2,0),None),'rope':(1,1.3,0,0,WOOD,None),'sky':(0,1.4,.25,.14,T(6,1),TEAL)}
+exec(open(ROOT+'/Assets/_Base/BoardMap/Source~/road_lib.py',encoding='utf-8').read())
+PLAZA=(S0[0],S0[1],8.2); SINK=lambda n,x,z:n in('R9','R10') and z<4.72; road_setup(); tm.v=press(tV,tF); objs.append(finish_open(tm))
 pm={k:M('Path_'+k) for k in('City','Sky','Nature','Bridge')}
 def every(R,d):
     last=-1e9; 
     for r in R:
         if r[6]-last>=d: last=r[6]; yield r
-for n,R in routes.items():
-    i=0
+for n in routes:
+    R=drawing(n); i=0
     while i<len(R)-1:
         j=i
         while j<len(R)-1 and R[j+1][5]==R[i][5]: j+=1
@@ -252,7 +254,7 @@ for n,R in routes.items():
             for r in every(seg,7):
                 g=H(r[0],r[2])
                 if r[1]-g>1.6 and min(np.hypot(ground[:,0]-r[0],ground[:,1]-r[2]))>1.9:
-                    m.cyl(r[0],g-.3,r[1]-.9,r[2],.42,.34,8,CREAM); m.cyl(r[0],r[1]-1,r[1]-.35,r[2],.4,1.25,8,TEAL)
+                    m.cyl(r[0],g-.3,r[1]-1.2,r[2],.42,.34,8,CREAM); m.cyl(r[0],r[1]-1.3,r[1]-.75,r[2],.4,1.1,8,TEAL)
         elif s=='rope':
             m=pm['Bridge']
             for r in every(seg,.42): obox(m,r[0],r[1]-.07,r[2],r[3],r[4],2.6,.14,.34,random.choice([WOOD,T(6,4)]))
@@ -264,6 +266,7 @@ for n,R in routes.items():
             for a in(-1,1): strip(m,seg,*sorted((a*1.4,a*1.7)),-.55,.35,STONE,CREAM)
             for r in every(seg,4.5):
                 if water(r[0],r[2])<-.8: m.cyl(r[0],.3,r[1]-.35,r[2],.8,.8,8,STONE)
+CUR=None; hubs(lambda s:pm[{'asphalt':'City','bridge':'Bridge','rope':'Bridge','sky':'Sky'}.get(s,'Nature')],[S0])
 for n in nodes:
     if n['reg']=='nature' and water(n['x'],n['z'])<.4: pm['Nature'].cyl(n['x'],.2,n['y'],n['z'],1.75,1.35,9,random.choice([GREY,T(5,7)]),T(6,0))
 objs+=[p.make() for p in pm.values()]
