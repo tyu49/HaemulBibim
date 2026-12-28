@@ -2,6 +2,7 @@ using System;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using Random = UnityEngine.Random;
 
 namespace WSH._01.Scripts
 {
@@ -12,10 +13,13 @@ namespace WSH._01.Scripts
         [SerializeField] private GameObject _playerPrefab;
         
         [SerializeField] private Transform _playerParent;
-        
+
+        public int _diceValue = 0;
         public int _currentPlayer = 0; // 현재 플레이어 차례
         public int _playerCount = 0; // 플레이어 수
         public int _isLivePlayer = 0; // 살아있는 플레이어 수
+
+        public int[] _path = new int[] { };
 
         public Player[] _players;
         
@@ -87,6 +91,16 @@ namespace WSH._01.Scripts
             player.MyWallet.Money += amount;
         }
         
+        #endregion
+
+        #region 주사위
+
+        void RollDice()
+        {
+            _diceValue = Random.Range(1, 7);
+            _path[_currentPlayer] += _diceValue;
+        }
+
         #endregion
 
         public void ChangeTurn()
