@@ -11568,9 +11568,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1f00367840b5e44e86e575242b51816, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardFollowCamera
-  occluderRoots:
-  - {fileID: 2034154911}
-  - {fileID: 482230670}
   smoothTime: 0.28
 --- !u!1001 &244248307
 PrefabInstance:
@@ -14087,7 +14084,7 @@ GameObject:
   - component: {fileID: 297590671}
   - component: {fileID: 297590670}
   - component: {fileID: 297590669}
-  - component: {fileID: 297590668}
+  - component: {fileID: 297590674}
   m_Layer: 0
   m_Name: LoadingCanvas
   m_TagString: Untagged
@@ -14095,24 +14092,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &297590668
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 297590667}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6e4c791a2b190dc44bf6ceec452c8fcd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardLoadingOverlay
-  manager: {fileID: 1235010401}
-  overlayRoot: {fileID: 1424990184}
-  titleText: {fileID: 1274631869}
-  statusText: {fileID: 270377033}
-  progressFill: {fileID: 133321876}
-  minDisplaySeconds: 1
 --- !u!114 &297590669
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14210,6 +14189,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &297590674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 297590667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a0795bcf55827f44b90d155eafdb233, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.Board.TyuBoardLoadingOverlay
+  manager: {fileID: 1235010401}
+  overlayRoot: {fileID: 1424990184}
+  titleText: {fileID: 1274631869}
+  statusText: {fileID: 270377033}
+  progressFill: {fileID: 133321876}
+  minDisplaySeconds: 1
 --- !u!1001 &297658899
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -54812,9 +54809,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1235010398}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1f4dc95a45619674e8285a22b32fc9b9, type: 3}
+  m_Script: {fileID: 11500000, guid: 5346b12401925154797714ea6dc3bb04, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardTurnManager
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.Board.TyuBoardTurnManager
   ShowTopMostFoldoutHeaderGroup: 1
   graph: {fileID: 1916254905}
   turnStartSeconds: 1.5
@@ -69677,7 +69674,7 @@ GameObject:
   - component: {fileID: 1604313418}
   - component: {fileID: 1604313417}
   - component: {fileID: 1604313416}
-  - component: {fileID: 1604313415}
+  - component: {fileID: 1604313420}
   m_Layer: 0
   m_Name: HUD
   m_TagString: Untagged
@@ -69685,52 +69682,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 0
---- !u!114 &1604313415
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1604313414}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58ffe03b228f17541801926845e363d7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardTurnHud
-  manager: {fileID: 1235010401}
-  worldCamera: {fileID: 242733805}
-  cards:
-  - root: {fileID: 1839094540}
-    background: {fileID: 1839094538}
-    name: {fileID: 502143727}
-    state: {fileID: 923294793}
-  - root: {fileID: 881906795}
-    background: {fileID: 881906793}
-    name: {fileID: 1351877273}
-    state: {fileID: 1550763100}
-  - root: {fileID: 913751482}
-    background: {fileID: 913751480}
-    name: {fileID: 1384565983}
-    state: {fileID: 1080656870}
-  - root: {fileID: 895214914}
-    background: {fileID: 895214912}
-    name: {fileID: 854249415}
-    state: {fileID: 1487489693}
-  roundText: {fileID: 409201343}
-  banner: {fileID: 1561782251}
-  bannerBackground: {fileID: 1561782249}
-  bannerText: {fileID: 32022331}
-  rollButton: {fileID: 1887876819}
-  diceView: {fileID: 1135862310}
-  sumRoot: {fileID: 1554539905}
-  sumText: {fileID: 925574686}
-  doubleText: {fileID: 780126404}
-  stepsRoot: {fileID: 387224142}
-  stepsBackground: {fileID: 387224140}
-  stepsText: {fileID: 835045433}
-  promptRoot: {fileID: 2076316998}
-  promptText: {fileID: 1049870750}
-  startButton: {fileID: 1152507787}
 --- !u!114 &1604313416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69827,6 +69778,52 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &1604313420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604313414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03c7a26cbf61634bb773cf5ce5a0a58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.Board.TyuBoardTurnHud
+  manager: {fileID: 1235010401}
+  worldCamera: {fileID: 242733805}
+  cards:
+  - root: {fileID: 1839094540}
+    background: {fileID: 1839094538}
+    name: {fileID: 502143727}
+    state: {fileID: 923294793}
+  - root: {fileID: 881906795}
+    background: {fileID: 881906793}
+    name: {fileID: 1351877273}
+    state: {fileID: 1550763100}
+  - root: {fileID: 913751482}
+    background: {fileID: 913751480}
+    name: {fileID: 1384565983}
+    state: {fileID: 1080656870}
+  - root: {fileID: 895214914}
+    background: {fileID: 895214912}
+    name: {fileID: 854249415}
+    state: {fileID: 1487489693}
+  roundText: {fileID: 409201343}
+  banner: {fileID: 1561782251}
+  bannerBackground: {fileID: 1561782249}
+  bannerText: {fileID: 32022331}
+  rollButton: {fileID: 1887876819}
+  diceView: {fileID: 1135862310}
+  sumRoot: {fileID: 1554539905}
+  sumText: {fileID: 925574686}
+  doubleText: {fileID: 780126404}
+  stepsRoot: {fileID: 387224142}
+  stepsBackground: {fileID: 387224140}
+  stepsText: {fileID: 835045433}
+  promptRoot: {fileID: 2076316998}
+  promptText: {fileID: 1049870750}
+  startButton: {fileID: 1152507787}
 --- !u!1 &1604401536
 GameObject:
   m_ObjectHideFlags: 0
@@ -79935,11 +79932,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1810980100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2420ab9865074fc428dd988491c3ed85, type: 3}
+  m_Script: {fileID: 11500000, guid: f1bd62d4479f3d84890155cffdcc2cdd, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardTurnView
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.Board.TyuBoardTurnView
   manager: {fileID: 1235010401}
-  hud: {fileID: 1604313415}
+  hud: {fileID: 1604313420}
   followCamera: {fileID: 242733807}
   dice: {fileID: 888024910}
   pawns:
