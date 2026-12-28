@@ -24,7 +24,7 @@ namespace BoardGameRelayLobby
     {
         public const string MainMenuSceneName = "MainMenu";
         public const string LobbySceneName = "Lobby";
-        public const string GameSceneName = "GameScene";
+        public const string GameSceneName = "Test_BoardMap_Edited";
 
         public static RelaySessionManager Instance { get; private set; }
 

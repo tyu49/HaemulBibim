@@ -1,7 +1,6 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using WSH._01.Scripts;
 
 namespace _Member.WSH._01.Scripts
 {
@@ -10,51 +9,88 @@ namespace _Member.WSH._01.Scripts
         [SerializeField] private int bestScore;
         [SerializeField] private Player[] grades;
         [SerializeField] private int[] money;
-        
-        // public List<Player> saves = new List<Player>();
-        public List<int> saves = new List<int>(4) {20, 30, 40, 10};
+
+        public List<int> saves = new List<int>(4) { 20, 30, 40, 10 };
+
+        private void OnEnable()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnGameEnded += HandleGameEnded;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.OnGameEnded -= HandleGameEnded;
+            }
+        }
 
         private void Start()
         {
             SortGrade();
         }
 
+        private void HandleGameEnded(Player[] players, PlayerRunState[] states)
+        {
+            SortGrade(players);
+        }
+
         void GameEnd()
         {
-            
+            SortGrade();
         }
 
         void SortGrade()
         {
-            List<Player> saves = new List<Player>();
+            if (GameManager.Instance == null || GameManager.Instance.Players == null)
+                return;
 
-            for (int i = 0; i < GameManager.Instance.Players.Length; i++)
+            SortGrade(GameManager.Instance.Players);
+        }
+
+        void SortGrade(Player[] players)
+        {
+            if (players == null || players.Length == 0)
             {
-                saves.Add(GameManager.Instance.Players[i]);
+                bestScore = 0;
+                grades = new Player[0];
+                money = new int[0];
+                return;
             }
-            
-            for (int i = 0; i < saves.Count - 1; i++)
-            {
-                bestScore = GameManager.Instance.Players[0].MyWallet.Money; 
-                
-                for (int j = 0; j < saves.Count - 1; j++)
-                {
-                    if (bestScore < saves[j + 1].MyWallet.Money)
-                        bestScore = saves[j + 1].MyWallet.Money;
-                    
-                    grades[i] = GameManager.Instance.Players[j];
-                    money[i] = bestScore;
-                }
 
-                for (int j = 0; j < saves.Count; j++)
+            List<Player> sortedPlayers = new List<Player>(players.Length);
+            for (int i = 0; i < players.Length; i++)
+            {
+                if (players[i] != null)
                 {
-                    if (saves[j].MyWallet.Money == bestScore)
-                    {
-                        saves.RemoveAt(j);
-                        return;
-                    }
+                    sortedPlayers.Add(players[i]);
                 }
             }
+
+            sortedPlayers.Sort((a, b) => GetMoney(b).CompareTo(GetMoney(a)));
+
+            int count = sortedPlayers.Count;
+            grades = new Player[count];
+            money = new int[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                grades[i] = sortedPlayers[i];
+                money[i] = GetMoney(sortedPlayers[i]);
+            }
+
+            bestScore = count > 0 ? money[0] : 0;
+        }
+
+        private static int GetMoney(Player player)
+        {
+            if (player == null || player.MyWallet == null)
+                return 0;
+
+            return player.MyWallet.Money;
         }
     }
 }

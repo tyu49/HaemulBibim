@@ -48,6 +48,7 @@ namespace WSH._01.Scripts
         public int _isLivePlayer = 0; // 진행 중인(Active) 플레이어 수
 
         public Player[] _players;
+        public Player[] Players => _players;
         public PlayerRunState[] _playerStates;
 
         public GamePhase CurrentPhase { get; private set; } = GamePhase.Waiting;
