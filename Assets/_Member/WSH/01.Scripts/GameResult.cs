@@ -1,22 +1,22 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace _Member.WSH._01.Scripts
 {
     public class GameResult : MonoBehaviour
     {
         [SerializeField] private int bestScore;
-        [SerializeField] private Player[] grades;
-        [SerializeField] private int[] money;
         
-        // public List<Player> saves = new List<Player>();
-        public List<int> saves = new List<int>(4) {20, 30, 40, 10};
+        private int count = 0;
+        [SerializeField] private Player[] grades; // 플레이어 순위
+        [SerializeField] private int[] money; // 돈 순위
+        
+        public List<Player> saves = new List<Player>();
+        
 
         private void Start()
         {
-            SortGrade();
+            count = saves.Count;
         }
 
         void GameEnd()
@@ -26,32 +26,33 @@ namespace _Member.WSH._01.Scripts
 
         void SortGrade()
         {
-            List<Player> saves = new List<Player>();
 
             for (int i = 0; i < GameManager.Instance.Players.Length; i++)
             {
                 saves.Add(GameManager.Instance.Players[i]);
             }
             
-            for (int i = 0; i < saves.Count - 1; i++)
+            for (int i = 0; i < count; i++) // saves 초기 개수 만큼 돌리기
             {
-                bestScore = GameManager.Instance.Players[0].MyWallet.Money; 
-                
-                for (int j = 0; j < saves.Count - 1; j++)
+                bestScore = saves[0].MyWallet.Money;
+
+                for (int j = 0; j < saves.Count; j++)
                 {
-                    if (bestScore < saves[j + 1].MyWallet.Money)
-                        bestScore = saves[j + 1].MyWallet.Money;
-                    
-                    grades[i] = GameManager.Instance.Players[j];
-                    money[i] = bestScore;
+                    if (bestScore < saves[j].MyWallet.Money)
+                    {
+                        bestScore = saves[j].MyWallet.Money;
+                    }
                 }
+
+                money[i] = bestScore;
+                grades[i] = saves[i];
 
                 for (int j = 0; j < saves.Count; j++)
                 {
                     if (saves[j].MyWallet.Money == bestScore)
                     {
                         saves.RemoveAt(j);
-                        return;
+                        break;
                     }
                 }
             }
