@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0143e23bbe79c9c498062414356a8c19, type: 3}
   m_Name: Event_StatUp_Study
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
-  eventName: "\uACF5\uBD80"
+  eventName: "공부"
   description: 
-  eventImage: {fileID: 0}
+  eventImage: {fileID: 21300000, guid: 11699a0f852ab2246b1e8c66e3e61198, type: 3}
   eventType: {fileID: 11400000, guid: bce670d37e5c38a4fa8d53b15b3a7fd3, type: 2}
   amount: 5
   statType: 2
