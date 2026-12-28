@@ -10,18 +10,19 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Prefabs/BoardGameNetworkPrefabs.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Prefabs/BoardGameNetworkPrefabs.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/DefaultNetworkPrefabs.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/DefaultNetworkPrefabs.asset" afterDir="false" />
+    <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/WSHScene.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/WSHScene.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
-  </component>
-  <component name="DpaMonitoringSettings">
-    <option name="firstShow" value="false" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -39,109 +40,45 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$PROJECT_DIR$/Assets/MultiplayerLobbyTest/Editor/MultiplayerLobbySetupWizard.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.netcode.gameobjects@0387e44dcdf9/Runtime/Transports/UTP/UnityTransport.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.ai.assistant@b3e9736707ce/Modules/Unity.AI.Toolkit.Accounts/Services/States/ApiAccessibleState.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
     <commands />
     <urls />
-  </component>
-  <component name="NextEditCompletionFeaturesState">
-    <decayedCancelled>
-      <entry key="MS100" value="1.0000322576308582" />
-      <entry key="MS500" value="1.1293502929051817" />
-      <entry key="S2" value="1.8294318569081711" />
-      <entry key="S5" value="2.3717198427749064" />
-      <entry key="S10" value="2.649132302072509" />
-      <entry key="S30" value="2.9389695381133873" />
-      <entry key="S60" value="3.557345276484623" />
-      <entry key="M2" value="4.89557833520119" />
-      <entry key="M5" value="6.795470172077025" />
-      <entry key="M10" value="7.773416761945097" />
-      <entry key="M15" value="8.151797047891964" />
-      <entry key="M30" value="8.559874578701443" />
-      <entry key="H1" value="8.775777266840178" />
-      <entry key="H2" value="8.886828723596263" />
-      <entry key="H4" value="8.943146854537648" />
-      <entry key="D1" value="8.990487105277836" />
-      <entry key="W1" value="8.998640097005278" />
-    </decayedCancelled>
-    <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.236882826635616E-103" />
-      <entry key="S2" value="2.0591465988124956E-26" />
-      <entry key="S5" value="8.107006446523526E-11" />
-      <entry key="S10" value="1.8002352021210692E-5" />
-      <entry key="S30" value="0.08852038034639478" />
-      <entry key="S60" value="0.7789906446686042" />
-      <entry key="M2" value="2.329080778178754" />
-      <entry key="M5" value="4.504665992416347" />
-      <entry key="M10" value="5.61481495695657" />
-      <entry key="M15" value="6.042913149925598" />
-      <entry key="M30" value="6.50380062501591" />
-      <entry key="H1" value="6.7473212192396534" />
-      <entry key="H2" value="6.872494519781533" />
-      <entry key="H4" value="6.935953029275235" />
-      <entry key="D1" value="6.9892844076011365" />
-      <entry key="W1" value="6.998468191583828" />
-    </decayedSelected>
-    <decayedShown>
-      <entry key="MS100" value="8.215833558995998E-4" />
-      <entry key="MS500" value="0.29513411610839835" />
-      <entry key="S2" value="1.3671113953564948" />
-      <entry key="S5" value="2.124236339467339" />
-      <entry key="S10" value="2.5099487034262133" />
-      <entry key="S30" value="2.9706153150808725" />
-      <entry key="S60" value="4.283359542895308" />
-      <entry key="M2" value="7.171608901116875" />
-      <entry key="M5" value="11.264212732326234" />
-      <entry key="M10" value="13.366542201045347" />
-      <entry key="M15" value="14.17929421064857" />
-      <entry key="M30" value="15.055452987850034" />
-      <entry key="H1" value="15.518851636130806" />
-      <entry key="H2" value="15.757164945609498" />
-      <entry key="H4" value="15.87801189704759" />
-      <entry key="D1" value="15.979588943990356" />
-      <entry key="W1" value="15.997082176871958" />
-    </decayedShown>
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1,
   &quot;fromUser&quot;: false
 }</component>
   <component name="ProjectId" id="3O3qq5Ze95dyS4Ep34vZWPcoth5" />
-  <component name="ProjectLevelVcsManager">
-    <ConfirmationsSetting value="1" id="Add" />
-  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Device#class com.jetbrains.rider.plugins.unity.run.devices.UnityEditorDeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider#Unity 연결 대상: 연결 대상&quot;: &quot;Unity 에디터&quot;,
-    &quot;DeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider&quot;: &quot;Unity 에디터&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;Unity 연결 대상.연결 대상.executor&quot;: &quot;Debug&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;TYU&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.mcpserver.settings&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "cidr.known.project.marker": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "WSH",
+    "ignore.virus.scanning.warn.message": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "com.intellij.mcpserver.settings",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
-  <component name="RunManager" selected="Unity 연결 대상.연결 대상">
+}]]></component>
+  <component name="RunManager" selected="Unity 에디터에 연결.Unity 에디터에 연결">
     <configuration name="유닛 테스트(배치 모드)" type="RunUnityExe" factoryName="Unity Executable">
       <option name="EXE_PATH" value="C:\Program Files\Unity\Hub\Editor\6000.7.1f1\Editor\Unity.exe" />
       <option name="PROGRAM_PARAMETERS" value="-runTests -batchmode -projectPath C:\Users\USER\Documents\GitHub\HaemulBibim -testResults Logs/results.xml -logFile Logs/Editor.log -testPlatform EditMode -debugCodeOptimization" />
@@ -164,10 +101,12 @@
     </configuration>
     <configuration name="Unity 에디터에 연결" type="UNITY_DEBUG_RUN_CONFIGURATION" factoryName="Unity Debug" show_console_on_std_err="false" show_console_on_std_out="false" port="50000" address="localhost" useMixedMode="false">
       <option name="allowRunningInParallel" value="false" />
-      <option name="coreClr" value="false" />
       <option name="listenPortForConnections" value="false" />
       <option name="pid" />
       <option name="projectPathOnTarget" />
+      <option name="runtimes">
+        <list />
+      </option>
       <option name="selectedOptions">
         <list />
       </option>
@@ -179,7 +118,7 @@
   </component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="디폴트 작업">
-      <changelist id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="" />
+      <changelist id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="" />
       <created>1798382787471</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
