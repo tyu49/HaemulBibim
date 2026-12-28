@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6390551614043210789
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Center.x
+      value: -0.05
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Center.y
+      value: 0.77
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Center.z
+      value: -0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Extent.x
+      value: 0.68
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Extent.y
+      value: 0.86
+      objectReference: {fileID: 0}
+    - target: {fileID: -2933139716659438605, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_AABB.m_Extent.z
+      value: 0.81
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_Name
+      value: BoardPlayer
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 83e41baa39c606046b4681d536e03653, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6197927842360917058}
+  m_SourcePrefab: {fileID: 100100000, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+--- !u!1 &6083981585333713268 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+  m_PrefabInstance: {fileID: 6390551614043210789}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6197927842360917058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6083981585333713268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b156f554477f79b41bea06c06888b6c0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerMotion

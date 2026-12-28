@@ -1,0 +1,28 @@
+{
+    "name": "MultiplayerLobbyTest.NGO",
+    "rootNamespace": "MultiplayerLobbyTest.NGO",
+    "references": [
+        "MultiplayerLobbyTest.Core",
+        "Unity.Netcode.Runtime",
+        "Unity.Netcode.Components",
+        "Unity.Collections",
+        "Unity.Networking.Transport"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "HAS_NGO_2"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.netcode.gameobjects",
+            "expression": "2.0.0",
+            "define": "HAS_NGO_2"
+        }
+    ],
+    "noEngineReferences": false
+}
