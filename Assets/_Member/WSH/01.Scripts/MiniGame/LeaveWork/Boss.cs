@@ -28,6 +28,8 @@ public class Boss : MonoBehaviour
                 _distanceTime = Vector3.Distance(transform.position, _moveTrm[value].position) / _speed;
                 break;
         }
+        
+        
         yield return new WaitForSeconds(_distanceTime);
         yield return new WaitForSeconds(_restTime);
     }
