@@ -35,6 +35,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             turns.Phase.OnValueChanged += OnPhase;
             turns.MoveStarted += TrackPath;
             turns.LandingHandlers.Add(HandleLanding);
+            turns.RollReviewHandlers.Add(ReviewItemRoll);
         }
     }
 
@@ -46,11 +47,13 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             turns.Phase.OnValueChanged -= OnPhase;
             turns.MoveStarted -= TrackPath;
             turns.LandingHandlers.Remove(HandleLanding);
+            turns.RollReviewHandlers.Remove(ReviewItemRoll);
         }
         landingFinished = null;
         landingContinuationRunning = false;
         rankingAnnounced = false;
         inventory.Clear();
+        itemEffects.Clear();
         decisions.Clear();
         lives.Clear();
         decisionTitle = null;
@@ -205,9 +208,9 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             int before = stats.Stats[StatType.Health];
             if (inherited.Add(actor))
             {
-                status.AddMoney(actor, 1000);
+                int inheritance = ReceiveItemIncome(actor, 1000);
                 stats.DecreaseStat(StatType.Health, 2);
-                message = "상속금 1,000만 원을 받았습니다. 건강 " + (stats.Stats[StatType.Health] - before);
+                message = $"상속금 {inheritance}만 원을 받았습니다. 건강 " + (stats.Stats[StatType.Health] - before);
             }
             else
             {
@@ -248,9 +251,21 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             account.debt, account.workState, account.salary);
         bool cardBill = id == 9 && account.debt == 0;
         if (cardBill) delta = -9;
-        if (id == 9 && account.debt > 0) account.debt += delta;
+
         if (delta > 0 && life.PrimeTurns > 0) delta *= 2;
-        if (delta != 0) status.AddMoney(actor, delta);
+        if (delta < 0 && ItemStateOf(actor).Insurance)
+        {
+            ItemStateOf(actor).Insurance = false;
+            return "보험증이 재산 감소를 1회 막았습니다.";
+        }
+        if (delta > 0 && ItemStateOf(actor).GoldenPig)
+        {
+            delta *= 2;
+            ItemStateOf(actor).GoldenPig = false;
+        }
+        if (id == 9 && account.debt > 0) account.debt += delta;
+        if (delta > 0) delta = ReceiveItemIncome(actor, delta);
+        else if (delta < 0) status.AddMoney(actor, delta);
         string template = id == 22 && account.workState == KHGMoneyAccount.WorkState.Retired
             ? "은퇴 후 연금으로 {amount}을 받았습니다." : card.Description;
         if (cardBill) template = "대출이 없어 카드값 {amount}을 냈습니다.";
@@ -573,6 +588,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
     void OnGUI()
     {
         if (DrawDecision()) return;
+        DrawItemBagButton();
         if (string.IsNullOrEmpty(facilityText) || !IsSpawned ||
             NetworkManager.ServerTime.Time >= facilityUntil) return;
 
@@ -636,6 +652,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
 
     void Update()
     {
+        TickShopTestShortcut();
         TickDecisions();
         TickLanding();
         TickSubwayPicker();

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Netcode;
+using HaemulBibim.Board;
 
 public sealed partial class KHGLandingPreview
 {
@@ -28,59 +30,79 @@ public sealed partial class KHGLandingPreview
 
     void OpenShop(ulong actor)
     {
+        EnsureItemCatalog();
         if (shopItems.Length == 0)
         {
             ShowInformation(actor, "백화점", "아이템 판매 목록을 준비하고 있습니다.");
             return;
         }
         var available = new List<ShopItem>();
-        var labels = new List<string>();
         foreach (var item in shopItems)
         {
             if (item == null || string.IsNullOrEmpty(item.Id)) continue;
             available.Add(item);
-            labels.Add($"{item.Name} · {item.Price}만 원 · {item.Description}");
         }
+        // Draw without replacement once per visit; reopening details keeps the same offers.
+        for (int i = available.Count - 1; i > 0; i--)
+        {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (available[i], available[j]) = (available[j], available[i]);
+        }
+        if (available.Count > 3) available.RemoveRange(3, available.Count - 3);
+        ShowShopOffers(actor, available);
+    }
+
+    void ShowShopOffers(ulong actor, List<ShopItem> available)
+    {
+        var labels = new List<string>();
+        foreach (var item in available) labels.Add($"{item.Name} · {item.Price}만 원");
         labels.Add("나가기");
         OfferDecision(actor, "백화점", $"현금 {status.GetMoney(actor)}만 원 · 가방 {Bag(actor).Count}/{bagCapacity}",
             labels.ToArray(), index =>
             {
                 if (index >= available.Count) return;
                 var item = available[index];
-                if (status.GetMoney(actor) < item.Price)
-                { ShowInformation(actor, "백화점", "잔액이 부족합니다."); return; }
-                if (Bag(actor).Count >= bagCapacity)
-                { ShowInformation(actor, "백화점", "가방이 가득 찼습니다."); return; }
-                status.AddMoney(actor, -item.Price);
-                Bag(actor).Add(item);
-                ShowInformation(actor, "백화점", $"{item.Name}을 구매했습니다. {item.Price}만 원 지출");
+                OfferDecision(actor, item.Name, $"{item.Description}\n가격 {item.Price}만 원 · 현금 {status.GetMoney(actor)}만 원",
+                    new[] { "구매하기", "상품 목록으로" }, choice =>
+                    {
+                        if (choice == 1) { ShowShopOffers(actor, available); return; }
+                        if (status.GetMoney(actor) < item.Price)
+                        { ShowInformation(actor, item.Name, "잔액이 부족합니다."); return; }
+                        if (Bag(actor).Count >= bagCapacity)
+                        { ShowInformation(actor, item.Name, "가방이 가득 찼습니다."); return; }
+                        status.AddMoney(actor, -item.Price);
+                        Bag(actor).Add(item);
+                        available.Remove(item);
+                        ShowInformation(actor, item.Name, $"{item.Name}을 구매했습니다. {item.Price}만 원 지출\n다음 자기 차례에 가방에서 사용하세요.");
+                    }, 1);
             }, labels.Count - 1);
     }
 
     void OpenClub(ulong actor)
     {
+        EnsureItemCatalog();
         var available = new List<ShopItem>();
         foreach (var gift in clubGifts)
             if (gift != null && !string.IsNullOrEmpty(gift.Id)) available.Add(gift);
         if (available.Count == 0)
-        { ShowInformation(actor, "동호회", "아이템 선물 목록을 준비하고 있습니다."); return; }
+        { ShowInformation(actor, "동창회", "아이템 선물 목록을 준비하고 있습니다."); return; }
         var item = available[UnityEngine.Random.Range(0, available.Count)];
         var bag = Bag(actor);
         if (bag.Count < bagCapacity)
         {
             bag.Add(item);
-            ShowInformation(actor, "동호회", $"{item.Name}을 선물로 받았습니다.");
+            ShowInformation(actor, item.Name, $"동창회에서 {item.Name}을 선물로 받았습니다.");
             return;
         }
         var options = new List<string>();
         foreach (var existing in bag) options.Add(existing.Name + " 대신 받기");
         options.Add("선물 받지 않기");
-        OfferDecision(actor, "동호회", "가방이 가득 찼습니다. 교체할 아이템을 고르세요.",
+        OfferDecision(actor, "동창회", "가방이 가득 찼습니다. 교체할 아이템을 고르세요.",
             options.ToArray(), index =>
             {
                 if (index >= bag.Count) return;
                 bag[index] = item;
-                ShowInformation(actor, "동호회", $"{item.Name}을 선물로 받았습니다.");
+                ShowInformation(actor, item.Name, $"동창회에서 {item.Name}을 선물로 받았습니다.");
             }, options.Count - 1);
     }
 
@@ -101,6 +123,9 @@ public sealed partial class KHGLandingPreview
 
     Texture2D DecisionArtwork(string title)
     {
+        EnsureItemCatalog();
+        foreach (var item in shopItems)
+            if (item != null && item.Name == title && item.Image) return item.Image.texture;
         string facilityName = title == "법정" ? "법원" : title;
         var image = LoadFacilityArtwork(facilityName);
         if (image) return image;
