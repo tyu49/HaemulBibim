@@ -8,8 +8,6 @@ using UnityEngine.UI;
 public sealed class KHGLandingPreview : MonoBehaviour
 {
     [SerializeField] BoardEventSO[] randomEvents = Array.Empty<BoardEventSO>();
-    [SerializeField] BoardEventSO specialTest = null;
-    [SerializeField] BoardEventSO[] specialCards = Array.Empty<BoardEventSO>();
     [SerializeField, Min(0.1f)] float displaySeconds = 5f;
     [SerializeField, Range(0.2f, 1f)] float imageScale = 0.75f;
     BoardTurnManager turns;
@@ -81,18 +79,9 @@ public sealed class KHGLandingPreview : MonoBehaviour
     {
         // The same movement RPC produces the same preview on all clients.
         int seed = unchecked(sequence * 397 ^ index * 31 ^ (int)mover);
-        switch (tile.TileData.TileType)
-        {
-            case BoardTileType.Event:
-                return Pick(randomEvents, seed);
-            case BoardTileType.Special:
-                return tile.AssignedEvent == specialTest
-                    ? Pick(specialCards, seed) : tile.AssignedEvent;
-            case BoardTileType.Fixed:
-                return tile.AssignedEvent;
-            default:
-                return null;
-        }
+        // Only yellow question tiles draw artwork. Red landmarks have separate rules.
+        if (tile.TileData.TileType != BoardTileType.Event) return null;
+        return Pick(randomEvents, seed);
     }
 
     static BoardEventSO Pick(BoardEventSO[] cards, int seed) =>
