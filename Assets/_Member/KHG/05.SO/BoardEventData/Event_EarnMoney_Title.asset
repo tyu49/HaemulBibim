@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "축의금 수입"
   description: "결혼을 축하하러 온 손님들에게 축의금 {amount}을 받았습니다."
-  eventImage: {fileID: 21300000, guid: 0b1cd0272d82ed843bcaa03f3e90c74d, type: 3}
+  eventImage: {fileID: 21300000, guid: e14e10a5045a5c45ada84b89c7431f68, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 15
   moneyEventId: 18

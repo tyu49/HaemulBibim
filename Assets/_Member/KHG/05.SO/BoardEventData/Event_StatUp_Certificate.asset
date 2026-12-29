@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "자격증 취득"
   description: "자격증을 땄습니다!"
-  eventImage: {fileID: 21300000, guid: 5debc289af99ca543b652335ada59adc, type: 3}
+  eventImage: {fileID: 21300000, guid: d9baf468d2da5af4824e04a907b8628c, type: 3}
   eventType: {fileID: 11400000, guid: bce670d37e5c38a4fa8d53b15b3a7fd3, type: 2}
   amount: 2
   statType: 2

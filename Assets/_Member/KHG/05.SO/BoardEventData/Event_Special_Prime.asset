@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "인생의 전성기"
   description: "인생의 전성기가 찾아왔습니다.\n다음 개인 턴 3회 동안 수입·성장 이벤트 보상 2배 (동호회 제외)"
-  eventImage: {fileID: 21300000, guid: 38cdbba0e4308494eb3831edda79e0f4, type: 3}
+  eventImage: {fileID: 21300000, guid: 4ab7e39030e45eb5bfa04bb7696d1a6a, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 2
   statType: 0

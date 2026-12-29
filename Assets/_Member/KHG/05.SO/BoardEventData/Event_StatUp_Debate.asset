@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "토론 동아리 가입"
   description: "토론 동아리에서 의견을 나눴습니다."
-  eventImage: {fileID: 21300000, guid: 3062583edde98de4cb2e8b1f9f8eb997, type: 3}
+  eventImage: {fileID: 21300000, guid: 57d49c54c6aa5a2890b16b3d79ed4832, type: 3}
   eventType: {fileID: 11400000, guid: bce670d37e5c38a4fa8d53b15b3a7fd3, type: 2}
   amount: 2
   statType: 2

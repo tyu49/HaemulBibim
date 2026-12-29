@@ -54,7 +54,7 @@ namespace HaemulBibim.Board
         [Header("맵 (수명 순서대로)")]
         [SerializeField] private BoardEraMap[] maps = new BoardEraMap[0];
         [Tooltip("한 맵에서 진행하는 라운드 수. 다 지나면 다음 맵으로 바뀌고, 마지막 맵은 계속 이어진다.")]
-        [SerializeField, Min(1)] private int roundsPerMap = 12;
+        [SerializeField, Min(1)] private int roundsPerMap = 8;
         [Tooltip("처음 시작할 맵 번호. 0이면 첫 맵이다. 테스트할 때 바꿔 쓴다.")]
         [SerializeField, Min(0)] private int startMap;
 
@@ -113,6 +113,7 @@ namespace HaemulBibim.Board
         private double minLoadUntil;
 
         public IReadOnlyList<BoardEraMap> Maps => maps;
+        public BoardPlayerStatus Status => status;
         public int StartMap => maps.Length == 0 ? 0 : Mathf.Clamp(startMap, 0, maps.Length - 1);
         public int RoundsPerMap => roundsPerMap;
         public int RoundInMap => Round.Value - MapStartRound.Value + 1;
@@ -431,6 +432,7 @@ namespace HaemulBibim.Board
         {
             int stepsLeft = rules.Remaining;
             int[] path = rules.Advance(option);
+            PathAdvanced?.Invoke(rules.Active.ClientId, path);
             SyncTile(rules.Active);
             EnterPresentation(BoardTurnPhase.Moving, 5f + path.Length * movingTimeoutPerTile);
             PlayMoveRpc(rules.Active.ClientId, path, total, stepsLeft, sequence);
@@ -519,6 +521,8 @@ namespace HaemulBibim.Board
             return true;
         }
 
+        // 서버에서 실제로 걸은 경로만 기록한다. 순간 이동과 맵 전환은 제외한다.
+        public event Action<ulong, int[]> PathAdvanced;
         public event Action<ulong, int> PlayerRelocated;
 
 #if UNITY_EDITOR

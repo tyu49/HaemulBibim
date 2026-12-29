@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "수술비"
   description: "수술을 마치고 병원비 {amount}을 냈습니다."
-  eventImage: {fileID: 21300000, guid: f3b106d0858e8694889a53d0a83ae2a6, type: 3}
+  eventImage: {fileID: 21300000, guid: 46e24fa6c8ad5b0ea1932379cb16e147, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
   amount: 25
   moneyEventId: 7

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "돈 쓰기"
   description: "현금 변동 0원"
-  eventImage: {fileID: 21300000, guid: db7970dbd1a88ed4ca906ded6bcce798, type: 3}
+  eventImage: {fileID: 21300000, guid: f1c09fd213285118b558c313b60b6a4b, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
   amount: 0
   statType: 0

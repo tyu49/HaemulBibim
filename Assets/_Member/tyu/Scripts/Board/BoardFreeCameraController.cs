@@ -156,6 +156,12 @@ namespace HaemulBibim.Tyu.Board
         private void Update()
         {
             SyncPhaseState();
+            if (BoardSettingsMenu.IsOpen)
+            {
+                pointerDown = isDragging = false;
+                panVelocity = Vector3.zero;
+                return;
+            }
 
             if (toggleKey != Key.None && Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
                 ToggleFreeMode();

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "마사지 받기"
   description: "마사지를 받고 푹 쉬었습니다."
-  eventImage: {fileID: 21300000, guid: c32c58ef2d290894c9fe5b4ab930005f, type: 3}
+  eventImage: {fileID: 21300000, guid: cfe0456cc8045900ba60b438d4e2d03b, type: 3}
   eventType: {fileID: 11400000, guid: bce670d37e5c38a4fa8d53b15b3a7fd3, type: 2}
   amount: 2
   statType: 0

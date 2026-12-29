@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "은퇴"
   description: "지금까지 일한 시간을 돌아봅니다.\n80칸 이상 재직자는 퇴직금 +110만 원 · 이후 연금 +15만 원 / 80칸 미만 재직자는 +15만 원"
-  eventImage: {fileID: 21300000, guid: 3e1e12cac8fd4f449bf211159df5a289, type: 3}
+  eventImage: {fileID: 21300000, guid: e4e327783b3f51b4be13560885d9863f, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 110
   statType: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "식중독"
   description: "상한 생선을 먹고 배탈이 났습니다."
-  eventImage: {fileID: 21300000, guid: f85f0eeae9300d14aadd277e540da78e, type: 3}
+  eventImage: {fileID: 21300000, guid: 3c7ac09339ed577793db5543e06d3e44, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 0

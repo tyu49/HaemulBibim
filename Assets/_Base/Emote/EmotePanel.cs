@@ -80,7 +80,7 @@ namespace HaemulBibim.Board
         {
             bool ready = emotes.IsReady;
             if (!ready) IsOpen = false;
-            else if (Keyboard.current != null)
+            else if (!BoardSettingsMenu.IsOpen && Keyboard.current != null)
             {
                 if (Keyboard.current.bKey.wasPressedThisFrame) Toggle();
                 else if (IsOpen && Keyboard.current.escapeKey.wasPressedThisFrame) SetOpen(false);

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0143e23bbe79c9c498062414356a8c19, type: 3}
+  m_Name: Event_Court_Lawsuit
+  m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
+  eventName: "\uC18C\uC1A1"
+  description: "\uB354 \uBE44\uC2FC \uBCC0\uD638\uC0AC\uAC00 \uC774\uAE34\uB2E4. \uC544\uB9C8\uB3C4."
+  eventImage: {fileID: 21300000, guid: ce6122bc07b35177b3cccd9a5d80898f, type: 3}
+  eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
+  amount: 20
+  statType: 0
+  statTarget: 0
+  moneyEventId: 0
+  lifeEffect: 78
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0

@@ -1,3 +1,4 @@
+using static KHGCareerCatalog;
 using System;
 using System.Collections.Generic;
 using HaemulBibim.Board;

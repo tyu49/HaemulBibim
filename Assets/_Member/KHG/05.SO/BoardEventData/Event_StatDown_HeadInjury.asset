@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "머리 부상"
   description: "머리를 다쳤습니다."
-  eventImage: {fileID: 21300000, guid: 2e39f6ddd973e9c45a218f863e43c5d3, type: 3}
+  eventImage: {fileID: 21300000, guid: e95d6aa8042d5e6bb0dfffec0f7dc88c, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 1
   statType: 2

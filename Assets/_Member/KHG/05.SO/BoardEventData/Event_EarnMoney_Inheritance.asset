@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "상속"
   description: "가족에게 재산 {amount}을 물려받았습니다."
-  eventImage: {fileID: 21300000, guid: 42fe139b4d0850644b4c1d26c06a8b87, type: 3}
+  eventImage: {fileID: 21300000, guid: 82011c7e77445ba48f2a7af4fd836a15, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 36
   moneyEventId: 25

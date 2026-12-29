@@ -27,6 +27,7 @@ namespace HaemulBibim.Board
         readonly float[] speeds = new float[4];
         readonly int[] beats = new int[4];
         GameObject transient;
+        AudioSource eventSounds, danceTrack;
         Transform mirror;
         Light sun;
         Color sunColor;
@@ -58,6 +59,17 @@ namespace HaemulBibim.Board
             hud.SetCinematic(true);
         }
 
+        void PlayEventSound(AudioClip clip)
+        {
+            if(!clip || !world) return;
+            if(!eventSounds)
+            {
+                eventSounds=world.AddComponent<AudioSource>();
+                eventSounds.playOnAwake=false;
+            }
+            eventSounds.PlayOneShot(clip);
+        }
+
         internal void Reveal(int id,StarEvent result,BoardEraMap map,double begin,int seed)
         {
             if(ticket!=id || overlay==null || revealed) return;
@@ -66,6 +78,7 @@ namespace HaemulBibim.Board
             kind=result;
             overlay.Reveal(result);
             PrepareWorld(map);
+            PlayEventSound(assets.cardFlip);
             if(kind==StarEvent.EmojiMeteor) meteorSeed=seed;
             blockers.Clear();
             foreach(string name in new[]{"Buildings","Landmarks","Props"})
@@ -108,7 +121,7 @@ namespace HaemulBibim.Board
             {
                 started=true;
                 transient=new GameObject("Star cut");
-                if(kind==StarEvent.Taco) StartRain();
+                if(kind==StarEvent.Taco) { StartRain(); PlayEventSound(assets.tacoRain); }
                 if(kind==StarEvent.EmojiMeteor) StartMeteorShower();
                 if(kind==StarEvent.Giant) StartGiant(start);
                 if(kind==StarEvent.Dance || kind==StarEvent.Voltage)
@@ -132,6 +145,15 @@ namespace HaemulBibim.Board
                 else if(t<2.10f) Shot(p+V.up*.92f,.69f+(t-1.26f)*.23f,-25+(t-1.26f)*32,4);
                 else Shot(p+V.up*.63f,Lerp(.92f,2.85f,SmoothStep(0,1,(t-2.10f)/.7f)),0,5);
                 return;
+            }
+            var track=kind==StarEvent.Dance ? assets.danceMusic : assets.voltageMusic;
+            if(track && !danceTrack && !exploded)
+            {
+                danceTrack=transient.AddComponent<AudioSource>();
+                danceTrack.playOnAwake=false;
+                danceTrack.clip=track;
+                danceTrack.loop=true;
+                danceTrack.Play();
             }
             if(kind==StarEvent.Dance) Disco(dance,p);
             else Voltage(dance,p);
@@ -240,6 +262,7 @@ namespace HaemulBibim.Board
                 {
                     exploded=true;
                     EndDance();
+                    PlayEventSound(assets.voltageBurst);
                     Blacken(pawns[slot].transform.Find("Player").GetComponent<Renderer>());
                     StopArcs();
                     Burst(p+V.up*.6f,1.55f,24);
@@ -252,6 +275,8 @@ namespace HaemulBibim.Board
 
         void EndDance()
         {
+            if(danceTrack) danceTrack.Stop();
+            danceTrack=null;
             for(int i=0;i<dancers.Length;i++)
             {
                 var a=dancers[i];if(!a) continue;

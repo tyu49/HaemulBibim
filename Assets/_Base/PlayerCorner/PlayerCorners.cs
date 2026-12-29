@@ -155,6 +155,7 @@ namespace HaemulBibim.Board
             corners[slot].SetPlayer(playerName.ToString(), isMe);
             corners[slot].SetMoney(status.GetMoney(clientId));
             if (isMe) corners[slot].SetStats(status.MyStats);
+            if (status.UseCareers) corners[slot].SetCareer(status.ProfileOf(clientId), isMe);
         }
 
         // ---------- 얼굴 ----------

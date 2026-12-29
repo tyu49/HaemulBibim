@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "과로"
   description: "일을 너무 많이 했습니다."
-  eventImage: {fileID: 21300000, guid: d9d2b559012c6a54484186a38f16f2de, type: 3}
+  eventImage: {fileID: 21300000, guid: cb8fadf9297b558d82cf4f4d91631c94, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 0
