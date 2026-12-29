@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_ImpulseBuy
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "충동 구매"
-  description: 
+  description: "구경만 하려다 충동구매로 {amount}을 썼습니다."
   eventImage: {fileID: 21300000, guid: 095e4ee7ab9cc2e4f944917d9fe126f1, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 13
+  moneyEventId: 16
   statType: 0

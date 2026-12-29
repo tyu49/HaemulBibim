@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_Salary
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "월급"
-  description: 
+  description: "기다리던 월급 {amount}이 통장에 들어왔습니다!"
   eventImage: {fileID: 21300000, guid: ce019d94c8dd6174db356c7017e281e3, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 12
+  moneyEventId: 22
   statType: 0

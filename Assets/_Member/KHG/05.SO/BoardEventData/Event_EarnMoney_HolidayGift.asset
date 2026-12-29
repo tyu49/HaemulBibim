@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_HolidayGift
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "명절 용돈"
-  description: 
+  description: "세배를 하고 용돈 {amount}을 받았습니다."
   eventImage: {fileID: 21300000, guid: 9a18cbf3416a5ac448e6531fa376d78e, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 10
+  moneyEventId: 30
   statType: 0

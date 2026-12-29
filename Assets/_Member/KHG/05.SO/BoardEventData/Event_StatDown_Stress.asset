@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_StatDown_Stress
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "스트레스"
-  description: 
+  description: "스트레스가 쌓였습니다."
   eventImage: {fileID: 21300000, guid: 669f7c490bf7f5d478a22dd45778e8d5, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
-  amount: 0
+  amount: 2
   statType: 0
+  statTarget: 0
