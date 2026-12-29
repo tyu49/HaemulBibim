@@ -2,12 +2,13 @@ using System;
 using System.Collections;
 using PrimeTween;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using Random = UnityEngine.Random;
 
 public class Boss : MonoBehaviour
 {
     [SerializeField] private Transform[] _moveTrm;
-    
+
     [SerializeField] private float _speed; // 속도
     [SerializeField] private float _distanceTime; // 가는데 걸리는 시간
     [SerializeField] private float _restTime; // 대기 시간

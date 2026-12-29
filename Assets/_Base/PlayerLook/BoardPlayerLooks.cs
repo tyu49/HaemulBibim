@@ -21,29 +21,31 @@ namespace HaemulBibim.Board
 
         private readonly PlayerLook?[] wanted = new PlayerLook?[4];
         private readonly PlayerLook?[] worn = new PlayerLook?[4];
-        private Color[] originalColors;
-
-        private Color[] CardColors => mapManager != null ? BoardTurnView.PlayerColors : TyuBoardTurnView.PlayerColors;
+        // Play를 끌 때 턴 매니저가 먼저 파괴되면 mapManager가 null로 보여서, 어느 쪽을 쓰는지 켤 때 정해 둔다.
+        private bool usesMapManager;
+        private Color[] cardColors, originalColors;
 
         private void OnEnable()
         {
-            originalColors = (Color[])CardColors.Clone();
-            if (mapManager != null) mapManager.StateChanged += ReadLooks;
+            usesMapManager = mapManager != null;
+            cardColors = usesMapManager ? BoardTurnView.PlayerColors : TyuBoardTurnView.PlayerColors;
+            originalColors = (Color[])cardColors.Clone();
+            if (usesMapManager) mapManager.StateChanged += ReadLooks;
             else manager.StateChanged += ReadLooks;
             ReadLooks();
         }
 
         private void OnDisable()
         {
-            if (mapManager != null) mapManager.StateChanged -= ReadLooks;
+            if (usesMapManager) mapManager.StateChanged -= ReadLooks;
             else manager.StateChanged -= ReadLooks;
             // static 배열이라 되돌리지 않으면 다음 판에 남는다.
-            originalColors.CopyTo(CardColors, 0);
+            originalColors.CopyTo(cardColors, 0);
         }
 
         private void ReadLooks()
         {
-            if (mapManager != null)
+            if (usesMapManager)
             {
                 if (!mapManager.IsSpawned) return;
                 foreach (BoardTurnPlayer player in mapManager.Players) ReadLook(player.Slot, player.ClientId);
@@ -59,7 +61,7 @@ namespace HaemulBibim.Board
             LobbyNetworkState lobby = LobbyNetworkState.Instance;
             if (lobby == null || slot >= pawns.Length || !lobby.TryGetLook(clientId, out PlayerLook look)) return;
             wanted[slot] = look;
-            CardColors[slot] = CardColor(PlayerLookCatalog.Instance.Bodies[look.Body]);
+            cardColors[slot] = CardColor(PlayerLookCatalog.Instance.Bodies[look.Body]);
         }
 
         // TyuBoardTurnView가 말을 켜고 기본색을 칠한 뒤에 입힌다.

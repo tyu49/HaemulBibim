@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &817854376980281032
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2388521481311293948}
+  - component: {fileID: 1782528703442500480}
+  m_Layer: 0
+  m_Name: MemoryGame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2388521481311293948
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817854376980281032}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1782528703442500480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 817854376980281032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a917e59e99eaa88479cac70ccee0ffdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Member.WSH._01.Scripts.MiniGame.RememberTest
+  _cube: {fileID: 4615560840799401676, guid: 2a32792bcfdc2064c88911a8a02c29cb, type: 3}
+  _grades: []
+  _playerCount: 0
+  _currentCount: 0
+  _xPosition: -2
+  colors: 0000000000000000000000000000000000000000i
+  orgColors:
+  - {fileID: 2100000, guid: caae75bb1a8d6f24aa21e3ba14c838dd, type: 2}
+  - {fileID: 2100000, guid: 7423fd807bb7c8d41952fde2d5b71d28, type: 2}
+  - {fileID: 2100000, guid: c5ede6b879f4e5f478cbe7b6ec9f08b5, type: 2}
+  - {fileID: 2100000, guid: d6547a89e9c983f43abe013805d4b17c, type: 2}
+  - {fileID: 2100000, guid: 04eeea3986e606e47b53cfe7b9aea3d1, type: 2}
