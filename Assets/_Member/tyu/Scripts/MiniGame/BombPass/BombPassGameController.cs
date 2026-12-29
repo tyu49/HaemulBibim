@@ -1,5 +1,9 @@
 using System;
 using System.Collections.Generic;
+using BoardGameRelayLobby;
+using HaemulBibim.Board;
+using HaemulBibim.BombTag;
+using Unity.Netcode;
 using UnityEngine;
 
 namespace HaemulBibim.Tyu.MiniGame.BombPass
@@ -9,6 +13,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [Header("인원 및 규칙")]
         [SerializeField, Range(BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers)]
         private int playerCount = 4;
+        [SerializeField] private bool useLobbyPlayerCount = true;
 
         [SerializeField] private bool startFirstBombOnLocalPlayer = true;
         [SerializeField] private BombPassConfig config = new BombPassConfig
@@ -19,11 +24,18 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             PassCooldown = 0.4f
         };
 
+        [Header("스테이지 및 스폰")]
+        [SerializeField] private BombTagIsland island;
+        [SerializeField] private bool waitForIslandIntro = true;
+        [SerializeField] private Transform[] spawnPoints;
+        [SerializeField] private bool useRectBoundsClamp = true;
+
         [Header("이동 및 감지")]
         [SerializeField] private float moveSpeed = 6.5f;
         [SerializeField] private float passRadius = 1.37f;
         [SerializeField] private Vector2 arenaHalfExtents = new Vector2(8.5f, 8.5f);
         [SerializeField] private OverlapRadiusTargetFinder targetFinder;
+        [SerializeField] private BombPassNetworkSync networkSync;
 
         [Header("참가자 슬롯 (최대 4명, 0번은 조작 플레이어)")]
         [SerializeField] private BombPassParticipant[] participantSlots = new BombPassParticipant[BombPassMatchRules.MaxPlayers];
@@ -46,20 +58,27 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private readonly List<BombPassParticipant> activeParticipants = new List<BombPassParticipant>(BombPassMatchRules.MaxPlayers);
         private readonly Dictionary<int, BombPassParticipant> participantById = new Dictionary<int, BombPassParticipant>(BombPassMatchRules.MaxPlayers);
+        private readonly List<BombPassRankingEntry> clientRankings = new List<BombPassRankingEntry>(BombPassMatchRules.MaxPlayers);
 
         private BombPassMatchRules rules;
         private IBombPassTargetFinder activeTargetFinder;
+        private bool subscribedToIsland;
 
-        public BombPassPhase CurrentPhase => rules != null ? rules.Phase : BombPassPhase.Idle;
-        public int PlayerCount => playerCount;
-        public int CurrentRound => rules != null ? rules.CurrentRound : 0;
-        public int TotalRounds => rules != null ? rules.TotalRounds : 0;
-        public float PhaseRemainingTime => rules != null ? rules.PhaseRemainingTime : 0f;
-        public float BombRemainingTime => rules != null ? rules.BombRemainingTime : 0f;
+        private bool IsNetworkMode => networkSync != null && networkSync.IsNetworkActive;
+        private bool IsNetworkServer => IsNetworkMode && networkSync.IsServer;
+        private bool IsNetworkClientOnly => IsNetworkMode && !networkSync.IsServer;
+
+        public BombPassPhase CurrentPhase => IsNetworkMode ? (BombPassPhase)networkSync.NetPhase.Value : (rules != null ? rules.Phase : BombPassPhase.Idle);
+        public int PlayerCount => IsNetworkMode && networkSync.NetPlayerCount.Value > 0 ? networkSync.NetPlayerCount.Value : playerCount;
+        public int CurrentRound => IsNetworkMode ? networkSync.NetCurrentRound.Value : (rules != null ? rules.CurrentRound : 0);
+        public int TotalRounds => IsNetworkMode ? networkSync.NetTotalRounds.Value : (rules != null ? rules.TotalRounds : 0);
+        public float PhaseRemainingTime => IsNetworkMode ? networkSync.NetPhaseRemaining.Value : (rules != null ? rules.PhaseRemainingTime : 0f);
+        public float BombRemainingTime => IsNetworkMode ? networkSync.NetBombRemaining.Value : (rules != null ? rules.BombRemainingTime : 0f);
         public float PassCooldownRemaining => rules != null ? rules.PassCooldownRemaining : 0f;
-        public int BombHolderId => rules != null ? rules.BombHolderId : BombPassMatchRules.InvalidParticipantId;
+        public int BombHolderId => IsNetworkMode ? networkSync.NetBombHolderId.Value : (rules != null ? rules.BombHolderId : BombPassMatchRules.InvalidParticipantId);
+        public int LocalParticipantId => IsNetworkMode ? networkSync.LocalSlotId : 0;
         public IReadOnlyList<BombPassParticipant> ActiveParticipants => activeParticipants;
-        public IReadOnlyList<BombPassRankingEntry> Rankings => rules != null ? rules.Rankings : Array.Empty<BombPassRankingEntry>();
+        public IReadOnlyList<BombPassRankingEntry> Rankings => IsNetworkClientOnly ? clientRankings : (rules != null ? rules.Rankings : Array.Empty<BombPassRankingEntry>());
 
         public event Action StateChanged;
         public event Action<BombPassParticipant, BombPassParticipant> BombPassed;
@@ -71,55 +90,187 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (targetFinder == null)
                 targetFinder = GetComponent<OverlapRadiusTargetFinder>();
 
+            if (networkSync == null)
+                networkSync = GetComponent<BombPassNetworkSync>();
+
             activeTargetFinder = targetFinder;
+
+            // 시작 전 흰색 모델 노출 방지: 매치 시작 및 커스터마이징 완료 전까지 전원 숨김
+            for (int i = 0; i < participantSlots.Length; i++)
+            {
+                if (participantSlots[i] != null)
+                    participantSlots[i].SetModelVisible(false);
+            }
+        }
+
+        public void BindNetworkSync(BombPassNetworkSync sync)
+        {
+            networkSync = sync;
         }
 
         private void Start()
         {
-            StartMatch(playerCount);
+            if (island != null && waitForIslandIntro && !island.IsReady)
+            {
+                if (!subscribedToIsland)
+                {
+                    island.Ready += HandleIslandReady;
+                    subscribedToIsland = true;
+                }
+                return;
+            }
+
+            StartMatchIfAuthorized();
+        }
+
+        private void OnDestroy()
+        {
+            if (island != null && subscribedToIsland)
+            {
+                island.Ready -= HandleIslandReady;
+                subscribedToIsland = false;
+            }
+        }
+
+        private void HandleIslandReady()
+        {
+            if (island != null && subscribedToIsland)
+            {
+                island.Ready -= HandleIslandReady;
+                subscribedToIsland = false;
+            }
+
+            StartMatchIfAuthorized();
+        }
+
+        private void StartMatchIfAuthorized()
+        {
+            // 네트워크 클라이언트 전용은 서버의 SetupMatchClientRpc를 기다린다.
+            if (IsNetworkClientOnly)
+                return;
+
+            StartMatchFromCurrentSource();
+        }
+
+        public void StartMatchFromCurrentSource()
+        {
+            if (IsNetworkMode)
+            {
+                if (!IsNetworkServer)
+                    return;
+
+                CollectNetworkPlayers(out List<ulong> clientIds, out List<string> names, out List<PlayerLook> looks);
+                if (clientIds.Count >= BombPassMatchRules.MinPlayers)
+                {
+                    StartServerNetworkMatch(clientIds, names, looks);
+                    return;
+                }
+
+                // 네트워크 접속자가 1명(단독 호스트 테스트)이면 더미 슬롯을 1명 보충해 2인으로 테스트 가능하게 구성
+                while (clientIds.Count < BombPassMatchRules.MinPlayers)
+                {
+                    int idx = clientIds.Count;
+                    clientIds.Add(ulong.MaxValue - (ulong)idx);
+                    names.Add($"더미 {idx}");
+                    looks.Add(default);
+                }
+
+                StartServerNetworkMatch(clientIds, names, looks);
+                return;
+            }
+
+            int targetCount = ResolveLocalPlayerCount(out List<string> localNames, out List<PlayerLook> localLooks);
+            StartLocalMatch(targetCount, localNames, localLooks);
         }
 
         public void StartMatch(int requestedPlayerCount)
         {
+            if (IsNetworkMode)
+            {
+                if (!IsNetworkServer)
+                {
+                    networkSync.RequestRestart(requestedPlayerCount);
+                    return;
+                }
+
+                CollectNetworkPlayers(out List<ulong> clientIds, out List<string> names, out List<PlayerLook> looks);
+                int clamped = Mathf.Clamp(requestedPlayerCount, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
+                while (clientIds.Count < clamped)
+                {
+                    int idx = clientIds.Count;
+                    clientIds.Add(ulong.MaxValue - (ulong)idx);
+                    names.Add($"더미 {idx}");
+                    looks.Add(default);
+                }
+                if (clientIds.Count > clamped)
+                {
+                    clientIds.RemoveRange(clamped, clientIds.Count - clamped);
+                    names.RemoveRange(clamped, names.Count - clamped);
+                    looks.RemoveRange(clamped, looks.Count - clamped);
+                }
+
+                StartServerNetworkMatch(clientIds, names, looks);
+                return;
+            }
+
+            StartLocalMatch(requestedPlayerCount, null, null);
+        }
+
+        public void RestartMatch()
+        {
+            StartMatch(PlayerCount);
+        }
+
+        private void StartServerNetworkMatch(List<ulong> clientIds, List<string> names, List<PlayerLook> looks)
+        {
+            playerCount = Mathf.Clamp(clientIds.Count, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
+            rules = new BombPassMatchRules(config);
+
+            var ids = new List<int>(playerCount);
+            var nameDict = new Dictionary<int, string>(playerCount);
+            for (int i = 0; i < playerCount; i++)
+            {
+                ids.Add(i);
+                nameDict[i] = names[i];
+            }
+
+            int initialHolder = startFirstBombOnLocalPlayer ? ids[0] : BombPassMatchRules.InvalidParticipantId;
+            rules.StartMatch(ids, nameDict, initialHolder);
+
+            networkSync.BeginServerMatch(clientIds, names, looks);
+            networkSync.PushServerState(
+                rules.Phase,
+                rules.CurrentRound,
+                rules.TotalRounds,
+                rules.BombHolderId,
+                rules.BombRemainingTime,
+                rules.PhaseRemainingTime);
+        }
+
+        private void StartLocalMatch(int requestedPlayerCount, IReadOnlyList<string> customNames, IReadOnlyList<PlayerLook> customLooks)
+        {
             playerCount = Mathf.Clamp(requestedPlayerCount, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
             rules = new BombPassMatchRules(config);
 
-            activeParticipants.Clear();
-            participantById.Clear();
+            var names = new List<string>(playerCount);
+            var looks = new List<PlayerLook>(playerCount);
+            for (int i = 0; i < playerCount; i++)
+            {
+                string displayName = customNames != null && i < customNames.Count && !string.IsNullOrWhiteSpace(customNames[i])
+                    ? customNames[i]
+                    : (i == 0 ? "플레이어 1" : $"더미 {i}");
+                names.Add(displayName);
+                looks.Add(customLooks != null && i < customLooks.Count ? customLooks[i] : PlayerLook.LoadMine());
+            }
+
+            ConfigureParticipants(playerCount, names, looks, localSlotId: 0, isNetwork: false);
 
             var ids = new List<int>(playerCount);
-            var names = new Dictionary<int, string>(playerCount);
-
-            for (int i = 0; i < participantSlots.Length; i++)
+            var nameDict = new Dictionary<int, string>(playerCount);
+            for (int i = 0; i < activeParticipants.Count; i++)
             {
-                BombPassParticipant slot = participantSlots[i];
-                if (slot == null)
-                    continue;
-
-                if (i >= playerCount)
-                {
-                    slot.gameObject.SetActive(false);
-                    continue;
-                }
-
-                string displayName = i == 0 ? "플레이어 1" : $"더미 {i}";
-                Color slotColor = SlotColors[i % SlotColors.Length];
-                Vector3 spawnPos = DefaultSpawnPositions[i % DefaultSpawnPositions.Length];
-                spawnPos.y = slot.GetGroundedY();
-
-                slot.Configure(
-                    i,
-                    displayName,
-                    slotColor,
-                    spawnPos,
-                    arenaHalfExtents,
-                    moveSpeed,
-                    passRadius);
-
-                activeParticipants.Add(slot);
-                participantById[i] = slot;
-                ids.Add(i);
-                names[i] = displayName;
+                ids.Add(activeParticipants[i].ParticipantId);
+                nameDict[activeParticipants[i].ParticipantId] = activeParticipants[i].DisplayName;
             }
 
             if (ids.Count < BombPassMatchRules.MinPlayers)
@@ -129,14 +280,102 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             int initialHolder = startFirstBombOnLocalPlayer ? ids[0] : BombPassMatchRules.InvalidParticipantId;
-            rules.StartMatch(ids, names, initialHolder);
-            SyncBombVisuals();
+            rules.StartMatch(ids, nameDict, initialHolder);
+            SyncBombVisuals(BombHolderId);
             StateChanged?.Invoke();
         }
 
-        public void RestartMatch()
+        public void SetupParticipantsFromNetwork(int count, IReadOnlyList<string> names, IReadOnlyList<PlayerLook> looks, int localSlotId)
         {
-            StartMatch(playerCount);
+            clientRankings.Clear();
+            playerCount = Mathf.Clamp(count, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
+            ConfigureParticipants(playerCount, names, looks, localSlotId, isNetwork: true);
+            SyncBombVisuals(BombHolderId);
+            StateChanged?.Invoke();
+        }
+
+        private void ConfigureParticipants(int count, IReadOnlyList<string> names, IReadOnlyList<PlayerLook> looks, int localSlotId, bool isNetwork)
+        {
+            activeParticipants.Clear();
+            participantById.Clear();
+
+            Transform[] resolvedSpawns = ResolveSpawnPoints();
+
+            for (int i = 0; i < participantSlots.Length; i++)
+            {
+                BombPassParticipant slot = participantSlots[i];
+                if (slot == null)
+                    continue;
+
+                if (i >= count)
+                {
+                    slot.SetModelVisible(false);
+                    slot.gameObject.SetActive(false);
+                    continue;
+                }
+
+                string displayName = names != null && i < names.Count ? names[i] : $"플레이어 {i + 1}";
+                Color slotColor = SlotColors[i % SlotColors.Length];
+                Vector3 spawnPos = GetSpawnPosition(resolvedSpawns, i, slot);
+
+                bool isLocalOwned = !isNetwork ? (i == 0) : (i == localSlotId);
+                slot.SetControlMode(remoteControlled: isNetwork && !isLocalOwned);
+                BindSlotInput(slot, isLocalOwned);
+
+                // 커스터마이징 적용 전에는 모델을 숨긴 상태로 리셋
+                slot.Configure(
+                    i,
+                    displayName,
+                    slotColor,
+                    spawnPos,
+                    arenaHalfExtents,
+                    moveSpeed,
+                    passRadius,
+                    useRectBoundsClamp,
+                    showModelAfterReset: false);
+
+                if (looks != null && i < looks.Count && PlayerLookCatalog.Instance != null)
+                {
+                    slot.ApplyPlayerLook(looks[i]);
+                }
+                else
+                {
+                    slot.SetBaseColorAndShow(slotColor);
+                }
+
+                activeParticipants.Add(slot);
+                participantById[i] = slot;
+            }
+        }
+
+        private static void BindSlotInput(BombPassParticipant slot, bool isLocalOwned)
+        {
+            if (isLocalOwned)
+            {
+                LocalKeyboardParticipantInput localInput = slot.GetComponent<LocalKeyboardParticipantInput>();
+                if (localInput == null)
+                    localInput = slot.gameObject.AddComponent<LocalKeyboardParticipantInput>();
+                localInput.enabled = true;
+
+                DummyParticipantInput dummyInput = slot.GetComponent<DummyParticipantInput>();
+                if (dummyInput != null)
+                    dummyInput.enabled = false;
+
+                slot.BindInputSource(localInput);
+            }
+            else
+            {
+                LocalKeyboardParticipantInput localInput = slot.GetComponent<LocalKeyboardParticipantInput>();
+                if (localInput != null)
+                    localInput.enabled = false;
+
+                DummyParticipantInput dummyInput = slot.GetComponent<DummyParticipantInput>();
+                if (dummyInput == null)
+                    dummyInput = slot.gameObject.AddComponent<DummyParticipantInput>();
+                dummyInput.enabled = true;
+
+                slot.BindInputSource(dummyInput);
+            }
         }
 
         public BombPassParticipant GetParticipant(int participantId)
@@ -148,20 +387,196 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void Update()
         {
+            if (IsNetworkMode)
+            {
+                UpdateNetworkMode();
+                return;
+            }
+
             if (rules == null)
                 return;
 
             if (rules.Phase == BombPassPhase.Playing)
+                ProcessLocalBombPassInput();
+            else
+                ClearAllInputBuffers();
+
+            BombPassTickResult tickResult = rules.Tick(Time.deltaTime);
+            HandleLocalTickResult(tickResult);
+        }
+
+        private void UpdateNetworkMode()
+        {
+            BombPassPhase phase = CurrentPhase;
+            if (phase == BombPassPhase.Playing)
             {
-                ProcessBombPassInput();
+                int localSlot = networkSync.LocalSlotId;
+                BombPassParticipant localParticipant = GetParticipant(localSlot);
+                if (localParticipant != null && localParticipant.IsAlive)
+                {
+                    networkSync.SubmitLocalMovement(
+                        localSlot,
+                        localParticipant.transform.position,
+                        localParticipant.ModelYaw,
+                        localParticipant.IsMoving);
+
+                    if (localParticipant.ConsumePassRequest())
+                    {
+                        networkSync.RequestSlap(localSlot);
+                    }
+                }
             }
             else
             {
                 ClearAllInputBuffers();
             }
 
-            BombPassTickResult tickResult = rules.Tick(Time.deltaTime);
+            if (!IsNetworkServer || rules == null)
+                return;
 
+            BombPassTickResult tickResult = rules.Tick(Time.deltaTime);
+            networkSync.PushServerState(
+                rules.Phase,
+                rules.CurrentRound,
+                rules.TotalRounds,
+                rules.BombHolderId,
+                rules.BombRemainingTime,
+                rules.PhaseRemainingTime);
+
+            if (tickResult.HasElimination)
+            {
+                networkSync.NotifyEliminated(tickResult.EliminatedParticipantId, tickResult.EliminatedRank);
+            }
+
+            if (tickResult.MatchFinished)
+            {
+                networkSync.NotifyMatchFinished(rules.Rankings);
+            }
+        }
+
+        public bool TryExecuteSlapOnServer(int slotId)
+        {
+            if (!IsNetworkServer || rules == null || rules.Phase != BombPassPhase.Playing)
+                return false;
+
+            BombPassParticipant attacker = GetParticipant(slotId);
+            if (attacker == null || !attacker.IsAlive || attacker.IsSlapping || attacker.IsStunned)
+                return false;
+
+            if (slotId == rules.BombHolderId && activeTargetFinder != null)
+            {
+                if (activeTargetFinder.TryFindClosestTarget(attacker, passRadius, out BombPassParticipant target))
+                {
+                    if (rules.TryPassBomb(slotId, target.ParticipantId))
+                    {
+                        Vector3 knockbackDir = target.CenterPosition - attacker.CenterPosition;
+                        knockbackDir.y = 0f;
+                        if (knockbackDir.sqrMagnitude <= 0.0001f)
+                            knockbackDir = attacker.transform.forward;
+
+                        networkSync.NotifyBombPassed(slotId, target.ParticipantId, knockbackDir.normalized);
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        public void ApplyNetworkBombPassed(int fromSlot, int toSlot, Vector3 knockbackDir)
+        {
+            BombPassParticipant from = GetParticipant(fromSlot);
+            BombPassParticipant to = GetParticipant(toSlot);
+
+            if (to != null && to.IsAlive)
+                to.ApplyBombReceivedKnockback(knockbackDir);
+
+            SyncBombVisuals(toSlot);
+            if (from != null && to != null)
+                BombPassed?.Invoke(from, to);
+            StateChanged?.Invoke();
+        }
+
+        public void ApplyNetworkEliminated(int slotId, int rank)
+        {
+            BombPassParticipant eliminated = GetParticipant(slotId);
+            if (eliminated != null)
+            {
+                eliminated.SetEliminated();
+                ParticipantEliminated?.Invoke(eliminated, rank);
+            }
+            StateChanged?.Invoke();
+        }
+
+        public void ApplyNetworkMatchFinished(IReadOnlyList<BombPassRankingEntry> rankings)
+        {
+            clientRankings.Clear();
+            for (int i = 0; i < rankings.Count; i++)
+                clientRankings.Add(rankings[i]);
+
+            MatchFinished?.Invoke(rankings);
+            StateChanged?.Invoke();
+        }
+
+        public void NotifyNetworkStateChanged()
+        {
+            StateChanged?.Invoke();
+        }
+
+        public void SyncBombVisualsFromNetwork(int holderId)
+        {
+            SyncBombVisuals(holderId);
+            StateChanged?.Invoke();
+        }
+
+        private void FixedUpdate()
+        {
+            if (CurrentPhase != BombPassPhase.Playing)
+                return;
+
+            for (int i = 0; i < activeParticipants.Count; i++)
+            {
+                activeParticipants[i].TickMovement(Time.fixedDeltaTime);
+            }
+        }
+
+        private void ProcessLocalBombPassInput()
+        {
+            BombPassParticipant holder = GetParticipant(rules.BombHolderId);
+            for (int i = 0; i < activeParticipants.Count; i++)
+            {
+                BombPassParticipant participant = activeParticipants[i];
+                if (participant == null || !participant.IsAlive)
+                    continue;
+
+                if (!participant.ConsumePassRequest())
+                    continue;
+
+                participant.TriggerSlap();
+
+                if (participant != holder || activeTargetFinder == null)
+                    continue;
+
+                if (!activeTargetFinder.TryFindClosestTarget(holder, passRadius, out BombPassParticipant target))
+                    continue;
+
+                if (!rules.TryPassBomb(holder.ParticipantId, target.ParticipantId))
+                    continue;
+
+                Vector3 knockbackDir = target.CenterPosition - holder.CenterPosition;
+                knockbackDir.y = 0f;
+                if (knockbackDir.sqrMagnitude <= 0.0001f)
+                    knockbackDir = holder.transform.forward;
+
+                target.ApplyBombReceivedKnockback(knockbackDir.normalized);
+
+                SyncBombVisuals(BombHolderId);
+                BombPassed?.Invoke(holder, target);
+                StateChanged?.Invoke();
+            }
+        }
+
+        private void HandleLocalTickResult(BombPassTickResult tickResult)
+        {
             if (tickResult.HasElimination)
             {
                 BombPassParticipant eliminated = GetParticipant(tickResult.EliminatedParticipantId);
@@ -173,71 +588,112 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             if (tickResult.BombHolderChanged)
-            {
-                SyncBombVisuals();
-            }
+                SyncBombVisuals(BombHolderId);
 
             if (tickResult.PhaseChanged || tickResult.HasElimination || tickResult.BombHolderChanged)
-            {
                 StateChanged?.Invoke();
-            }
 
             if (tickResult.MatchFinished)
-            {
                 MatchFinished?.Invoke(rules.Rankings);
-            }
-        }
-
-        private void FixedUpdate()
-        {
-            if (rules == null || rules.Phase != BombPassPhase.Playing)
-                return;
-
-            for (int i = 0; i < activeParticipants.Count; i++)
-            {
-                activeParticipants[i].TickMovement(Time.fixedDeltaTime);
-            }
-        }
-
-        private void ProcessBombPassInput()
-        {
-            BombPassParticipant holder = GetParticipant(rules.BombHolderId);
-            if (holder == null || !holder.IsAlive)
-                return;
-
-            if (!holder.ConsumePassRequest())
-                return;
-
-            if (activeTargetFinder == null)
-                return;
-
-            if (!activeTargetFinder.TryFindClosestTarget(holder, passRadius, out BombPassParticipant target))
-                return;
-
-            if (!rules.TryPassBomb(holder.ParticipantId, target.ParticipantId))
-                return;
-
-            SyncBombVisuals();
-            BombPassed?.Invoke(holder, target);
-            StateChanged?.Invoke();
         }
 
         private void ClearAllInputBuffers()
         {
             for (int i = 0; i < activeParticipants.Count; i++)
-            {
                 activeParticipants[i].ClearInputBuffer();
-            }
         }
 
-        private void SyncBombVisuals()
+        private void SyncBombVisuals(int holderId)
         {
-            int holderId = BombHolderId;
             for (int i = 0; i < activeParticipants.Count; i++)
             {
                 BombPassParticipant participant = activeParticipants[i];
                 participant.SetBombHeld(participant.IsAlive && participant.ParticipantId == holderId);
             }
+        }
+
+        private void CollectNetworkPlayers(out List<ulong> clientIds, out List<string> names, out List<PlayerLook> looks)
+        {
+            clientIds = new List<ulong>(BombPassMatchRules.MaxPlayers);
+            names = new List<string>(BombPassMatchRules.MaxPlayers);
+            looks = new List<PlayerLook>(BombPassMatchRules.MaxPlayers);
+
+            LobbyNetworkState lobby = LobbyNetworkState.Instance;
+            if (useLobbyPlayerCount && lobby != null && lobby.IsSpawned && lobby.Players != null && lobby.Players.Count > 0)
+            {
+                int count = Mathf.Min(lobby.Players.Count, BombPassMatchRules.MaxPlayers);
+                for (int i = 0; i < count; i++)
+                {
+                    LobbyPlayerState lp = lobby.Players[i];
+                    clientIds.Add(lp.ClientId);
+                    names.Add(lp.PlayerName.ToString());
+                    looks.Add(lp.Look);
+                }
+                return;
+            }
+
+            NetworkManager nm = NetworkManager.Singleton;
+            if (nm != null && nm.ConnectedClientsIds.Count > 0)
+            {
+                for (int i = 0; i < nm.ConnectedClientsIds.Count && i < BombPassMatchRules.MaxPlayers; i++)
+                {
+                    ulong cid = nm.ConnectedClientsIds[i];
+                    clientIds.Add(cid);
+                    names.Add($"플레이어 {i + 1}");
+                    looks.Add(cid == nm.LocalClientId ? PlayerLook.LoadMine() : default);
+                }
+            }
+        }
+
+        private int ResolveLocalPlayerCount(out List<string> localNames, out List<PlayerLook> localLooks)
+        {
+            localNames = null;
+            localLooks = null;
+
+            if (!useLobbyPlayerCount)
+                return playerCount;
+
+            LobbyNetworkState lobby = LobbyNetworkState.Instance;
+            if (lobby == null || !lobby.IsSpawned || lobby.Players == null || lobby.Players.Count == 0)
+                return playerCount;
+
+            int count = Mathf.Clamp(lobby.Players.Count, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
+            localNames = new List<string>(count);
+            localLooks = new List<PlayerLook>(count);
+            for (int i = 0; i < count; i++)
+            {
+                if (i < lobby.Players.Count)
+                {
+                    localNames.Add(lobby.Players[i].PlayerName.ToString());
+                    localLooks.Add(lobby.Players[i].Look);
+                }
+            }
+            return count;
+        }
+
+        private Transform[] ResolveSpawnPoints()
+        {
+            if (spawnPoints != null && spawnPoints.Length > 0)
+                return spawnPoints;
+
+            if (island != null && island.spawns != null && island.spawns.Length > 0)
+                return island.spawns;
+
+            return null;
+        }
+
+        private static Vector3 GetSpawnPosition(Transform[] points, int index, BombPassParticipant slot)
+        {
+            if (points != null && index < points.Length && points[index] != null)
+            {
+                Vector3 pos = points[index].position;
+                pos.y += slot.GetGroundedY();
+                return pos;
+            }
+
+            Vector3 fallback = DefaultSpawnPositions[index % DefaultSpawnPositions.Length];
+            fallback.y = slot.GetGroundedY();
+            return fallback;
         }
     }
 }
