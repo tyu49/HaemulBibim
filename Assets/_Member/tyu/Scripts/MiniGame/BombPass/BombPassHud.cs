@@ -299,8 +299,6 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void HandleBombPassed(BombPassParticipant from, BombPassParticipant to)
         {
-            toastMessage = $"{from.DisplayName} → {to.DisplayName} 전달!";
-            toastRemaining = 0.8f;
             UpdateParticipantList();
         }
 

@@ -217,6 +217,13 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (!rules.TryPassBomb(holder.ParticipantId, target.ParticipantId))
                 return;
 
+            Vector3 knockbackDir = target.CenterPosition - holder.CenterPosition;
+            knockbackDir.y = 0f;
+            if (knockbackDir.sqrMagnitude <= 0.0001f)
+                knockbackDir = holder.transform.forward;
+
+            target.ApplyBombReceivedKnockback(knockbackDir.normalized);
+
             SyncBombVisuals();
             BombPassed?.Invoke(holder, target);
             StateChanged?.Invoke();
