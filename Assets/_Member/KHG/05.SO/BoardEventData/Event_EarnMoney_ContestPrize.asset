@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_ContestPrize
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "공모전 수상"
-  description: 
+  description: "공모전에서 상을 타고 상금 {amount}을 받았습니다."
   eventImage: {fileID: 21300000, guid: 24ae3a0fe4fe94e4e9b62a63964646c7, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 22
+  moneyEventId: 26
   statType: 0

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_StatDown_Flu
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "독감"
-  description: 
+  description: "독감에 걸렸습니다."
   eventImage: {fileID: 21300000, guid: 126043896bbfc8446af8f98b34b53483, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
-  amount: 0
-  statType: 0
+  amount: 1
+  statType: 1
+  statTarget: 1

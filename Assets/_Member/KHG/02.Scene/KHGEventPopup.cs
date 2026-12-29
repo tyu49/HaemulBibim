@@ -16,6 +16,7 @@ public sealed class KHGEventPopup : MonoBehaviour
     GameObject overlay;
     Image artwork;
     Text heading;
+    Text notice;
     Font font;
     Texture2D cake;
     RawImage fallback;
@@ -47,6 +48,10 @@ public sealed class KHGEventPopup : MonoBehaviour
         void Show()
         {
             if (!isActiveAndEnabled) { finish(); return; }
+            string message = player is Player actor && KHGMoneyAccount.IsMoney(cardData)
+                ? KHGMoneyAccount.For(actor).LastMessage : null;
+            if (KHGStats.IsStat(cardData)) message = KHGStats.For(player).LastMessage;
+            KHGMoneyNotice.Show(notice, cardData, message);
             artwork.sprite = cardData.EventImage;
             artwork.enabled = artwork.sprite != null;
             heading.enabled = !artwork.enabled;
@@ -147,6 +152,7 @@ public sealed class KHGEventPopup : MonoBehaviour
             new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 40);
         heading.rectTransform.anchoredPosition = new Vector2(0, -88);
         heading.font = font;
+        notice = KHGMoneyNotice.Create(overlay.transform, font);
         heading.fontSize = 40;
         heading.alignment = TextAnchor.MiddleCenter;
     }

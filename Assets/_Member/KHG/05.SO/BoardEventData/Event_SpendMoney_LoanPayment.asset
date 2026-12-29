@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_LoanPayment
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "대출 갚기"
-  description: 
+  description: "은행에서 빌린 돈 중 {amount}을 갚았습니다."
   eventImage: {fileID: 21300000, guid: dd5d8b0606333ee4c8974c3d9f8ece82, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 9
+  moneyEventId: 9
   statType: 0

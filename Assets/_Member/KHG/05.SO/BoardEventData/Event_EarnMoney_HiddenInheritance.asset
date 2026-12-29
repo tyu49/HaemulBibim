@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_HiddenInheritance
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "숨겨진 유산 발견"
-  description: 
+  description: "다락방에서 숨겨진 유산 {amount}을 찾았습니다!"
   eventImage: {fileID: 21300000, guid: 7c4d6b20b1ffce5408a82f1b98da8a02, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 50
+  moneyEventId: 29
   statType: 0
