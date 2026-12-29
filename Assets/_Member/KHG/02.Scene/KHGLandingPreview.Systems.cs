@@ -154,7 +154,6 @@ public sealed partial class KHGLandingPreview
             if (life.Loan && account.debt > 0)
             {
                 life.Bankrupt = true;
-                turns.EliminateClient(actor);
                 ShowInformation(actor, "파산", "한 바퀴를 돌 때까지 대출을 상환하지 못해 파산했습니다.");
                 break;
             }
@@ -196,11 +195,13 @@ public sealed partial class KHGLandingPreview
 
     System.Collections.IEnumerator ResumeLandingAfterNotice(ulong actor, Action continueLanding)
     {
+        landingContinuationRunning = true;
         double until = NetworkManager.ServerTime.Time + displaySeconds;
         turns.Deadline.Value = Math.Max(turns.Deadline.Value, until + 0.5);
         while (IsSpawned && NetworkManager.ServerTime.Time < until) yield return null;
+        landingContinuationRunning = false;
         if (IsSpawned && IsServer && turns.ActiveClientId.Value == actor &&
-            (turns.Phase.Value == BoardTurnPhase.TurnEnd || turns.Phase.Value == BoardTurnPhase.LapPause))
+            (turns.Phase.Value == BoardTurnPhase.TurnEnd || turns.Phase.Value == BoardTurnPhase.MiniGame))
             continueLanding();
     }
 
