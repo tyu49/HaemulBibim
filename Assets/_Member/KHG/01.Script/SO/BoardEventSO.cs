@@ -21,6 +21,13 @@ public class BoardEventSO : ScriptableObject
     [Header("스탯 종류 (스탯 이벤트일 경우만 사용)")]
     [SerializeField] private StatType statType;
 
+    [SerializeField] private KHGStatTarget statTarget;
+    public KHGStatTarget StatTarget => statTarget;
+
+    [Tooltip("기획표 E01~E32. 0은 금액 효과 없음. 돈 단위는 만 원")]
+    [SerializeField, Range(0, 32)] private int moneyEventId;
+    public int MoneyEventId => moneyEventId;
+
     public string EventName => eventName;
     public string Description => description;
     public Sprite EventImage => eventImage;

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_Fine
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "벌금 납부"
-  description: 
+  description: "교통법규를 어겨 벌금 {amount}을 냈습니다."
   eventImage: {fileID: 21300000, guid: ff91995199be00c48932acc49759a834, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 10
+  moneyEventId: 13
   statType: 0

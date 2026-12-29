@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_StatDown_HeadInjury
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "머리 부상"
-  description: 
+  description: "머리를 다쳤습니다."
   eventImage: {fileID: 21300000, guid: 2e39f6ddd973e9c45a218f863e43c5d3, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
-  amount: 0
+  amount: 1
   statType: 2
+  statTarget: 1

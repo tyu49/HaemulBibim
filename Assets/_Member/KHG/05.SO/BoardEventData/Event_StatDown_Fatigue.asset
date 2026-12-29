@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_StatDown_Fatigue
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "만성 피로"
-  description: 
+  description: "자도 자도 피곤합니다."
   eventImage: {fileID: 21300000, guid: ae91c2ffd03d4b04aace1f65337bbcdf, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
-  amount: 0
+  amount: 2
   statType: 0
+  statTarget: 0

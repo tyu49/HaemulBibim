@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_RentalFraud
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "전세 사기"
-  description: 
+  description: "전세 사기로 보증금 {amount}을 잃었습니다."
   eventImage: {fileID: 21300000, guid: e7a5ef152b47dcf48b0b8bf56ddfd486, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 35
+  moneyEventId: 3
   statType: 0
