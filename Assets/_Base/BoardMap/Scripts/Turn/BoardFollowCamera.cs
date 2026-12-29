@@ -3,7 +3,7 @@ using UnityEngine;
 namespace HaemulBibim.Board
 {
     /// <summary>
-    /// 차례인 말을 따라가는 카메라. 방향은 항상 북쪽 고정이라 칸의 그림이 바로 보인다.
+    /// 차례인 말을 따라가는 카메라. 평소 방향은 북쪽 고정이라 칸의 그림이 바로 보인다.
     /// 건물이 말을 가리면 더 위에서 내려다본다.
     /// </summary>
     [RequireComponent(typeof(Camera))]
@@ -15,17 +15,20 @@ namespace HaemulBibim.Board
         [SerializeField] private float smoothTime = 0.28f;
 
         private Bounds[] occluders = new Bounds[0];
+        private readonly System.Collections.Generic.List<Renderer> occluderParts = new System.Collections.Generic.List<Renderer>();
         private Transform target;
         private readonly System.Collections.Generic.List<Vector3> keepVisible = new System.Collections.Generic.List<Vector3>();
         private Vector3 fixedPoint, center, centerVelocity;
         private float distance, wantedDistance, distanceVelocity;
         private float pitch, wantedPitch, pitchVelocity;
+        private float yaw, yawVelocity;
         private float shake, nextCheck;
         private bool following, manual;
 
         public Vector3 Center => center;
         public float Distance => distance;
         public float Pitch => pitch;
+        public float Yaw => yaw;
 
         private void Awake() => ReadPose();
 
@@ -33,26 +36,33 @@ namespace HaemulBibim.Board
         public void SetOccluders(BoardEraMap map)
         {
             var list = new System.Collections.Generic.List<Bounds>();
+            occluderParts.Clear();
             foreach (string groupName in OccluderGroups)
             {
                 Transform root = map.Group(groupName);
                 if (root == null) continue;
                 foreach (Renderer part in root.GetComponentsInChildren<Renderer>())
-                    if (part.bounds.size.y > 2.5f) list.Add(part.bounds);
+                {
+                    if (part.bounds.size.y <= 2.5f) continue;
+                    list.Add(part.bounds);
+                    occluderParts.Add(part);
+                }
             }
 
+            if (map.Train != null) list.AddRange(map.Train.ElevatedTrack());
             occluders = list.ToArray();
         }
 
         /// <summary>컷신이 카메라를 직접 움직인다. 다시 Follow를 부르면 그 자리에서 자연스럽게 이어진다.</summary>
-        public void Drive(Vector3 newCenter, float newDistance, float newPitch)
+        public void Drive(Vector3 newCenter, float newDistance, float newPitch, float newYaw = 0f)
         {
             manual = following = true;
             center = newCenter;
             distance = newDistance;
             pitch = newPitch;
+            yaw = newYaw;
             centerVelocity = Vector3.zero;
-            distanceVelocity = pitchVelocity = 0f;
+            distanceVelocity = pitchVelocity = yawVelocity = 0f;
         }
 
         public void Follow(Transform pawn, float newDistance)
@@ -104,7 +114,7 @@ namespace HaemulBibim.Board
             shake = Mathf.MoveTowards(shake, 0f, Time.deltaTime * 1.2f);
             if (!manual) MoveToGoal();
 
-            Quaternion rotation = Quaternion.Euler(pitch, 0f, 0f);
+            Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 jitter = Random.insideUnitSphere * shake;
             transform.SetPositionAndRotation(center - rotation * Vector3.forward * distance + jitter, rotation);
         }
@@ -121,6 +131,7 @@ namespace HaemulBibim.Board
             center = Vector3.SmoothDamp(center, goal, ref centerVelocity, smoothTime);
             distance = Mathf.SmoothDamp(distance, wantedDistance, ref distanceVelocity, smoothTime * 1.6f);
             pitch = Mathf.SmoothDamp(pitch, wantedPitch, ref pitchVelocity, smoothTime * 1.6f);
+            yaw = Mathf.SmoothDampAngle(yaw, 0f, ref yawVelocity, smoothTime * 1.6f);
         }
 
         private float FindClearPitch(Vector3 goal)
@@ -141,6 +152,25 @@ namespace HaemulBibim.Board
             }
 
             return best;
+        }
+
+        /// <summary>
+        /// eye에서 볼 때 이 지점이 건물에 가려지는지. 컷신이 자리를 고를 때 쓰며, 비스듬한 건물도 딱 맞는 상자로 잰다.
+        /// 지점을 품고 있는 상자(나무 그늘, 역 지붕 아래)는 가리는 것으로 치지 않는다.
+        /// </summary>
+        public bool IsHidden(Vector3 point, Vector3 eye)
+        {
+            foreach (Renderer part in occluderParts)
+            {
+                if (part == null || !part.enabled || !part.gameObject.activeInHierarchy) continue;
+                Transform space = part.transform;
+                Vector3 start = space.InverseTransformPoint(point);
+                Vector3 path = space.InverseTransformPoint(eye) - start;
+                if (part.localBounds.Contains(start)) continue;
+                if (part.localBounds.IntersectRay(new Ray(start, path), out float hit) && hit < path.magnitude) return true;
+            }
+
+            return false;
         }
 
         private bool IsBlocked(Vector3 point, Vector3 eye)

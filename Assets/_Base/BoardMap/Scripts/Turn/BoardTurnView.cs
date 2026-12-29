@@ -10,7 +10,7 @@ namespace HaemulBibim.Board
     /// 화면 담당. BoardTurnManager가 알려주는 결과를 순서대로 재생하고 끝나면 보고한다.
     /// 게임 결과를 직접 정하지 않는다.
     /// </summary>
-    public sealed class BoardTurnView : MonoBehaviour
+    public sealed partial class BoardTurnView : MonoBehaviour
     {
         public static readonly Color[] PlayerColors =
         {
@@ -66,6 +66,7 @@ namespace HaemulBibim.Board
             }
 
             landingMarker.gameObject.SetActive(false);
+            AwakeSubway();
 
             // 씬 뷰를 가리지 않게 HUD를 꺼 두고 작업해도 Play에서는 켜진다.
             hud.gameObject.SetActive(true);
@@ -108,6 +109,7 @@ namespace HaemulBibim.Board
             manager.MoveStarted += OnMoveStarted;
             manager.PlayerRelocated += OnPlayerRelocated;
             manager.MapChangeStarted += OnMapChangeStarted;
+            EnableSubway();
         }
 
         private void OnDisable()
@@ -117,6 +119,7 @@ namespace HaemulBibim.Board
             manager.MoveStarted -= OnMoveStarted;
             manager.PlayerRelocated -= OnPlayerRelocated;
             manager.MapChangeStarted -= OnMapChangeStarted;
+            DisableSubway();
         }
 
         // ---------- 상태 반영 ----------

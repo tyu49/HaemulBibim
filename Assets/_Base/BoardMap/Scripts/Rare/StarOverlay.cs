@@ -10,17 +10,15 @@ namespace HaemulBibim.Board
     {
         readonly GameObject root, veil;
         readonly RectTransform upper, lower;
-        readonly Text heading, timer;
-        readonly StarCardFace[] cards = new StarCardFace[3];
-        readonly Button[] buttons = new Button[3];
+        Text dialogue;
+        readonly StarCardFace card;
+        readonly Button button;
         readonly Font font;
         readonly float appeared;
-        int choice = -1;
+        bool revealing;
         StarEvent kind;
         bool flipped;
-        static readonly string[] Names = { "타코 비", "댄스 타임", "거대 곰의 습격", "댄스 타임 2" };
-
-        public StarOverlay(Font type, bool mine, Action<int> pick)
+        public StarOverlay(Font type, bool mine, Action pick)
         {
             appeared = Time.unscaledTime;
             font = type;
@@ -36,25 +34,19 @@ namespace HaemulBibim.Board
             lower = Panel(root.transform,"Bottom",Color.black,0,.1f);
             Bars(0);
             veil = Panel(root.transform,"Card selection",new Color(.018f,.027f,.107f,.82f),0,1).gameObject;
-            heading = Label(veil.transform, mine ? "카드 한 장을 골라 주세요" : "플레이어가 카드를 고르고 있어요", 54,305);
-            timer = Label(veil.transform,"",32,-310);
-            for(int i=0;i<3;i++)
-            {
-                var rect = Element(veil.transform,"Card "+(i+1),284,400);
-                cards[i] = rect.gameObject.AddComponent<StarCardFace>();
-                var b = buttons[i] = rect.gameObject.AddComponent<Button>();
-                b.targetGraphic = cards[i];
-                b.transition = Selectable.Transition.None;
-                b.interactable = mine;
-                int index = i;
-                b.onClick.AddListener(() => {
-                    if(choice >= 0) return;
-                    foreach(var other in buttons) other.interactable = false;
-                    pick(index);
-                });
-            }
-            if(mine && EventSystem.current) buttons[1].Select();
-            Tick(20,-10);
+            var rect = Element(veil.transform,"Mystery card",284,400);
+            card = rect.gameObject.AddComponent<StarCardFace>();
+            button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = card;
+            button.transition = Selectable.Transition.None;
+            button.interactable = mine;
+            button.onClick.AddListener(() => {
+                if (!button.interactable) return;
+                button.interactable = false;
+                pick();
+            });
+            if (mine && EventSystem.current) button.Select();
+            Tick(-10);
         }
         static RectTransform Element(Transform parent,string name,float width,float height)
         {
@@ -84,42 +76,35 @@ namespace HaemulBibim.Board
             label.raycastTarget=false;
             return label;
         }
-        public void Reveal(int card,StarEvent result)
+        public void Reveal(StarEvent result)
         {
-            choice = card;
+            revealing = true;
             kind = result;
-            foreach (var b in buttons) b.interactable=false;
-            timer.text="";
-            heading.text="희귀 이벤트";
+            button.interactable = false;
         }
-        public void Tick(float remaining,float t)
+        public void Tick(float t)
         {
-            if (t>=0) { if(veil.activeSelf) veil.SetActive(false); return; }
-            float age = Time.unscaledTime-appeared;
-            float flip = SmoothStep(0,1,(t+StarTiming.Reveal)/.62f);
-            if(choice<0) timer.text = CeilToInt(Max(0,remaining))+"초";
-            for (int i=0;i<3;i++)
+            if (t >= 0) { if(veil.activeSelf) veil.SetActive(false); return; }
+            float age = Time.unscaledTime - appeared;
+            float flip = revealing ? SmoothStep(0,1,(t+StarTiming.Reveal)/.70f) : 0;
+            float scale = revealing ? 1+.09f*Sin(PI*flip) : SmoothStep(.8f,1,age/.25f);
+            card.rectTransform.anchoredPosition = Vector2.up * (revealing ? 0 : Sin(age*2)*4);
+            card.rectTransform.localScale = scale * new Vector3(Max(.003f,Abs(Cos(flip*PI))),1,1);
+            if (!flipped && flip>=.5f)
             {
-                var r=cards[i].rectTransform;
-                bool chosen=choice==i;
-                bool focus=buttons[i].interactable && EventSystem.current && EventSystem.current.currentSelectedGameObject==r.gameObject;
-                float enter = choice>=0 ? 1 : SmoothStep(0,1,(age-i*.08f)/.35f);
-                float slide = choice<0 ? 0 : flip;
-                r.anchoredPosition=new Vector2((i-1)*350*(chosen?1-slide:1),-22*Abs(i-1)+
-                    (focus?24:0) + Sin(age*2+i)*5-(1-enter)*170-(chosen ? 0:slide*75));
-                r.localEulerAngles=Vector3.forward*((1-i)*5*(1-slide));
-                r.localScale=Vector3.one * Max(.001f, enter * (chosen ? 1+.16f*slide : 1-slide));
-                if(chosen)
-                {
-                    r.localScale=Vector3.Scale(r.localScale,new Vector3(Abs(Cos(flip*PI)),1,1));
-                    if(!flipped && flip>=.5f)
-                    {
-                        flipped=true;
-                        cards[i].Turn(kind);
-                        Label(r,Names[(int)kind],34,-111);
-                    }
-                }
+                flipped = true;
+                card.Turn(kind);
             }
+        }
+        public void Say(string line,float age)
+        {
+            if (!dialogue)
+            {
+                var plate = Panel(root.transform,"Dialogue",new Color(.045f,.055f,.11f,.96f),.035f,.19f);
+                dialogue = Label(plate,"",39,0);
+            }
+            int letters = Clamp(FloorToInt(age*21),0,line.Length);
+            dialogue.text = line.Substring(0,letters);
         }
         public void Bars(float t)
         {

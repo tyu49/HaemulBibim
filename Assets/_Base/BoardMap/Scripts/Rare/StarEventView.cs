@@ -10,7 +10,7 @@ namespace HaemulBibim.Board
     public sealed partial class StarEventView : MonoBehaviour
     {
         static readonly string[] Dances = { "BadChallenge", "Breakdance", "Dolphin", "Headspin",
-            "HipThrust", "KungFuCat", "SixSeven", "TakeTheL", "Twerk" };
+            "HipThrust", "KungFuCat", "SixSeven", "TakeTheL", "Twerk", "PlankGroove" };
 
         BoardTurnManager manager;
         BoardPlayerMotion[] pawns;
@@ -20,7 +20,7 @@ namespace HaemulBibim.Board
         StarOverlay overlay;
         StarEvent kind;
         int ticket, slot;
-        double deadline, start;
+        double start;
         bool revealed, started, exploded;
         string[] routine;
         readonly Animator[] dancers = new Animator[4];
@@ -43,7 +43,7 @@ namespace HaemulBibim.Board
         }
         void OnMapChange(int map,int id) => ClearMap();
 
-        internal void Offer(int id,int player,bool mine,double until)
+        internal void Offer(int id,int player,bool mine)
         {
             if(overlay!=null) Close(ticket);
             if(player<0 || player>=pawns.Length) return;
@@ -53,19 +53,20 @@ namespace HaemulBibim.Board
                 Debug.LogError("StarEventAssets references are incomplete.",this);
                 return;
             }
-            ticket=id;slot=player;deadline=until;
-            overlay=new StarOverlay(assets.font,mine,index=>manager.PickStarRpc(id,index));
+            ticket=id;slot=player;
+            overlay=new StarOverlay(assets.font,mine,()=>manager.PickStarRpc(id));
             hud.SetCinematic(true);
         }
 
-        internal void Reveal(int id,int card,StarEvent result,BoardEraMap map,double begin,int seed)
+        internal void Reveal(int id,StarEvent result,BoardEraMap map,double begin,int seed)
         {
             if(ticket!=id || overlay==null || revealed) return;
             revealed=true;
             start=begin;
             kind=result;
-            overlay.Reveal(card,result);
+            overlay.Reveal(result);
             PrepareWorld(map);
+            if(kind==StarEvent.EmojiMeteor) meteorSeed=seed;
             blockers.Clear();
             foreach(string name in new[]{"Buildings","Landmarks","Props"})
             {
@@ -99,7 +100,7 @@ namespace HaemulBibim.Board
             TickWorld(now);
             if(overlay==null) return;
             float t=revealed ? (float)(now-start) : -100;
-            overlay.Tick((float)(deadline-now),t);
+            overlay.Tick(t);
             if(t<0) return;
             var actor=pawns[slot];
             if(!actor || !actor.gameObject.activeInHierarchy) {Close(ticket);return;}
@@ -108,12 +109,15 @@ namespace HaemulBibim.Board
                 started=true;
                 transient=new GameObject("Star cut");
                 if(kind==StarEvent.Taco) StartRain();
+                if(kind==StarEvent.EmojiMeteor) StartMeteorShower();
                 if(kind==StarEvent.Giant) StartGiant(start);
                 if(kind==StarEvent.Dance || kind==StarEvent.Voltage)
                 {
                     for(int i=0;i<pawns.Length;i++) beats[i]=-1;
                 }
             }
+            if(kind==StarEvent.Sans) { SansIntro(t); return; }
+            if(kind==StarEvent.EmojiMeteor) { MeteorShot(t); return; }
             if(kind==StarEvent.Taco) return;
             if(kind==StarEvent.Giant) { GiantShot(t); return; }
             float dance=t-StarTiming.Teaser;
@@ -133,7 +137,7 @@ namespace HaemulBibim.Board
             else Voltage(dance,p);
         }
 
-        void Shot(V target,float distance,float yaw,float pitch)
+        void Shot(V target,float distance,float yaw,float pitch,float blend=1,float roll=0)
         {
             if(!driving)
             {
@@ -150,7 +154,8 @@ namespace HaemulBibim.Board
                     q=Quaternion.Euler(pitch,yaw,0);
                 }
             }
-            follow.transform.SetPositionAndRotation(target-q*V.forward*distance,q);
+            follow.transform.SetPositionAndRotation(V.Lerp(follow.transform.position,target-q*V.forward*distance,blend),
+                Quaternion.Slerp(follow.transform.rotation,q*Quaternion.Euler(0,0,roll),blend));
         }
 
         bool Blocked(V target,V direction,float distance)

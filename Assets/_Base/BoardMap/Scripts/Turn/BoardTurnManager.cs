@@ -127,7 +127,11 @@ namespace HaemulBibim.Board
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) LandingHandlers.Add(OfferStarCards);
+            if (IsServer)
+            {
+                LandingHandlers.Add(OfferStarCards);
+                LandingHandlers.Add(OfferSubway);
+            }
             Phase.OnValueChanged += OnPhaseChanged;
             ActiveClientId.OnValueChanged += OnActiveChanged;
             Round.OnValueChanged += OnNumberChanged;
@@ -166,6 +170,8 @@ namespace HaemulBibim.Board
         public override void OnNetworkDespawn()
         {
             LandingHandlers.Remove(OfferStarCards);
+            LandingHandlers.Remove(OfferSubway);
+            ResetSubway();
             ResetStarEvents();
             Phase.OnValueChanged -= OnPhaseChanged;
             ActiveClientId.OnValueChanged -= OnActiveChanged;
@@ -260,6 +266,7 @@ namespace HaemulBibim.Board
         {
             if (!IsSpawned || !IsServer) return;
             TickStarEvents();
+            TickSubway();
 
             bool expired = NetworkManager.ServerTime.Time >= Deadline.Value;
             switch (Phase.Value)
