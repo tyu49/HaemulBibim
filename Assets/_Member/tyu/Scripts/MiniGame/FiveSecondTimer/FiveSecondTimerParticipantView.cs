@@ -9,6 +9,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         [Header("실제 플레이어 모델")]
         [SerializeField] private BoardPlayerMotion playerAvatar;
         [SerializeField] private CharacterOutlineHighlighter outlineHighlighter;
+        [SerializeField] private FiveSecondTimerDefeatEffectPlayer defeatEffectPlayer;
         [SerializeField] private Color defaultEyeColor = new Color(0.14f, 0.16f, 0.22f, 1f);
 
         [Header("포디움 버저 (PlayerPodium_Buzzer)")]
@@ -75,12 +76,91 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 podiumBaseScale = podiumTransform.localScale;
             if (outlineHighlighter == null)
                 outlineHighlighter = GetComponent<CharacterOutlineHighlighter>();
+            if (defeatEffectPlayer == null)
+                defeatEffectPlayer = GetComponent<FiveSecondTimerDefeatEffectPlayer>();
 
             if (boardTimerText != null)
             {
                 boardTimerText.text = "X";
                 boardTimerText.color = notReadyMarkColor;
             }
+        }
+
+        public void PlayDefeatEffect(FiveSecondTimerDefeatEffectType effectType, System.Action onComplete = null)
+        {
+            if (outlineHighlighter != null)
+                outlineHighlighter.SetOutlineVisible(false);
+
+            bool hideStructure = effectType == FiveSecondTimerDefeatEffectType.TruckHit;
+            if (hideStructure)
+                SetStructureVisible(false);
+
+            if (defeatEffectPlayer != null)
+            {
+                defeatEffectPlayer.Play(effectType, () =>
+                {
+                    if (hideStructure)
+                        SetStructureVisible(true);
+                    onComplete?.Invoke();
+                });
+                return;
+            }
+
+            SetCharacterOnlyVisible(false);
+            if (hideStructure)
+                SetStructureVisible(true);
+            onComplete?.Invoke();
+        }
+
+        public void ResetDefeatEffect()
+        {
+            if (defeatEffectPlayer != null)
+                defeatEffectPlayer.StopAndReset();
+            SetStructureVisible(true);
+            SetCharacterOnlyVisible(true);
+        }
+
+        public void SetStructureVisible(bool visible)
+        {
+            // Opaque 머티리얼 특성상 런타임 알파 변경이 깨질 수 있어 렌더러/캔버스를 임시 비활성화 후 복원
+            if (podiumRenderer != null)
+                podiumRenderer.enabled = visible;
+            if (displayBoardRenderer != null)
+                displayBoardRenderer.enabled = visible;
+            if (pedestalRenderer != null)
+                pedestalRenderer.enabled = visible;
+            if (indicatorRenderer != null)
+                indicatorRenderer.enabled = visible;
+
+            Transform avatarRoot = playerAvatar != null ? playerAvatar.transform : null;
+            foreach (Canvas canvas in GetComponentsInChildren<Canvas>(true))
+            {
+                if (avatarRoot != null && canvas.transform.IsChildOf(avatarRoot))
+                    continue;
+                canvas.enabled = visible;
+            }
+        }
+
+        public void SetCharacterOnlyVisible(bool visible)
+        {
+            if (defeatEffectPlayer != null)
+            {
+                defeatEffectPlayer.SetCharacterOnlyVisible(visible);
+                return;
+            }
+
+            if (playerAvatar != null)
+            {
+                foreach (var r in playerAvatar.GetComponentsInChildren<Renderer>(true))
+                    r.enabled = visible;
+            }
+        }
+
+        public float GetDefeatEffectDuration(FiveSecondTimerDefeatEffectType effectType)
+        {
+            if (defeatEffectPlayer != null)
+                return defeatEffectPlayer.GetDuration(effectType);
+            return 3.5f;
         }
 
         private void Update()
@@ -157,11 +237,19 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             currentPhase = phase;
             currentPlayerState = state;
 
-            ApplyAvatarAppearance(slotColor, state.ClientId);
+            // 탈락한 참가자는 포디움/전광판/버튼은 유지하고 캐릭터만 숨김
+            bool showCharacter = !state.IsEliminated;
+            if (defeatEffectPlayer == null || !defeatEffectPlayer.IsPlaying)
+            {
+                SetCharacterOnlyVisible(showCharacter);
+                ApplyAvatarAppearance(slotColor, state.ClientId);
+            }
+
             if (outlineHighlighter != null)
             {
-                outlineHighlighter.SetOutlineVisible(isLocal);
-                if (isLocal)
+                bool showOutline = isLocal && showCharacter && (defeatEffectPlayer == null || !defeatEffectPlayer.IsPlaying);
+                outlineHighlighter.SetOutlineVisible(showOutline);
+                if (showOutline)
                     outlineHighlighter.RefreshOutfit();
             }
             ApplyPodiumAppearance(slotColor, phase, state);
@@ -275,6 +363,14 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             if (boardTimerText == null)
                 return;
+
+            if (state.IsEliminated && phase != FiveSecondTimerPhase.Ended)
+            {
+                SetBoardBlind(0f);
+                boardTimerText.text = "OUT";
+                boardTimerText.color = timedOutLampColor;
+                return;
+            }
 
             switch (phase)
             {

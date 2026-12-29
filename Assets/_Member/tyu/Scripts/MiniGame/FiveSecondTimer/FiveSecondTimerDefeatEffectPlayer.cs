@@ -8,7 +8,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
     public enum FiveSecondTimerDefeatEffectType : byte
     {
         BlackHole = 1,
-        RoadRoller = 2
+        RoadRoller = 2,
+        AngelAscension = 3,
+        CowerPose = 4,
+        TruckHit = 5
     }
 
     public sealed class FiveSecondTimerDefeatEffectPlayer : MonoBehaviour
@@ -43,7 +46,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         [Header("2. 로드롤러 낙하 (RoadRoller)")]
         [SerializeField] private GameObject roadRollerPrefab;
         [SerializeField] private float roadRollerScale = 1.0f;
-        [SerializeField] private float roadRollerIdleDelay = 3.0f;
+        [SerializeField] private float roadRollerIdleDelay = 1.0f;
         [SerializeField] private float roadRollerFallVelocity = 78.0f;
         [SerializeField] private float roadRollerFallDuration = 0.78f;
         [SerializeField] private float roadRollerSinkDepth = 0.95f;
@@ -55,6 +58,52 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         [SerializeField] private float roadRollerShakeDuration = 0.65f;
         [SerializeField] private float roadRollerShakeMagnitude = 0.42f;
         [SerializeField] private float roadRollerAftermathHold = 1.45f;
+
+        [Header("3. 천사 승천 (AngelAscension)")]
+        [SerializeField] private GameObject angelHaloPrefab;
+        [SerializeField] private GameObject angelWingsPrefab;
+        [SerializeField] private float angelBeamStartDuration = 0.65f;
+        [SerializeField] private float angelHaloDropDuration = 0.85f;
+        [SerializeField] private float angelHaloDropStartHeight = 3.6f;
+        [SerializeField] private Vector3 angelHaloLocalOffset = new Vector3(0f, 1.38f, 0f);
+        [SerializeField] private Vector3 angelWingsLocalOffset = new Vector3(0f, 0.82f, 0f);
+        [SerializeField] private float angelHaloScale = 1.0f;
+        [SerializeField] private float angelWingsScale = 1.0f;
+        [SerializeField] private float angelWingsGrowDuration = 0.75f;
+        [SerializeField] private float angelAscendDuration = 2.1f;
+        [SerializeField] private float angelAscendHeight = 4.2f;
+        [SerializeField] private float angelFlashInDuration = 0.55f;
+        [SerializeField] private float angelFlashHoldDuration = 0.22f;
+        [SerializeField] private float angelFlashOutDuration = 0.65f;
+        [SerializeField] private float angelCameraDistance = 6.2f;
+        [SerializeField] private float angelCameraHeightOffset = 2.0f;
+        [SerializeField] private float angelCameraLookHeightOffset = 1.45f;
+        [SerializeField] private float angelCameraOrbitDegrees = 140f;
+        [SerializeField] private float angelCameraRiseRatio = 0.42f;
+        [SerializeField] private float angelHeadLookUpDegrees = 20f;
+        [SerializeField] private float angelArmSpreadDegrees = 40f;
+
+        [Header("4. 공포 웅크리기 포즈 (CowerPose)")]
+        [SerializeField] private AnimationClip cowerPoseClip;
+        [SerializeField] private float cowerHoldDuration = 3.0f;
+
+        [Header("5. 트럭 충돌 (TruckHit)")]
+        [SerializeField] private GameObject truckPrefab;
+        [SerializeField] private float truckScale = 1.0f;
+        [SerializeField] private float truckYawOffsetDegrees = 0f;
+        [SerializeField] private float truckZoomDuration = 0.45f;
+        [SerializeField] private float truckPoseHoldDuration = 1.05f;
+        [SerializeField] private float truckZoomDistance = 2.65f;
+        [SerializeField] private float truckZoomHeight = 1.1f;
+        [SerializeField] private float truckRevealCamDuration = 0.75f;
+        [SerializeField] private Vector3 truckRevealCamOffset = new Vector3(2.2f, 2.2f, 5.0f);
+        [SerializeField] private float truckSpawnDistance = 34f;
+        [SerializeField] private float truckApproachDuration = 1.45f;
+        [SerializeField] private float truckFollowThroughDistance = 18f;
+        [SerializeField] private float truckLaunchSpeed = 28f;
+        [SerializeField] private float truckLaunchDuration = 1.25f;
+        [SerializeField] private float truckShakeDuration = 0.35f;
+        [SerializeField] private float truckShakeMagnitude = 0.28f;
 
         private Coroutine activeRoutine;
         private GameObject tempFxRoot;
@@ -69,11 +118,47 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         private bool wasAnimatorEnabled;
         private bool cachedState;
 
+        private Transform headBone;
+        private Transform leftArmBone;
+        private Transform rightArmBone;
+        private Quaternion cachedHeadLocalRot;
+        private Quaternion cachedLeftArmLocalRot;
+        private Quaternion cachedRightArmLocalRot;
+
         private bool hasSavedCameraTransform;
         private Vector3 savedCameraPosition;
         private Quaternion savedCameraRotation;
 
         public bool IsPlaying => activeRoutine != null;
+
+        public float GetDuration(FiveSecondTimerDefeatEffectType type)
+        {
+            float camIntro = useFocusCamera ? Mathf.Max(0.01f, cameraTransitionDuration) : 0f;
+            switch (type)
+            {
+                case FiveSecondTimerDefeatEffectType.BlackHole:
+                    return camIntro + Mathf.Max(0f, cameraPostLockDelay) + blackHoleSpawnDuration + blackHolePullDuration + blackHoleCollapseDuration;
+                case FiveSecondTimerDefeatEffectType.RoadRoller:
+                    return camIntro + roadRollerIdleDelay + roadRollerFallDuration + roadRollerShakeDuration + roadRollerAftermathHold;
+                case FiveSecondTimerDefeatEffectType.AngelAscension:
+                    return camIntro + angelBeamStartDuration + angelHaloDropDuration + angelWingsGrowDuration
+                        + angelAscendDuration + angelFlashInDuration + angelFlashHoldDuration + angelFlashOutDuration;
+                case FiveSecondTimerDefeatEffectType.CowerPose:
+                    return Mathf.Max(0.5f, cowerHoldDuration);
+                case FiveSecondTimerDefeatEffectType.TruckHit:
+                    return (useFocusCamera ? truckZoomDuration + truckRevealCamDuration : 0f)
+                        + truckPoseHoldDuration + truckApproachDuration + truckLaunchDuration + 0.45f;
+                default:
+                    return 3.0f;
+            }
+        }
+
+        public void SetCharacterOnlyVisible(bool visible)
+        {
+            ResolveReferences();
+            CacheInitialState();
+            SetCharacterRenderersVisible(visible);
+        }
 
         private void Awake()
         {
@@ -99,6 +184,15 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                     break;
                 case FiveSecondTimerDefeatEffectType.RoadRoller:
                     activeRoutine = StartCoroutine(PlayRoadRollerRoutine(onComplete));
+                    break;
+                case FiveSecondTimerDefeatEffectType.AngelAscension:
+                    activeRoutine = StartCoroutine(PlayAngelAscensionRoutine(onComplete));
+                    break;
+                case FiveSecondTimerDefeatEffectType.CowerPose:
+                    activeRoutine = StartCoroutine(PlayCowerPoseRoutine(onComplete));
+                    break;
+                case FiveSecondTimerDefeatEffectType.TruckHit:
+                    activeRoutine = StartCoroutine(PlayTruckHitRoutine(onComplete));
                     break;
                 default:
                     onComplete?.Invoke();
@@ -394,6 +488,664 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             RestoreCameraImmediate();
             activeRoutine = null;
             onComplete?.Invoke();
+        }
+
+        private IEnumerator PlayAngelAscensionRoutine(Action onComplete)
+        {
+            if (modelRoot == null)
+            {
+                activeRoutine = null;
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            Vector3 baseWorld = modelRoot.position;
+
+            // 1. 카메라 포커스 이동
+            if (useFocusCamera && targetCamera != null)
+            {
+                SaveCameraTransform();
+                Vector3 lookTarget = baseWorld + Vector3.up * angelCameraLookHeightOffset;
+                Vector3 forwardDir = modelRoot.forward;
+                if (forwardDir.sqrMagnitude < 0.001f)
+                    forwardDir = Vector3.forward;
+
+                Vector3 desiredPos = baseWorld + forwardDir.normalized * angelCameraDistance + Vector3.up * angelCameraHeightOffset;
+                Quaternion desiredRot = Quaternion.LookRotation((lookTarget - desiredPos).normalized, Vector3.up);
+
+                float camElapsed = 0f;
+                float safeCamDur = Mathf.Max(0.01f, cameraTransitionDuration);
+                while (camElapsed < safeCamDur)
+                {
+                    camElapsed += Time.deltaTime;
+                    float t = Mathf.Clamp01(camElapsed / safeCamDur);
+                    float eased = EaseInOutCubic(t);
+                    targetCamera.transform.SetPositionAndRotation(
+                        Vector3.Lerp(savedCameraPosition, desiredPos, eased),
+                        Quaternion.Slerp(savedCameraRotation, desiredRot, eased));
+                    yield return null;
+                }
+
+                targetCamera.transform.SetPositionAndRotation(desiredPos, desiredRot);
+            }
+
+            CleanupTempFx();
+            tempFxRoot = new GameObject("AngelAscensionFX");
+
+            // 2. 위에서 쏟아지는 빛기둥(반투명 메쉬 + 스포트라이트) 생성
+            GameObject beamObj = CreateLightBeamObject(tempFxRoot.transform, baseWorld + Vector3.up * 4.5f, out Material beamMat);
+            var spotGo = new GameObject("AngelSpotLight");
+            spotGo.transform.SetParent(tempFxRoot.transform, false);
+            spotGo.transform.position = baseWorld + Vector3.up * 7.5f;
+            spotGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            Light spotLight = spotGo.AddComponent<Light>();
+            spotLight.type = LightType.Spot;
+            spotLight.color = new Color(1f, 0.98f, 0.90f, 1f);
+            spotLight.range = 18f;
+            spotLight.spotAngle = 42f;
+            spotLight.intensity = 0f;
+
+            float beamElapsed = 0f;
+            float safeBeamDur = Mathf.Max(0.1f, angelBeamStartDuration);
+            while (beamElapsed < safeBeamDur)
+            {
+                beamElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(beamElapsed / safeBeamDur);
+                float eased = EaseOutCubic(t);
+                spotLight.intensity = Mathf.Lerp(0f, 22f, eased);
+                SetMaterialAlpha(beamMat, new Color(1f, 0.97f, 0.86f, Mathf.Lerp(0f, 0.34f, eased)));
+                yield return null;
+            }
+
+            // 3. 천사링이 위에서 머리 위로 내려옴
+            GameObject haloObj = SpawnAngelPart(angelHaloPrefab, "AngelHalo", tempFxRoot.transform, new Color(1f, 0.90f, 0.42f, 1f));
+            Vector3 haloTargetWorld = modelRoot.TransformPoint(angelHaloLocalOffset);
+            Vector3 haloStartWorld = haloTargetWorld + Vector3.up * Mathf.Max(0.5f, angelHaloDropStartHeight);
+            haloObj.transform.position = haloStartWorld;
+            haloObj.transform.rotation = modelRoot.rotation;
+            haloObj.transform.localScale = Vector3.one * Mathf.Max(0.1f, angelHaloScale);
+
+            float haloElapsed = 0f;
+            float safeHaloDur = Mathf.Max(0.1f, angelHaloDropDuration);
+            while (haloElapsed < safeHaloDur)
+            {
+                haloElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(haloElapsed / safeHaloDur);
+                float eased = EaseOutCubic(t);
+                haloObj.transform.position = Vector3.Lerp(haloStartWorld, haloTargetWorld, eased);
+                haloObj.transform.Rotate(Vector3.up, 120f * Time.deltaTime, Space.Self);
+                yield return null;
+            }
+            haloObj.transform.position = haloTargetWorld;
+
+            // 4. 등 뒤에 천사 날개가 돋아남 + 고개 20도 위로 & 양팔 40도 펼침
+            if (animator != null)
+                animator.enabled = false;
+
+            GameObject wingsObj = SpawnAngelPart(angelWingsPrefab, "AngelWings", tempFxRoot.transform, new Color(0.98f, 0.98f, 1.0f, 1f));
+            Vector3 wingsBaseOffsetWorld = modelRoot.TransformPoint(angelWingsLocalOffset) - modelRoot.position;
+            Vector3 haloBaseOffsetWorld = haloTargetWorld - modelRoot.position;
+            wingsObj.transform.position = modelRoot.position + wingsBaseOffsetWorld;
+            wingsObj.transform.rotation = modelRoot.rotation;
+            wingsObj.transform.localScale = Vector3.zero;
+
+            // 월드 기준 회전 목표 계산 (본 로컬 축과 무관하게 정확히 위/양옆으로 회전)
+            Quaternion headStartLocal = headBone != null ? headBone.localRotation : Quaternion.identity;
+            Quaternion leftArmStartLocal = leftArmBone != null ? leftArmBone.localRotation : Quaternion.identity;
+            Quaternion rightArmStartLocal = rightArmBone != null ? rightArmBone.localRotation : Quaternion.identity;
+
+            Quaternion headTargetLocal = ComputeHeadLookUpLocalRotation(headBone, angelHeadLookUpDegrees);
+            Quaternion leftArmTargetLocal = ComputeArmSpreadLocalRotation(leftArmBone, -modelRoot.right, angelArmSpreadDegrees);
+            Quaternion rightArmTargetLocal = ComputeArmSpreadLocalRotation(rightArmBone, modelRoot.right, angelArmSpreadDegrees);
+
+            float growElapsed = 0f;
+            float safeGrowDur = Mathf.Max(0.1f, angelWingsGrowDuration);
+            Vector3 wingsFullScale = Vector3.one * Mathf.Max(0.1f, angelWingsScale);
+            while (growElapsed < safeGrowDur)
+            {
+                growElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(growElapsed / safeGrowDur);
+                float eased = EaseOutBack(t);
+                float poseT = EaseOutCubic(t);
+                wingsObj.transform.localScale = wingsFullScale * eased;
+                haloObj.transform.Rotate(Vector3.up, 90f * Time.deltaTime, Space.Self);
+
+                if (headBone != null)
+                    headBone.localRotation = Quaternion.Slerp(headStartLocal, headTargetLocal, poseT);
+                if (leftArmBone != null)
+                    leftArmBone.localRotation = Quaternion.Slerp(leftArmStartLocal, leftArmTargetLocal, poseT);
+                if (rightArmBone != null)
+                    rightArmBone.localRotation = Quaternion.Slerp(rightArmStartLocal, rightArmTargetLocal, poseT);
+
+                yield return null;
+            }
+            wingsObj.transform.localScale = wingsFullScale;
+            if (headBone != null) headBone.localRotation = headTargetLocal;
+            if (leftArmBone != null) leftArmBone.localRotation = leftArmTargetLocal;
+            if (rightArmBone != null) rightArmBone.localRotation = rightArmTargetLocal;
+
+            // 5. 날개를 달고 계속 위로 승천 + 카메라는 위쪽으로 회전하며 따라감
+            if (animator != null)
+                animator.enabled = false;
+
+            Vector3 startModelWorld = modelRoot.position;
+            Vector3 baseForwardDir = modelRoot.forward.sqrMagnitude > 0.001f ? modelRoot.forward.normalized : Vector3.forward;
+            float baseYaw = Mathf.Atan2(baseForwardDir.x, baseForwardDir.z) * Mathf.Rad2Deg;
+
+            float safeAscendDur = Mathf.Max(0.2f, angelAscendDuration);
+            float safeFlashIn = Mathf.Max(0.1f, angelFlashInDuration);
+            float totalRiseDuration = safeAscendDur + safeFlashIn;
+            float riseSpeed = Mathf.Max(0.5f, angelAscendHeight) / safeAscendDur;
+
+            float ascendElapsed = 0f;
+            float cumulativeRise = 0f;
+            while (ascendElapsed < safeAscendDur)
+            {
+                ascendElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(ascendElapsed / safeAscendDur);
+                float totalT = Mathf.Clamp01(ascendElapsed / totalRiseDuration);
+                float easedSpeedFactor = Mathf.Lerp(0.45f, 1.35f, EaseInOutCubic(t));
+                cumulativeRise += riseSpeed * easedSpeedFactor * Time.deltaTime;
+
+                Vector3 currentModelPos = startModelWorld + Vector3.up * cumulativeRise;
+                modelRoot.position = currentModelPos;
+
+                // 날개와 링이 캐릭터를 따라 올라가며 미세하게 퍼덕임/회전
+                float flap = 1f + Mathf.Sin(ascendElapsed * 8.5f) * 0.12f;
+                wingsObj.transform.position = currentModelPos + wingsBaseOffsetWorld;
+                wingsObj.transform.localScale = new Vector3(wingsFullScale.x * flap, wingsFullScale.y, wingsFullScale.z);
+
+                haloObj.transform.position = currentModelPos + haloBaseOffsetWorld;
+                haloObj.transform.Rotate(Vector3.up, 95f * Time.deltaTime, Space.Self);
+
+                // 카메라는 캐릭터보다 천천히 올라가며 주변을 회전해 위쪽을 올려다봄
+                UpdateAngelOrbitCamera(startModelWorld, currentModelPos, baseYaw, totalT);
+
+                // 올라가는 후반부로 갈수록 빛 세기를 서서히 올림
+                spotLight.intensity = Mathf.Lerp(22f, 55f, t * t);
+                SetMaterialAlpha(beamMat, new Color(1f, 0.98f, 0.92f, Mathf.Lerp(0.34f, 0.62f, t)));
+                yield return null;
+            }
+
+            // 6. 계속 상승·회전하면서 빛의 세기를 키워 전체 화면을 흰색으로 가림
+            GameObject flashCanvasObj = CreateWhiteFlashOverlay(tempFxRoot.transform, out UnityEngine.UI.Image flashImage);
+            float flashInElapsed = 0f;
+            while (flashInElapsed < safeFlashIn)
+            {
+                flashInElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(flashInElapsed / safeFlashIn);
+                float totalT = Mathf.Clamp01((safeAscendDur + flashInElapsed) / totalRiseDuration);
+                float eased = EaseInCubic(t);
+
+                cumulativeRise += riseSpeed * 1.45f * Time.deltaTime;
+                Vector3 currentModelPos = startModelWorld + Vector3.up * cumulativeRise;
+                modelRoot.position = currentModelPos;
+
+                float flap = 1f + Mathf.Sin((safeAscendDur + flashInElapsed) * 9.5f) * 0.14f;
+                wingsObj.transform.position = currentModelPos + wingsBaseOffsetWorld;
+                wingsObj.transform.localScale = new Vector3(wingsFullScale.x * flap, wingsFullScale.y, wingsFullScale.z);
+                haloObj.transform.position = currentModelPos + haloBaseOffsetWorld;
+                haloObj.transform.Rotate(Vector3.up, 110f * Time.deltaTime, Space.Self);
+
+                UpdateAngelOrbitCamera(startModelWorld, currentModelPos, baseYaw, totalT);
+
+                spotLight.intensity = Mathf.Lerp(55f, 120f, eased);
+                flashImage.color = new Color(1f, 1f, 1f, eased);
+                yield return null;
+            }
+            flashImage.color = Color.white;
+
+            // 완전히 가린 상태에서 캐릭터·천사링·날개·빛기둥 숨김 (전광판/포디움/버튼은 유지)
+            SetCharacterRenderersVisible(false);
+            haloObj.SetActive(false);
+            wingsObj.SetActive(false);
+            beamObj.SetActive(false);
+            spotLight.enabled = false;
+
+            if (angelFlashHoldDuration > 0f)
+                yield return new WaitForSeconds(angelFlashHoldDuration);
+
+            // 7. 흰색 빛이 서서히 걷힘
+            float flashOutElapsed = 0f;
+            float safeFlashOut = Mathf.Max(0.1f, angelFlashOutDuration);
+            while (flashOutElapsed < safeFlashOut)
+            {
+                flashOutElapsed += Time.deltaTime;
+                float t = Mathf.Clamp01(flashOutElapsed / safeFlashOut);
+                float alpha = 1f - EaseOutCubic(t);
+                flashImage.color = new Color(1f, 1f, 1f, alpha);
+                yield return null;
+            }
+
+            if (flashCanvasObj != null)
+                Destroy(flashCanvasObj);
+
+            CleanupTempFx();
+            RestoreCameraImmediate();
+            activeRoutine = null;
+            onComplete?.Invoke();
+        }
+
+        private IEnumerator PlayCowerPoseRoutine(Action onComplete)
+        {
+            if (modelRoot == null || cowerPoseClip == null)
+            {
+                activeRoutine = null;
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            if (animator != null)
+                animator.enabled = false;
+
+            float clipLength = Mathf.Max(0.05f, cowerPoseClip.length);
+            float duration = Mathf.Max(clipLength, cowerHoldDuration);
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float sampleTime = cowerPoseClip.isLooping
+                    ? Mathf.Repeat(elapsed, clipLength)
+                    : Mathf.Min(elapsed, clipLength);
+                cowerPoseClip.SampleAnimation(modelRoot.gameObject, sampleTime);
+                yield return null;
+            }
+
+            activeRoutine = null;
+            onComplete?.Invoke();
+        }
+
+        private IEnumerator PlayTruckHitRoutine(Action onComplete)
+        {
+            if (modelRoot == null)
+            {
+                activeRoutine = null;
+                onComplete?.Invoke();
+                yield break;
+            }
+
+            if (animator != null)
+                animator.enabled = false;
+
+            Vector3 baseWorld = modelRoot.position;
+            Vector3 fwd = modelRoot.forward.sqrMagnitude > 0.001f ? modelRoot.forward.normalized : Vector3.forward;
+            Vector3 right = Vector3.Cross(Vector3.up, fwd).normalized;
+            if (right.sqrMagnitude < 0.001f)
+                right = Vector3.right;
+
+            float clipLength = cowerPoseClip != null ? Mathf.Max(0.05f, cowerPoseClip.length) : 1f;
+            float animElapsed = 0f;
+
+            void SampleCower(float dt)
+            {
+                if (cowerPoseClip == null) return;
+                animElapsed += dt;
+                float t = cowerPoseClip.isLooping
+                    ? Mathf.Repeat(animElapsed, clipLength)
+                    : Mathf.Min(animElapsed, clipLength);
+                cowerPoseClip.SampleAnimation(modelRoot.gameObject, t);
+            }
+
+            // 1. 탈락자 공포 포즈를 카메라로 줌 인하여 강조
+            Vector3 zoomCamPos = baseWorld + fwd * truckZoomDistance + Vector3.up * truckZoomHeight;
+            Vector3 zoomLook = baseWorld + Vector3.up * 0.55f;
+            Quaternion zoomCamRot = Quaternion.LookRotation((zoomLook - zoomCamPos).normalized, Vector3.up);
+
+            if (useFocusCamera && targetCamera != null)
+            {
+                SaveCameraTransform();
+                float zElapsed = 0f;
+                float safeZoom = Mathf.Max(0.1f, truckZoomDuration);
+                while (zElapsed < safeZoom)
+                {
+                    float dt = Time.deltaTime;
+                    zElapsed += dt;
+                    SampleCower(dt);
+                    float eased = EaseInOutCubic(Mathf.Clamp01(zElapsed / safeZoom));
+                    targetCamera.transform.SetPositionAndRotation(
+                        Vector3.Lerp(savedCameraPosition, zoomCamPos, eased),
+                        Quaternion.Slerp(savedCameraRotation, zoomCamRot, eased));
+                    yield return null;
+                }
+                targetCamera.transform.SetPositionAndRotation(zoomCamPos, zoomCamRot);
+            }
+
+            float holdElapsed = 0f;
+            float safeHold = Mathf.Max(0f, truckPoseHoldDuration);
+            while (holdElapsed < safeHold)
+            {
+                float dt = Time.deltaTime;
+                holdElapsed += dt;
+                SampleCower(dt);
+                yield return null;
+            }
+
+            // 2. 트럭을 플레이어 앞(+fwd)에 소환하고, 카메라가 원을 그리며 플레이어 뒤쪽(-fwd)으로 이동
+            CleanupTempFx();
+            tempFxRoot = new GameObject("TruckHitDefeatFX");
+
+            // 모델 길이가 약 6.92m이므로 앞범퍼가 캐릭터에 닿는 지점을 기준으로 정렬
+            float halfTruckLength = 3.46f * Mathf.Max(0.1f, truckScale);
+            Vector3 truckMoveDir = -fwd; // 앞에서 플레이어를 향해 돌진
+            Vector3 truckStartPos = baseWorld + fwd * (truckSpawnDistance + halfTruckLength);
+            Vector3 truckHitPos = baseWorld + fwd * halfTruckLength;
+            Vector3 truckEndPos = baseWorld + truckMoveDir * (truckFollowThroughDistance - halfTruckLength);
+
+            Quaternion truckRot = Quaternion.LookRotation(truckMoveDir, Vector3.up) * Quaternion.Euler(0f, truckYawOffsetDegrees, 0f);
+            GameObject truckObj = SpawnTruckObject(tempFxRoot.transform, truckStartPos, truckRot);
+
+            float backDist = Mathf.Max(3.5f, truckRevealCamOffset.z);
+            float sideOffset = truckRevealCamOffset.x;
+            float targetHeight = truckRevealCamOffset.y;
+            float startYaw = Mathf.Atan2(fwd.x, fwd.z) * Mathf.Rad2Deg;
+            float targetBackYaw = startYaw + (sideOffset >= 0f ? 156f : -156f);
+
+            Vector3 revealCamPos = baseWorld - fwd * backDist + right * sideOffset + Vector3.up * targetHeight;
+            Vector3 orbitStartPos = zoomCamPos;
+            Vector3 orbitLookTarget = baseWorld + Vector3.up * 0.72f;
+
+            if (useFocusCamera && targetCamera != null)
+            {
+                float rElapsed = 0f;
+                float safeReveal = Mathf.Max(0.2f, truckRevealCamDuration);
+                while (rElapsed < safeReveal)
+                {
+                    float dt = Time.deltaTime;
+                    rElapsed += dt;
+                    SampleCower(dt);
+
+                    float t = Mathf.Clamp01(rElapsed / safeReveal);
+                    float eased = EaseInOutCubic(t);
+                    float yawRad = Mathf.Lerp(startYaw, targetBackYaw, eased) * Mathf.Deg2Rad;
+                    float dist = Mathf.Lerp(truckZoomDistance, Mathf.Sqrt(backDist * backDist + sideOffset * sideOffset), eased);
+                    float h = Mathf.Lerp(truckZoomHeight, targetHeight, eased);
+
+                    Vector3 orbitPos = baseWorld + new Vector3(Mathf.Sin(yawRad) * dist, h, Mathf.Cos(yawRad) * dist);
+                    Quaternion orbitRot = Quaternion.LookRotation((orbitLookTarget - orbitPos).normalized, Vector3.up);
+                    targetCamera.transform.SetPositionAndRotation(orbitPos, orbitRot);
+                    yield return null;
+                }
+
+                revealCamPos = targetCamera.transform.position;
+            }
+
+            // 3. 트럭이 플레이어 앞에서 가속하며 돌진
+            float appElapsed = 0f;
+            float safeApp = Mathf.Max(0.2f, truckApproachDuration);
+            while (appElapsed < safeApp)
+            {
+                float dt = Time.deltaTime;
+                appElapsed += dt;
+                SampleCower(dt);
+
+                float t = Mathf.Clamp01(appElapsed / safeApp);
+                float accel = Mathf.Pow(t, 1.55f);
+                if (truckObj != null)
+                    truckObj.transform.position = Vector3.Lerp(truckStartPos, truckHitPos, accel);
+
+                // 플레이어 뒤쪽에서 앞쪽 트럭과 플레이어 등 뒤를 함께 담도록 부드럽게 패닝
+                if (useFocusCamera && targetCamera != null && truckObj != null)
+                {
+                    Vector3 truckMid = Vector3.Lerp(truckObj.transform.position, baseWorld, 0.58f) + Vector3.up * 0.95f;
+                    Quaternion desiredLook = Quaternion.LookRotation((truckMid - revealCamPos).normalized, Vector3.up);
+                    targetCamera.transform.rotation = Quaternion.Slerp(targetCamera.transform.rotation, desiredLook, dt * 6f);
+                }
+
+                yield return null;
+            }
+
+            if (truckObj != null)
+                truckObj.transform.position = truckHitPos;
+
+            // 4. 충돌 순간: 임팩트 먼지 + 화면 진동 + 플레이어 멀리 날려버림 + 트럭 계속 주행
+            SpawnTruckImpactBurst(tempFxRoot.transform, baseWorld + Vector3.up * 0.65f);
+
+            Vector3 launchDir = (truckMoveDir * 0.92f + Vector3.up * 0.52f - right * 0.14f).normalized;
+            Vector3 launchVel = launchDir * Mathf.Max(5f, truckLaunchSpeed);
+            Vector3 spinAxis = (right + Vector3.up * 0.35f).normalized;
+            Vector3 gravity = new Vector3(0f, -15.5f, 0f);
+            Vector3 charPos = baseWorld;
+            float truckPostSpeed = Mathf.Max(16f, (truckSpawnDistance / safeApp) * 0.92f);
+
+            float flyElapsed = 0f;
+            float safeFly = Mathf.Max(0.4f, truckLaunchDuration);
+            float safeShake = Mathf.Max(0.05f, truckShakeDuration);
+            while (flyElapsed < safeFly)
+            {
+                float dt = Time.deltaTime;
+                flyElapsed += dt;
+
+                // 플레이어 포물선 비행 및 공중 회전
+                launchVel += gravity * dt;
+                charPos += launchVel * dt;
+                modelRoot.position = charPos;
+                modelRoot.Rotate(spinAxis, 1080f * dt, Space.World);
+
+                // 트럭은 관성으로 계속 전진
+                if (truckObj != null)
+                    truckObj.transform.position += truckMoveDir * (truckPostSpeed * dt);
+
+                // 카메라 흔들림 + 날아가는 플레이어 방향 추적 회전
+                if (useFocusCamera && targetCamera != null)
+                {
+                    Vector3 camPos = revealCamPos;
+                    if (flyElapsed < safeShake)
+                    {
+                        float norm = flyElapsed / safeShake;
+                        float damper = (1f - norm) * (1f - norm);
+                        camPos += UnityEngine.Random.insideUnitSphere * (truckShakeMagnitude * damper);
+                    }
+
+                    Vector3 trackTarget = Vector3.Lerp(baseWorld + Vector3.up * 1.0f, charPos, 0.85f);
+                    Quaternion desiredRot = Quaternion.LookRotation((trackTarget - camPos).normalized, Vector3.up);
+                    targetCamera.transform.SetPositionAndRotation(
+                        camPos,
+                        Quaternion.Slerp(targetCamera.transform.rotation, desiredRot, dt * 8.5f));
+                }
+
+                yield return null;
+            }
+
+            // 캐릭터만 숨김 (전광판/포디움/버튼은 그대로 유지)
+            SetCharacterRenderersVisible(false);
+            if (truckObj != null)
+                truckObj.transform.position = truckEndPos;
+
+            yield return new WaitForSeconds(0.45f);
+
+            CleanupTempFx();
+            RestoreCameraImmediate();
+            activeRoutine = null;
+            onComplete?.Invoke();
+        }
+
+        private GameObject SpawnTruckObject(Transform parent, Vector3 worldPos, Quaternion worldRot)
+        {
+            GameObject truck;
+            if (truckPrefab != null)
+            {
+                truck = Instantiate(truckPrefab, worldPos, worldRot, parent);
+                truck.name = "TruckInstance";
+            }
+            else
+            {
+                truck = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                truck.name = "TruckFallback";
+                truck.transform.SetParent(parent, false);
+                truck.transform.SetPositionAndRotation(worldPos, worldRot);
+                truck.transform.localScale = new Vector3(2.5f, 3.2f, 6.8f);
+                AssignMaterial(truck, CreateUnlitMaterial(new Color(0.90f, 0.90f, 0.94f, 1f)));
+            }
+
+            truck.transform.localScale = truck.transform.localScale * Mathf.Max(0.1f, truckScale);
+            foreach (var col in truck.GetComponentsInChildren<Collider>(true))
+                Destroy(col);
+
+            // 앞쪽 헤드라이트 2개 추가
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var lightGo = new GameObject(side < 0 ? "HeadLight_L" : "HeadLight_R");
+                lightGo.transform.SetParent(truck.transform, false);
+                lightGo.transform.localPosition = new Vector3(side * 0.85f, 1.05f, 3.45f);
+                lightGo.transform.localRotation = Quaternion.Euler(8f, 0f, 0f);
+                var spot = lightGo.AddComponent<Light>();
+                spot.type = LightType.Spot;
+                spot.color = new Color(1f, 0.96f, 0.82f, 1f);
+                spot.range = 24f;
+                spot.spotAngle = 48f;
+                spot.intensity = 18f;
+            }
+
+            return truck;
+        }
+
+        private void SpawnTruckImpactBurst(Transform parent, Vector3 worldPos)
+        {
+            Texture2D tex = CreateSoftDustTexture(64);
+            tempTextures.Add(tex);
+            Material mat = CreateParticleDustMaterial(tex, new Color(0.96f, 0.90f, 0.82f, 0.88f));
+            tempMaterials.Add(mat);
+
+            var go = new GameObject("TruckImpactDust");
+            go.transform.SetParent(parent, false);
+            go.transform.position = worldPos;
+
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            var main = ps.main;
+            main.playOnAwake = false;
+            main.duration = 0.2f;
+            main.loop = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(4f, 12f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.35f, 0.95f);
+            main.maxParticles = 45;
+
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 36) });
+
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.65f;
+
+            var r = go.GetComponent<ParticleSystemRenderer>();
+            if (r != null)
+                r.sharedMaterial = mat;
+
+            ps.Play();
+        }
+
+        private GameObject SpawnAngelPart(GameObject prefab, string fallbackName, Transform parent, Color tintColor)
+        {
+            GameObject part;
+            if (prefab != null)
+            {
+                part = Instantiate(prefab, parent);
+                part.name = fallbackName;
+            }
+            else
+            {
+                part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                part.name = fallbackName + "_Fallback";
+                part.transform.SetParent(parent, false);
+                part.transform.localScale = Vector3.one * 0.5f;
+                AssignMaterial(part, CreateUnlitMaterial(tintColor));
+            }
+
+            foreach (var col in part.GetComponentsInChildren<Collider>(true))
+                Destroy(col);
+
+            foreach (var r in part.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.sharedMaterial == null)
+                    r.sharedMaterial = CreateUnlitMaterial(tintColor);
+            }
+
+            return part;
+        }
+
+        private GameObject CreateLightBeamObject(Transform parent, Vector3 worldPos, out Material beamMat)
+        {
+            GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            beam.name = "AngelLightBeam";
+            beam.transform.SetParent(parent, false);
+            beam.transform.position = worldPos;
+            beam.transform.localScale = new Vector3(2.8f, 4.6f, 2.8f);
+            RemoveCollider(beam);
+
+            Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null)
+                shader = Shader.Find("Sprites/Default");
+
+            beamMat = new Material(shader);
+            if (beamMat.HasProperty("_Surface"))
+                beamMat.SetFloat("_Surface", 1f);
+            beamMat.renderQueue = 3000;
+            beamMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            beamMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            beamMat.SetInt("_ZWrite", 0);
+            beamMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            SetMaterialAlpha(beamMat, new Color(1f, 0.97f, 0.86f, 0f));
+
+            tempMaterials.Add(beamMat);
+            AssignMaterial(beam, beamMat);
+            return beam;
+        }
+
+        private static GameObject CreateWhiteFlashOverlay(Transform parent, out UnityEngine.UI.Image image)
+        {
+            var canvasGo = new GameObject("AngelWhiteFlashCanvas", typeof(RectTransform), typeof(Canvas));
+            canvasGo.transform.SetParent(parent, false);
+
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 9998;
+
+            var panelGo = new GameObject("FlashPanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
+            panelGo.transform.SetParent(canvasGo.transform, false);
+
+            var rect = panelGo.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            image = panelGo.GetComponent<UnityEngine.UI.Image>();
+            image.color = new Color(1f, 1f, 1f, 0f);
+            image.raycastTarget = false;
+            return canvasGo;
+        }
+
+        private static void SetMaterialAlpha(Material mat, Color color)
+        {
+            if (mat == null)
+                return;
+            if (mat.HasProperty("_BaseColor"))
+                mat.SetColor("_BaseColor", color);
+            if (mat.HasProperty("_Color"))
+                mat.SetColor("_Color", color);
+        }
+
+        private void UpdateAngelOrbitCamera(Vector3 startModelWorld, Vector3 currentModelPos, float baseYawDeg, float totalT)
+        {
+            if (!useFocusCamera || targetCamera == null)
+                return;
+
+            float yaw = baseYawDeg + angelCameraOrbitDegrees * totalT;
+            float rad = yaw * Mathf.Deg2Rad;
+            float rise = (currentModelPos.y - startModelWorld.y) * Mathf.Clamp01(angelCameraRiseRatio);
+            float dist = Mathf.Lerp(angelCameraDistance, angelCameraDistance * 0.92f, totalT);
+
+            Vector3 camPos = new Vector3(
+                startModelWorld.x + Mathf.Sin(rad) * dist,
+                startModelWorld.y + angelCameraHeightOffset + rise,
+                startModelWorld.z + Mathf.Cos(rad) * dist);
+            Vector3 lookTarget = currentModelPos + Vector3.up * angelCameraLookHeightOffset;
+            Quaternion camRot = Quaternion.LookRotation((lookTarget - camPos).normalized, Vector3.up);
+            targetCamera.transform.SetPositionAndRotation(camPos, camRot);
         }
 
         private GameObject SpawnRoadRollerObject(Transform parent, Vector3 worldPos, Quaternion worldRot)
@@ -836,6 +1588,43 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 halo.Rotate(Vector3.forward, speedDeg * 0.4f * dt, Space.Self);
         }
 
+        private Quaternion ComputeHeadLookUpLocalRotation(Transform bone, float degrees)
+        {
+            if (bone == null || bone.parent == null || modelRoot == null)
+                return bone != null ? bone.localRotation : Quaternion.identity;
+
+            Vector3 axis = modelRoot.right;
+            Quaternion candNeg = Quaternion.AngleAxis(-degrees, axis) * bone.rotation;
+            Quaternion candPos = Quaternion.AngleAxis(degrees, axis) * bone.rotation;
+
+            Vector3 fwdNeg = candNeg * Vector3.forward;
+            Vector3 fwdPos = candPos * Vector3.forward;
+            Quaternion chosenWorld = fwdNeg.y >= fwdPos.y ? candNeg : candPos;
+            return Quaternion.Inverse(bone.parent.rotation) * chosenWorld;
+        }
+
+        private Quaternion ComputeArmSpreadLocalRotation(Transform bone, Vector3 outwardDir, float degrees)
+        {
+            if (bone == null || bone.parent == null || modelRoot == null)
+                return bone != null ? bone.localRotation : Quaternion.identity;
+
+            Vector3 armDir = bone.childCount > 0
+                ? (bone.GetChild(0).position - bone.position).normalized
+                : Vector3.down;
+            if (armDir.sqrMagnitude < 0.001f)
+                armDir = Vector3.down;
+
+            Vector3 axis = modelRoot.forward;
+            Quaternion rotPos = Quaternion.AngleAxis(degrees, axis);
+            Quaternion rotNeg = Quaternion.AngleAxis(-degrees, axis);
+
+            float dotPos = Vector3.Dot(rotPos * armDir, outwardDir);
+            float dotNeg = Vector3.Dot(rotNeg * armDir, outwardDir);
+            Quaternion chosenDelta = dotPos >= dotNeg ? rotPos : rotNeg;
+            Quaternion chosenWorld = chosenDelta * bone.rotation;
+            return Quaternion.Inverse(bone.parent.rotation) * chosenWorld;
+        }
+
         private void ResolveReferences()
         {
             if (modelRoot == null)
@@ -846,6 +1635,23 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 characterRenderers = modelRoot.GetComponentsInChildren<Renderer>(true);
             if (targetCamera == null)
                 targetCamera = Camera.main;
+
+            if (modelRoot != null)
+            {
+                if (headBone == null) headBone = FindBoneByName(modelRoot, "Head");
+                if (leftArmBone == null) leftArmBone = FindBoneByName(modelRoot, "Arm.L");
+                if (rightArmBone == null) rightArmBone = FindBoneByName(modelRoot, "Arm.R");
+            }
+        }
+
+        private static Transform FindBoneByName(Transform root, string exactName)
+        {
+            foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == exactName)
+                    return t;
+            }
+            return null;
         }
 
         private void CacheInitialState()
@@ -857,6 +1663,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             cachedModelLocalRot = modelRoot.localRotation;
             cachedModelLocalScale = modelRoot.localScale;
             wasAnimatorEnabled = animator != null && animator.enabled;
+
+            if (headBone != null) cachedHeadLocalRot = headBone.localRotation;
+            if (leftArmBone != null) cachedLeftArmLocalRot = leftArmBone.localRotation;
+            if (rightArmBone != null) cachedRightArmLocalRot = rightArmBone.localRotation;
 
             if (characterRenderers != null)
             {
@@ -876,6 +1686,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             modelRoot.localPosition = cachedModelLocalPos;
             modelRoot.localRotation = cachedModelLocalRot;
             modelRoot.localScale = cachedModelLocalScale;
+
+            if (headBone != null) headBone.localRotation = cachedHeadLocalRot;
+            if (leftArmBone != null) leftArmBone.localRotation = cachedLeftArmLocalRot;
+            if (rightArmBone != null) rightArmBone.localRotation = cachedRightArmLocalRot;
 
             if (animator != null)
                 animator.enabled = wasAnimatorEnabled;

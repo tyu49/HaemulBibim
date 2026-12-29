@@ -172,7 +172,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.24, g: 0.62, b: 0.9, a: 1}
+  m_Color: {r: 0.24, g: 0.68, b: 0.94, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1243,7 +1243,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "5\uCD08 \uD0C0\uC774\uBA38 \uD328\uBC30 \uBAA8\uC158  |  1: \uBE14\uB799\uD640 \uD761\uC218  |  2: \uB85C\uB4DC\uB864\uB7EC \uB099\uD558  |  3: \uD68C\uC804  |  4: GIF  |  R: \uCD08\uAE30\uD654"
+  m_Text: "5\uCD08 \uD0C0\uC774\uBA38 \uD328\uBC30 \uBAA8\uC158  |  1: \uBE14\uB799\uD640 \uD761\uC218  |  2: \uB85C\uB4DC\uB864\uB7EC \uB099\uD558  |  3: \uCC9C\uC0AC \uC2B9\uCC9C  |  4: \uD2B8\uB7ED \uCDA9\uB3CC  |  R: \uCD08\uAE30\uD654"
 --- !u!222 &1429318463
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1499,7 +1499,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "4. GIF \uC18C\uBA78"
+  m_Text: "4. \uD2B8\uB7ED \uCDA9\uB3CC"
 --- !u!222 &1618064512
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1801,7 +1801,7 @@ MonoBehaviour:
   diskColor: {r: 0.28, g: 0.62, b: 1, a: 0.92}
   roadRollerPrefab: {fileID: 919132149155446097, guid: 85f471482b3d45d4e9abcfd91a1eda01, type: 3}
   roadRollerScale: 1
-  roadRollerIdleDelay: 3
+  roadRollerIdleDelay: 1
   roadRollerFallVelocity: 78
   roadRollerFallDuration: 0.78
   roadRollerSinkDepth: 0.95
@@ -1813,6 +1813,46 @@ MonoBehaviour:
   roadRollerShakeDuration: 0.65
   roadRollerShakeMagnitude: 0.42
   roadRollerAftermathHold: 1.45
+  angelHaloPrefab: {fileID: 919132149155446097, guid: 46d88442fdacf7143addbe56181c7585, type: 3}
+  angelWingsPrefab: {fileID: 919132149155446097, guid: 400f99868ab5f4740810a90076324a08, type: 3}
+  angelBeamStartDuration: 0.65
+  angelHaloDropDuration: 0.85
+  angelHaloDropStartHeight: 3.6
+  angelHaloLocalOffset: {x: 0, y: 1.38, z: 0}
+  angelWingsLocalOffset: {x: 0, y: 0.82, z: 0}
+  angelHaloScale: 1
+  angelWingsScale: 1
+  angelWingsGrowDuration: 0.75
+  angelAscendDuration: 2.1
+  angelAscendHeight: 4.2
+  angelFlashInDuration: 0.55
+  angelFlashHoldDuration: 0.22
+  angelFlashOutDuration: 0.65
+  angelCameraDistance: 6.2
+  angelCameraHeightOffset: 2
+  angelCameraLookHeightOffset: 1.45
+  angelCameraOrbitDegrees: 140
+  angelCameraRiseRatio: 0.42
+  angelHeadLookUpDegrees: 20
+  angelArmSpreadDegrees: 40
+  cowerPoseClip: {fileID: 7400000, guid: 589623b0557dfb84f8d6e8a0de8231a8, type: 2}
+  cowerHoldDuration: 3
+  truckPrefab: {fileID: 919132149155446097, guid: 1a492ddd80530154495056c827f4bdd5, type: 3}
+  truckScale: 1
+  truckYawOffsetDegrees: 0
+  truckZoomDuration: 0.45
+  truckPoseHoldDuration: 1.05
+  truckZoomDistance: 2.65
+  truckZoomHeight: 1.1
+  truckRevealCamDuration: 0.75
+  truckRevealCamOffset: {x: 2.2, y: 2.2, z: 5}
+  truckSpawnDistance: 34
+  truckApproachDuration: 1.45
+  truckFollowThroughDistance: 18
+  truckLaunchSpeed: 28
+  truckLaunchDuration: 1.25
+  truckShakeDuration: 0.35
+  truckShakeMagnitude: 0.28
 --- !u!1 &1810564697
 GameObject:
   m_ObjectHideFlags: 0
@@ -2027,7 +2067,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.76, g: 0.24, b: 0.62, a: 1}
+  m_Color: {r: 0.84, g: 0.24, b: 0.24, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2167,7 +2207,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "3. \uD68C\uC804 \uD30C\uACE0\uB4E6"
+  m_Text: "3. \uCC9C\uC0AC \uC2B9\uCC9C"
 --- !u!222 &2049381214
 CanvasRenderer:
   m_ObjectHideFlags: 0

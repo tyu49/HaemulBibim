@@ -11,10 +11,13 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Systems.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Systems.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveTimerDefeatPreview.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveTimerDefeatPreview.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatEffectPlayer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatEffectPlayer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatPreviewController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatPreviewController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -166,12 +169,10 @@
     </configuration>
     <configuration name="Unity 에디터에 연결" type="UNITY_DEBUG_RUN_CONFIGURATION" factoryName="Unity Debug" show_console_on_std_err="false" show_console_on_std_out="false" port="50000" address="localhost" useMixedMode="false">
       <option name="allowRunningInParallel" value="false" />
+      <option name="coreClr" value="false" />
       <option name="listenPortForConnections" value="false" />
       <option name="pid" />
       <option name="projectPathOnTarget" />
-      <option name="runtimes">
-        <list />
-      </option>
       <option name="selectedOptions">
         <list />
       </option>
