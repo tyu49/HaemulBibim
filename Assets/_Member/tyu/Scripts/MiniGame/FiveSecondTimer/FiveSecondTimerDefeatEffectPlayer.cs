@@ -208,6 +208,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 activeRoutine = null;
             }
 
+            FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.15f);
             CleanupTempFx();
             RestoreInitialState();
             RestoreCameraImmediate();
@@ -347,6 +348,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 yield return null;
             }
 
+            FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.25f);
             CleanupTempFx();
             RestoreCameraImmediate();
             activeRoutine = null;
@@ -487,6 +489,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             float remainingHold = Mathf.Max(0.2f, roadRollerAftermathHold);
             yield return new WaitForSeconds(remainingHold);
 
+            FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.25f);
             CleanupTempFx();
             RestoreCameraImmediate();
             activeRoutine = null;
@@ -724,6 +727,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (flashCanvasObj != null)
                 Destroy(flashCanvasObj);
 
+            FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.25f);
             CleanupTempFx();
             RestoreCameraImmediate();
             activeRoutine = null;
@@ -961,6 +965,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             yield return new WaitForSeconds(0.45f);
 
+            FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.25f);
             CleanupTempFx();
             RestoreCameraImmediate();
             activeRoutine = null;

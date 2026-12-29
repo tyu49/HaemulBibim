@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using HaemulBibim.Tyu.MiniGame.Audio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,7 +32,14 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
         [SerializeField] private float bounceDipScale = 0.93f;
         [SerializeField] private float bounceSecondPeakScale = 1.06f;
 
+        [Header("사운드")]
+        [SerializeField, Range(0f, 1.5f)] private float masterVolume = 0.85f;
+        [SerializeField] private AudioClip popupOpenClip;
+        [SerializeField] private AudioClip spinTickClip;
+        [SerializeField] private AudioClip winnerBounceClip;
+
         private Canvas overlayCanvas;
+        private MiniGameAudioChannel audioChannel;
         private CanvasGroup rootCanvasGroup;
         private RectTransform popupFrameRect;
         private RectTransform viewportRect;
@@ -57,6 +65,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
         private void Awake()
         {
             EnsureOverlay();
+            EnsureAudioChannel();
             HideImmediate();
         }
 
@@ -69,6 +78,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             }
 
             isPlaying = false;
+            audioChannel?.StopTickAudio();
             ClearReelSlots();
 
             if (highlightCardRect != null)
@@ -115,6 +125,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
         {
             isPlaying = true;
             EnsureOverlay();
+            EnsureAudioChannel();
 
             int selectedIndex = FindEntryIndex(entries, selectedTarget);
             if (selectedIndex < 0)
@@ -142,6 +153,9 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
 
             if (footerLabel != null)
                 footerLabel.text = sequence[0].displayName;
+
+            if (popupOpenClip != null)
+                audioChannel?.PlaySfx(popupOpenClip, Mathf.Clamp01(0.8f * masterVolume), 1f, maxDuration: 0.9f);
 
             // 1. 팝업 등장 연출
             float introElapsed = 0f;
@@ -181,6 +195,9 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
                     lastShownSlot = currentSlot;
                     if (footerLabel != null)
                         footerLabel.text = sequence[currentSlot].displayName;
+
+                    if (spinTickClip != null)
+                        audioChannel?.PlayTick(spinTickClip, Mathf.Clamp01(0.65f * masterVolume), Mathf.Lerp(1.18f, 0.92f, eased), maxDuration: 0.12f);
                 }
 
                 yield return null;
@@ -189,6 +206,9 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             reelStripRect.anchoredPosition = new Vector2(0f, -totalDistance);
             if (footerLabel != null)
                 footerLabel.text = winner.displayName;
+
+            if (winnerBounceClip != null)
+                audioChannel?.PlaySfx(winnerBounceClip, Mathf.Clamp01(0.95f * masterVolume), 1f, maxDuration: 1.0f);
 
             // 3. 마스크 바깥 강조 카드를 활성화해 확대/축소 바운스 강조 연출
             highlightImage.sprite = winner.thumbnail;
@@ -290,6 +310,17 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             }
 
             spawnedSlots.Clear();
+        }
+
+        private void EnsureAudioChannel()
+        {
+            if (audioChannel == null)
+                audioChannel = GetComponent<MiniGameAudioChannel>();
+
+            if (audioChannel == null)
+                audioChannel = gameObject.AddComponent<MiniGameAudioChannel>();
+
+            audioChannel.Initialize(sfxPoolSize: 4, deathPoolSize: 2);
         }
 
         private void EnsureOverlay()

@@ -286,8 +286,18 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
         private void UpdateCountdownAudio()
         {
-            // 초마다 나는 틱 사운드는 사용하지 않음
-            lastCountdownTickSec = -1;
+            if (!IsSpawned || Phase.Value != FiveSecondTimerPhase.Countdown)
+            {
+                lastCountdownTickSec = -1;
+                return;
+            }
+
+            int ceilSec = Mathf.CeilToInt(CountdownRemainingSeconds);
+            if (ceilSec > 0 && ceilSec != lastCountdownTickSec)
+            {
+                lastCountdownTickSec = ceilSec;
+                FiveSecondTimerAudio.Instance?.PlayCountdownTick(ceilSec);
+            }
         }
 
         private void UpdateLiveParticipantBoards()
@@ -707,11 +717,15 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
                 if (current == FiveSecondTimerPhase.Playing)
                 {
+                    FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.15f);
                     FiveSecondTimerAudio.Instance?.PlayCountdownGo();
                 }
                 else
                 {
                     FiveSecondTimerAudio.Instance?.StopPlayingTickLoop();
+
+                    if (current == FiveSecondTimerPhase.WaitingPlayers || current == FiveSecondTimerPhase.Countdown)
+                        FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.2f);
 
                     if (current == FiveSecondTimerPhase.ResultReveal)
                     {
@@ -721,7 +735,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                             FiveSecondTimerAudio.Instance?.PlayResultReveal();
                     }
                     else if (current == FiveSecondTimerPhase.Ended)
+                    {
+                        FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.2f);
                         FiveSecondTimerAudio.Instance?.PlayMatchEnd();
+                    }
                 }
             }
 
