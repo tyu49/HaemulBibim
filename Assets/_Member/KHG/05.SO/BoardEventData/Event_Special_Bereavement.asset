@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Bereavement
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "부모님 사망"
-  description: "부모님을 추모합니다."
+  description: "부모님을 추모합니다.\n최초 현금 +50만 원 · 건강 -2 / 재발 시 건강 +1"
   eventImage: {fileID: 21300000, guid: 88286c648894ea442ac5b19d9c74b392, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Employment
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "취업"
-  description: "새로운 일자리가 생겼습니다."
+  description: "새로운 일자리가 생겼습니다.\n무직은 직업 1개 선택 / 재직자·은퇴자는 현금 +15만 원"
   eventImage: {fileID: 21300000, guid: 4fc7b793c22009c4f8be9a32c2492b7c, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
