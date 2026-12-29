@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 792155a8e6ced4368750aeea84133707, type: 3}
+  m_Name: Footstep Dust
+  m_EditorClassIdentifier:
+  itemName: Footstep Dust
+  prefab: {fileID: 1709254077376921, guid: c522efb07b2d0764a85c536cf246a8fc, type: 2}
+  initCount: 20
