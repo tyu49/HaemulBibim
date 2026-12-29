@@ -227,8 +227,10 @@ public sealed partial class KHGLandingPreview
             firstFee = Math.Min(firstFee, Math.Max(0, status.GetMoney(actor)));
             secondFee = Math.Min(secondFee, Math.Max(0, status.GetMoney(opponent)));
             CalculateCourtSettlement(firstFee, secondFee, out int firstDelta, out int secondDelta);
-            if (firstDelta != 0) status.AddMoney(actor, firstDelta);
-            if (secondDelta != 0) status.AddMoney(opponent, secondDelta);
+            if (firstDelta > 0) firstDelta = ReceiveItemIncome(actor, firstDelta);
+            else if (firstDelta < 0) status.AddMoney(actor, firstDelta);
+            if (secondDelta > 0) secondDelta = ReceiveItemIncome(opponent, secondDelta);
+            else if (secondDelta < 0) status.AddMoney(opponent, secondDelta);
             string result = firstFee == secondFee ? "동액으로 양쪽 변호사비를 돌려받았습니다."
                 : $"변호사비 {firstFee}만 원 대 {secondFee}만 원. 높은 금액을 낸 사람이 승소했습니다.";
             ShowInformation(actor, "법원", result + $"\n내 현금 변동 {firstDelta:+0;-0;0}만 원");

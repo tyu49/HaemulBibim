@@ -173,7 +173,7 @@ public sealed partial class KHGLandingPreview
             {
                 int pay = Math.Max(0, Salary(actor) + life.Economy);
                 life.Economy = 0;
-                status.AddMoney(actor, pay);
+                pay = ReceiveItemIncome(actor, pay);
                 salaryPaid += pay;
             }
         }
@@ -339,9 +339,9 @@ public sealed partial class KHGLandingPreview
         {
             case "승진":
                 if (life.Career == Career.None || life.Career == Career.Student) OfferJob(actor, false);
-                else if (life.Career == Career.Retired) { status.AddMoney(actor, 15); ShowInformation(actor, "연금", "15만 원을 받았습니다."); }
+                else if (life.Career == Career.Retired) { int pension = ReceiveItemIncome(actor, 15); ShowInformation(actor, "연금", $"{pension}만 원을 받았습니다."); }
                 else if (life.Promotions == 3 || life.Career == Career.PartTime)
-                { status.AddMoney(actor, 30); ShowInformation(actor, "성과급", "30만 원을 받았습니다."); }
+                { int bonus = ReceiveItemIncome(actor, 30); ShowInformation(actor, "성과급", $"{bonus}만 원을 받았습니다."); }
                 else { life.Promotions++; ShowInformation(actor, "승진", $"승진 {life.Promotions}회 · 다음 급여 {Salary(actor)}만 원"); }
                 return true;
             case "해고":
@@ -350,15 +350,15 @@ public sealed partial class KHGLandingPreview
                 ShowInformation(actor, "해고", "직업 상태를 확인했습니다. 재직자는 다음 개인 턴에 재취업합니다.");
                 return true;
             case "이직":
-                if (life.Career == Career.Retired) { status.AddMoney(actor, 15); ShowInformation(actor, "연금", "15만 원을 받았습니다."); }
+                if (life.Career == Career.Retired) { int pension = ReceiveItemIncome(actor, 15); ShowInformation(actor, "연금", $"{pension}만 원을 받았습니다."); }
                 else OfferJob(actor, true);
                 return true;
             case "은퇴":
-                if (life.Career == Career.Retired) status.AddMoney(actor, 15);
+                if (life.Career == Career.Retired) ReceiveItemIncome(actor, 15);
                 else if (life.Career != Career.None && life.Career != Career.Student)
                 {
-                    if (life.Progress >= 80) { status.AddMoney(actor, 110); life.Career = Career.Retired; life.Promotions = 0; }
-                    else status.AddMoney(actor, 15);
+                    if (life.Progress >= 80) { ReceiveItemIncome(actor, 110); life.Career = Career.Retired; life.Promotions = 0; }
+                    else ReceiveItemIncome(actor, 15);
                 }
                 ShowInformation(actor, "은퇴", $"현재 상태 {CareerName(life.Career)} · 현금 {status.GetMoney(actor)}만 원");
                 return true;
@@ -367,8 +367,8 @@ public sealed partial class KHGLandingPreview
                 else
                 {
                     life.Married = true;
-                    status.AddMoney(actor, 1);
-                    ShowInformation(actor, "결혼", "가족이 생겼습니다. 현금 1만 원을 받았습니다.");
+                    int gift = ReceiveItemIncome(actor, 1);
+                    ShowInformation(actor, "결혼", $"가족이 생겼습니다. 현금 {gift}만 원을 받았습니다.");
                 }
                 return true;
             case "조기졸업":
@@ -391,7 +391,7 @@ public sealed partial class KHGLandingPreview
                 ShowInformation(actor, card.EventName, "다음 개인 턴 3회 동안 수입·성장 카드의 보상이 2배가 됩니다.");
                 return true;
             case "소송": OpenCourt(actor); return true;
-            case "동호회": OpenClub(actor); return true;
+            case "동창회": case "동호회": OpenClub(actor); return true;
         }
         return false;
     }

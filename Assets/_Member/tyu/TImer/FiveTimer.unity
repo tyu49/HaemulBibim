@@ -1179,6 +1179,7 @@ MonoBehaviour:
     FullyHiddenAtSeconds: 2
     ResultRevealDuration: 3
     TieToleranceSeconds: 0.001
+    AllSubmittedRevealDelay: 2
   layoutOrigin: {x: 0, y: 0.4, z: 0.6}
   layoutAxis: {x: -1, y: 0, z: 0}
   fixedParticipantSpacing: 2.45
@@ -2786,6 +2787,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b156f554477f79b41bea06c06888b6c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerMotion
+--- !u!95 &554692880 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 704067307509971380, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
+  m_PrefabInstance: {fileID: 554692877}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &608795692
 GameObject:
   m_ObjectHideFlags: 0
@@ -2976,6 +2982,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b156f554477f79b41bea06c06888b6c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerMotion
+--- !u!95 &688911376 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 704067307509971380, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
+  m_PrefabInstance: {fileID: 688911373}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &693334223
 GameObject:
   m_ObjectHideFlags: 0
@@ -3145,6 +3156,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b156f554477f79b41bea06c06888b6c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerMotion
+--- !u!95 &704563973 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 704067307509971380, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
+  m_PrefabInstance: {fileID: 704563970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &711653942
 GameObject:
   m_ObjectHideFlags: 0
@@ -3375,6 +3391,7 @@ GameObject:
   - component: {fileID: 748505637}
   - component: {fileID: 748505636}
   - component: {fileID: 748505638}
+  - component: {fileID: 748505639}
   m_Layer: 0
   m_Name: Participant_4
   m_TagString: Untagged
@@ -3396,6 +3413,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerParticipantView
   playerAvatar: {fileID: 1996016562}
   outlineHighlighter: {fileID: 748505638}
+  defeatEffectPlayer: {fileID: 748505639}
   defaultEyeColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
   podiumRenderer: {fileID: 524254658}
   podiumTransform: {fileID: 524254657}
@@ -3457,6 +3475,93 @@ MonoBehaviour:
   targetAvatar: {fileID: 1996016562}
   outlineMaterial: {fileID: 2100000, guid: d9ae09a8e9bb01d488cbe1c0ea0f969f, type: 2}
   bodySubMeshIndex: 0
+--- !u!114 &748505639
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 748505635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c017fe2cddfbb684c8728d87d45dbb35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerDefeatEffectPlayer
+  modelRoot: {fileID: 1996016561}
+  animator: {fileID: 1996016563}
+  characterRenderers: []
+  useFocusCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.28
+  cameraPostLockDelay: 0.18
+  cameraFocusDistance: 5.4
+  cameraFocusHeightOffset: 1.9
+  cameraLookHeightOffset: 1.55
+  blackHoleLocalOffset: {x: 0, y: 2.55, z: 0}
+  blackHoleCoreScale: 0.72
+  blackHoleSpawnDuration: 0.55
+  blackHolePullDuration: 1.65
+  blackHoleCollapseDuration: 0.45
+  maxSpinSpeedDegPerSec: 1080
+  maxStretchY: 2.05
+  spiralRadius: 0.26
+  coreColor: {r: 0.01, g: 0.01, b: 0.03, a: 1}
+  rimColor: {r: 0.62, g: 0.24, b: 1, a: 1}
+  diskColor: {r: 0.28, g: 0.62, b: 1, a: 0.92}
+  roadRollerPrefab: {fileID: 919132149155446097, guid: 85f471482b3d45d4e9abcfd91a1eda01, type: 3}
+  roadRollerScale: 1
+  roadRollerIdleDelay: 1
+  roadRollerFallVelocity: 78
+  roadRollerFallDuration: 0.78
+  roadRollerSinkDepth: 0.95
+  roadRollerFallDirection: {x: -0.42, y: 1, z: 0.18}
+  roadRollerImpactEuler: {x: 354.3672, y: 177.36832, z: 339.54233}
+  roadRollerCameraDistance: 11.2
+  roadRollerCameraHeightOffset: 3.8
+  roadRollerCameraLookHeightOffset: 1.6
+  roadRollerShakeDuration: 0.65
+  roadRollerShakeMagnitude: 0.42
+  roadRollerAftermathHold: 1.45
+  angelHaloPrefab: {fileID: 919132149155446097, guid: 46d88442fdacf7143addbe56181c7585, type: 3}
+  angelWingsPrefab: {fileID: 919132149155446097, guid: 400f99868ab5f4740810a90076324a08, type: 3}
+  angelBeamStartDuration: 0.65
+  angelHaloDropDuration: 0.85
+  angelHaloDropStartHeight: 3.6
+  angelHaloLocalOffset: {x: 0, y: 1.38, z: 0}
+  angelWingsLocalOffset: {x: 0, y: 0.82, z: 0}
+  angelHaloScale: 1
+  angelWingsScale: 1
+  angelWingsGrowDuration: 0.75
+  angelAscendDuration: 2.1
+  angelAscendHeight: 4.2
+  angelFlashInDuration: 0.55
+  angelFlashHoldDuration: 0.22
+  angelFlashOutDuration: 0.65
+  angelCameraDistance: 6.2
+  angelCameraHeightOffset: 2
+  angelCameraLookHeightOffset: 1.45
+  angelCameraOrbitDegrees: 140
+  angelCameraRiseRatio: 0.42
+  angelHeadLookUpDegrees: 20
+  angelArmSpreadDegrees: 40
+  cowerPoseClip: {fileID: 7400000, guid: 589623b0557dfb84f8d6e8a0de8231a8, type: 2}
+  cowerHoldDuration: 3
+  truckPrefab: {fileID: 919132149155446097, guid: 1a492ddd80530154495056c827f4bdd5, type: 3}
+  truckScale: 1
+  truckYawOffsetDegrees: 0
+  truckZoomDuration: 0.45
+  truckPoseHoldDuration: 1.05
+  truckZoomDistance: 2.65
+  truckZoomHeight: 1.1
+  truckRevealCamDuration: 0.75
+  truckRevealCamOffset: {x: 2.2, y: 2.2, z: 5}
+  truckSpawnDistance: 34
+  truckApproachDuration: 1.45
+  truckFollowThroughDistance: 18
+  truckLaunchSpeed: 28
+  truckLaunchDuration: 1.25
+  truckShakeDuration: 0.35
+  truckShakeMagnitude: 0.28
 --- !u!1001 &748555351
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4151,6 +4256,7 @@ GameObject:
   - component: {fileID: 994889954}
   - component: {fileID: 994889953}
   - component: {fileID: 994889955}
+  - component: {fileID: 994889956}
   m_Layer: 0
   m_Name: Participant_3
   m_TagString: Untagged
@@ -4172,6 +4278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerParticipantView
   playerAvatar: {fileID: 554692879}
   outlineHighlighter: {fileID: 994889955}
+  defeatEffectPlayer: {fileID: 994889956}
   defaultEyeColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
   podiumRenderer: {fileID: 1295663385}
   podiumTransform: {fileID: 1295663384}
@@ -4233,6 +4340,93 @@ MonoBehaviour:
   targetAvatar: {fileID: 554692879}
   outlineMaterial: {fileID: 2100000, guid: d9ae09a8e9bb01d488cbe1c0ea0f969f, type: 2}
   bodySubMeshIndex: 0
+--- !u!114 &994889956
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 994889952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c017fe2cddfbb684c8728d87d45dbb35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerDefeatEffectPlayer
+  modelRoot: {fileID: 554692878}
+  animator: {fileID: 554692880}
+  characterRenderers: []
+  useFocusCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.28
+  cameraPostLockDelay: 0.18
+  cameraFocusDistance: 5.4
+  cameraFocusHeightOffset: 1.9
+  cameraLookHeightOffset: 1.55
+  blackHoleLocalOffset: {x: 0, y: 2.55, z: 0}
+  blackHoleCoreScale: 0.72
+  blackHoleSpawnDuration: 0.55
+  blackHolePullDuration: 1.65
+  blackHoleCollapseDuration: 0.45
+  maxSpinSpeedDegPerSec: 1080
+  maxStretchY: 2.05
+  spiralRadius: 0.26
+  coreColor: {r: 0.01, g: 0.01, b: 0.03, a: 1}
+  rimColor: {r: 0.62, g: 0.24, b: 1, a: 1}
+  diskColor: {r: 0.28, g: 0.62, b: 1, a: 0.92}
+  roadRollerPrefab: {fileID: 919132149155446097, guid: 85f471482b3d45d4e9abcfd91a1eda01, type: 3}
+  roadRollerScale: 1
+  roadRollerIdleDelay: 1
+  roadRollerFallVelocity: 78
+  roadRollerFallDuration: 0.78
+  roadRollerSinkDepth: 0.95
+  roadRollerFallDirection: {x: -0.42, y: 1, z: 0.18}
+  roadRollerImpactEuler: {x: 354.3672, y: 177.36832, z: 339.54233}
+  roadRollerCameraDistance: 11.2
+  roadRollerCameraHeightOffset: 3.8
+  roadRollerCameraLookHeightOffset: 1.6
+  roadRollerShakeDuration: 0.65
+  roadRollerShakeMagnitude: 0.42
+  roadRollerAftermathHold: 1.45
+  angelHaloPrefab: {fileID: 919132149155446097, guid: 46d88442fdacf7143addbe56181c7585, type: 3}
+  angelWingsPrefab: {fileID: 919132149155446097, guid: 400f99868ab5f4740810a90076324a08, type: 3}
+  angelBeamStartDuration: 0.65
+  angelHaloDropDuration: 0.85
+  angelHaloDropStartHeight: 3.6
+  angelHaloLocalOffset: {x: 0, y: 1.38, z: 0}
+  angelWingsLocalOffset: {x: 0, y: 0.82, z: 0}
+  angelHaloScale: 1
+  angelWingsScale: 1
+  angelWingsGrowDuration: 0.75
+  angelAscendDuration: 2.1
+  angelAscendHeight: 4.2
+  angelFlashInDuration: 0.55
+  angelFlashHoldDuration: 0.22
+  angelFlashOutDuration: 0.65
+  angelCameraDistance: 6.2
+  angelCameraHeightOffset: 2
+  angelCameraLookHeightOffset: 1.45
+  angelCameraOrbitDegrees: 140
+  angelCameraRiseRatio: 0.42
+  angelHeadLookUpDegrees: 20
+  angelArmSpreadDegrees: 40
+  cowerPoseClip: {fileID: 7400000, guid: 589623b0557dfb84f8d6e8a0de8231a8, type: 2}
+  cowerHoldDuration: 3
+  truckPrefab: {fileID: 919132149155446097, guid: 1a492ddd80530154495056c827f4bdd5, type: 3}
+  truckScale: 1
+  truckYawOffsetDegrees: 0
+  truckZoomDuration: 0.45
+  truckPoseHoldDuration: 1.05
+  truckZoomDistance: 2.65
+  truckZoomHeight: 1.1
+  truckRevealCamDuration: 0.75
+  truckRevealCamOffset: {x: 2.2, y: 2.2, z: 5}
+  truckSpawnDistance: 34
+  truckApproachDuration: 1.45
+  truckFollowThroughDistance: 18
+  truckLaunchSpeed: 28
+  truckLaunchDuration: 1.25
+  truckShakeDuration: 0.35
+  truckShakeMagnitude: 0.28
 --- !u!1 &995496047
 GameObject:
   m_ObjectHideFlags: 0
@@ -5819,6 +6013,7 @@ GameObject:
   - component: {fileID: 1419081356}
   - component: {fileID: 1419081355}
   - component: {fileID: 1419081357}
+  - component: {fileID: 1419081358}
   m_Layer: 0
   m_Name: Participant_1
   m_TagString: Untagged
@@ -5840,6 +6035,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerParticipantView
   playerAvatar: {fileID: 704563972}
   outlineHighlighter: {fileID: 1419081357}
+  defeatEffectPlayer: {fileID: 1419081358}
   defaultEyeColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
   podiumRenderer: {fileID: 1064105693}
   podiumTransform: {fileID: 1064105692}
@@ -5901,6 +6097,93 @@ MonoBehaviour:
   targetAvatar: {fileID: 704563972}
   outlineMaterial: {fileID: 2100000, guid: d9ae09a8e9bb01d488cbe1c0ea0f969f, type: 2}
   bodySubMeshIndex: 0
+--- !u!114 &1419081358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419081354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c017fe2cddfbb684c8728d87d45dbb35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerDefeatEffectPlayer
+  modelRoot: {fileID: 704563971}
+  animator: {fileID: 704563973}
+  characterRenderers: []
+  useFocusCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.28
+  cameraPostLockDelay: 0.18
+  cameraFocusDistance: 5.4
+  cameraFocusHeightOffset: 1.9
+  cameraLookHeightOffset: 1.55
+  blackHoleLocalOffset: {x: 0, y: 2.55, z: 0}
+  blackHoleCoreScale: 0.72
+  blackHoleSpawnDuration: 0.55
+  blackHolePullDuration: 1.65
+  blackHoleCollapseDuration: 0.45
+  maxSpinSpeedDegPerSec: 1080
+  maxStretchY: 2.05
+  spiralRadius: 0.26
+  coreColor: {r: 0.01, g: 0.01, b: 0.03, a: 1}
+  rimColor: {r: 0.62, g: 0.24, b: 1, a: 1}
+  diskColor: {r: 0.28, g: 0.62, b: 1, a: 0.92}
+  roadRollerPrefab: {fileID: 919132149155446097, guid: 85f471482b3d45d4e9abcfd91a1eda01, type: 3}
+  roadRollerScale: 1
+  roadRollerIdleDelay: 1
+  roadRollerFallVelocity: 78
+  roadRollerFallDuration: 0.78
+  roadRollerSinkDepth: 0.95
+  roadRollerFallDirection: {x: -0.42, y: 1, z: 0.18}
+  roadRollerImpactEuler: {x: 354.3672, y: 177.36832, z: 339.54233}
+  roadRollerCameraDistance: 11.2
+  roadRollerCameraHeightOffset: 3.8
+  roadRollerCameraLookHeightOffset: 1.6
+  roadRollerShakeDuration: 0.65
+  roadRollerShakeMagnitude: 0.42
+  roadRollerAftermathHold: 1.45
+  angelHaloPrefab: {fileID: 919132149155446097, guid: 46d88442fdacf7143addbe56181c7585, type: 3}
+  angelWingsPrefab: {fileID: 919132149155446097, guid: 400f99868ab5f4740810a90076324a08, type: 3}
+  angelBeamStartDuration: 0.65
+  angelHaloDropDuration: 0.85
+  angelHaloDropStartHeight: 3.6
+  angelHaloLocalOffset: {x: 0, y: 1.38, z: 0}
+  angelWingsLocalOffset: {x: 0, y: 0.82, z: 0}
+  angelHaloScale: 1
+  angelWingsScale: 1
+  angelWingsGrowDuration: 0.75
+  angelAscendDuration: 2.1
+  angelAscendHeight: 4.2
+  angelFlashInDuration: 0.55
+  angelFlashHoldDuration: 0.22
+  angelFlashOutDuration: 0.65
+  angelCameraDistance: 6.2
+  angelCameraHeightOffset: 2
+  angelCameraLookHeightOffset: 1.45
+  angelCameraOrbitDegrees: 140
+  angelCameraRiseRatio: 0.42
+  angelHeadLookUpDegrees: 20
+  angelArmSpreadDegrees: 40
+  cowerPoseClip: {fileID: 7400000, guid: 589623b0557dfb84f8d6e8a0de8231a8, type: 2}
+  cowerHoldDuration: 3
+  truckPrefab: {fileID: 919132149155446097, guid: 1a492ddd80530154495056c827f4bdd5, type: 3}
+  truckScale: 1
+  truckYawOffsetDegrees: 0
+  truckZoomDuration: 0.45
+  truckPoseHoldDuration: 1.05
+  truckZoomDistance: 2.65
+  truckZoomHeight: 1.1
+  truckRevealCamDuration: 0.75
+  truckRevealCamOffset: {x: 2.2, y: 2.2, z: 5}
+  truckSpawnDistance: 34
+  truckApproachDuration: 1.45
+  truckFollowThroughDistance: 18
+  truckLaunchSpeed: 28
+  truckLaunchDuration: 1.25
+  truckShakeDuration: 0.35
+  truckShakeMagnitude: 0.28
 --- !u!1 &1422281183
 GameObject:
   m_ObjectHideFlags: 0
@@ -8322,6 +8605,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b156f554477f79b41bea06c06888b6c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerMotion
+--- !u!95 &1996016563 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 704067307509971380, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
+  m_PrefabInstance: {fileID: 1996016560}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2002186168
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8955,6 +9243,7 @@ GameObject:
   - component: {fileID: 2140307672}
   - component: {fileID: 2140307671}
   - component: {fileID: 2140307673}
+  - component: {fileID: 2140307674}
   m_Layer: 0
   m_Name: Participant_2
   m_TagString: Untagged
@@ -8976,6 +9265,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerParticipantView
   playerAvatar: {fileID: 688911375}
   outlineHighlighter: {fileID: 2140307673}
+  defeatEffectPlayer: {fileID: 2140307674}
   defaultEyeColor: {r: 0.14, g: 0.16, b: 0.22, a: 1}
   podiumRenderer: {fileID: 919799352}
   podiumTransform: {fileID: 919799351}
@@ -9037,6 +9327,93 @@ MonoBehaviour:
   targetAvatar: {fileID: 688911375}
   outlineMaterial: {fileID: 2100000, guid: d9ae09a8e9bb01d488cbe1c0ea0f969f, type: 2}
   bodySubMeshIndex: 0
+--- !u!114 &2140307674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140307670}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c017fe2cddfbb684c8728d87d45dbb35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerDefeatEffectPlayer
+  modelRoot: {fileID: 688911374}
+  animator: {fileID: 688911376}
+  characterRenderers: []
+  useFocusCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.28
+  cameraPostLockDelay: 0.18
+  cameraFocusDistance: 5.4
+  cameraFocusHeightOffset: 1.9
+  cameraLookHeightOffset: 1.55
+  blackHoleLocalOffset: {x: 0, y: 2.55, z: 0}
+  blackHoleCoreScale: 0.72
+  blackHoleSpawnDuration: 0.55
+  blackHolePullDuration: 1.65
+  blackHoleCollapseDuration: 0.45
+  maxSpinSpeedDegPerSec: 1080
+  maxStretchY: 2.05
+  spiralRadius: 0.26
+  coreColor: {r: 0.01, g: 0.01, b: 0.03, a: 1}
+  rimColor: {r: 0.62, g: 0.24, b: 1, a: 1}
+  diskColor: {r: 0.28, g: 0.62, b: 1, a: 0.92}
+  roadRollerPrefab: {fileID: 919132149155446097, guid: 85f471482b3d45d4e9abcfd91a1eda01, type: 3}
+  roadRollerScale: 1
+  roadRollerIdleDelay: 1
+  roadRollerFallVelocity: 78
+  roadRollerFallDuration: 0.78
+  roadRollerSinkDepth: 0.95
+  roadRollerFallDirection: {x: -0.42, y: 1, z: 0.18}
+  roadRollerImpactEuler: {x: 354.3672, y: 177.36832, z: 339.54233}
+  roadRollerCameraDistance: 11.2
+  roadRollerCameraHeightOffset: 3.8
+  roadRollerCameraLookHeightOffset: 1.6
+  roadRollerShakeDuration: 0.65
+  roadRollerShakeMagnitude: 0.42
+  roadRollerAftermathHold: 1.45
+  angelHaloPrefab: {fileID: 919132149155446097, guid: 46d88442fdacf7143addbe56181c7585, type: 3}
+  angelWingsPrefab: {fileID: 919132149155446097, guid: 400f99868ab5f4740810a90076324a08, type: 3}
+  angelBeamStartDuration: 0.65
+  angelHaloDropDuration: 0.85
+  angelHaloDropStartHeight: 3.6
+  angelHaloLocalOffset: {x: 0, y: 1.38, z: 0}
+  angelWingsLocalOffset: {x: 0, y: 0.82, z: 0}
+  angelHaloScale: 1
+  angelWingsScale: 1
+  angelWingsGrowDuration: 0.75
+  angelAscendDuration: 2.1
+  angelAscendHeight: 4.2
+  angelFlashInDuration: 0.55
+  angelFlashHoldDuration: 0.22
+  angelFlashOutDuration: 0.65
+  angelCameraDistance: 6.2
+  angelCameraHeightOffset: 2
+  angelCameraLookHeightOffset: 1.45
+  angelCameraOrbitDegrees: 140
+  angelCameraRiseRatio: 0.42
+  angelHeadLookUpDegrees: 20
+  angelArmSpreadDegrees: 40
+  cowerPoseClip: {fileID: 7400000, guid: 589623b0557dfb84f8d6e8a0de8231a8, type: 2}
+  cowerHoldDuration: 3
+  truckPrefab: {fileID: 919132149155446097, guid: 1a492ddd80530154495056c827f4bdd5, type: 3}
+  truckScale: 1
+  truckYawOffsetDegrees: 0
+  truckZoomDuration: 0.45
+  truckPoseHoldDuration: 1.05
+  truckZoomDistance: 2.65
+  truckZoomHeight: 1.1
+  truckRevealCamDuration: 0.75
+  truckRevealCamOffset: {x: 2.2, y: 2.2, z: 5}
+  truckSpawnDistance: 34
+  truckApproachDuration: 1.45
+  truckFollowThroughDistance: 18
+  truckLaunchSpeed: 28
+  truckLaunchDuration: 1.25
+  truckShakeDuration: 0.35
+  truckShakeMagnitude: 0.28
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
