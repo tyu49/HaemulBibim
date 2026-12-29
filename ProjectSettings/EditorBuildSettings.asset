@@ -41,6 +41,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Base/ArmWrestle/ArmWrestle.unity
     guid: c69490e9081ebe54fbffd5311220720c
+  - enabled: 1
+    path: Assets/Scenes/Test_BoardMapEventEdit.unity
+    guid: 90eda8b58fe99b246b514fd3e394f94d
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
