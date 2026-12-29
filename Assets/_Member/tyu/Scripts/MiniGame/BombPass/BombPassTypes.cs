@@ -16,7 +16,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         HeadPop = 0,
         RocketLaunch = 1,
         DrillSink = 2,
-        BurnGif = 3
+        BurnGif = 3,
+        SplitScreenDuel = 4
     }
 
     [Serializable]

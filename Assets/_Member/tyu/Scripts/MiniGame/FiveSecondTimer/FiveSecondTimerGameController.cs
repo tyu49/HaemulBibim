@@ -386,6 +386,9 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (FiveSecondTimerIntroCamera.Instance != null && FiveSecondTimerIntroCamera.Instance.IsPlaying)
                 return false;
 
+            if (FiveSecondTimerIntroGuidePopup.Instance != null && FiveSecondTimerIntroGuidePopup.Instance.IsShowing)
+                return false;
+
             FiveSecondTimerPhase phase = Phase.Value;
             if (phase != FiveSecondTimerPhase.WaitingReady && phase != FiveSecondTimerPhase.Playing)
                 return false;
