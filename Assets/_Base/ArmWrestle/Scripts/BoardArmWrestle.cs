@@ -12,31 +12,21 @@ using UnityEngine.SceneManagement;
 namespace HaemulBibim.ArmWrestle
 {
     /// <summary>
-    /// 보드의 칸과 ArmWrestle 씬을 잇는다. 도착한 사람이 들어가기를 고르면 무작위 상대와 겨루고, 나머지는 링 뒤에서 구경한다.
+    /// 라운드 룰렛과 ArmWrestle 씬을 잇는다. 룰렛에서는 토너먼트로, StartDuel로 부르면 둘이서 한 경기만 한다.
     /// 클라이언트는 누른 버튼만 보낸다. 힘, 타이밍, 승패는 모두 서버가 정한다.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class BoardArmWrestle : NetworkBehaviour, IArmStage
+    public sealed class BoardArmWrestle : NetworkBehaviour, IArmStage, IBoardMiniGame
     {
         private const double EmoteInterval = 0.4;
 
         [SerializeField] private BoardTurnManager board;
-        [SerializeField] private BoardPlayerStatus status;
         [SerializeField] private HealthWalkEntryPanel panel;
         [SerializeField] private string sceneName = "ArmWrestle";
-        [Tooltip("이름이 이 말로 끝나는 칸에서 시작한다.")]
-        [SerializeField] private string tileSuffix = "감옥";
         [Tooltip("팔씨름하는 동안 멈춰 둘 보드 쪽 스크립트")]
         [SerializeField] private Behaviour[] pausedOnBoard;
 
-        [Header("규칙")]
-        [Tooltip("이긴 사람과 진 사람이 받는 돈(1이 1만). 음수면 가진 만큼까지만 잃는다. 0이면 승패만 보여 준다.")]
-        [SerializeField] private int winnerReward;
-        [SerializeField] private int loserReward;
-
         [Header("제한 시간(초)")]
-        [Tooltip("지나면 들어가지 않는다.")]
-        [SerializeField] private float choiceSeconds = 15f;
         [Tooltip("인트로가 느린 컴퓨터를 기다려 주는 시간")]
         [SerializeField] private float introTimeout = 25f;
         [SerializeField] private float resultTimeout = 20f;
@@ -45,11 +35,9 @@ namespace HaemulBibim.ArmWrestle
         private readonly HashSet<ulong> introDone = new();
         private readonly HashSet<ulong> resultDone = new();
         private readonly Dictionary<ulong, double> nextEmote = new();
-        // 앞의 둘이 선수, 나머지는 관중
+        // 앞쪽이 참가자, 나머지는 끝까지 관중. 순서가 곧 참가자 번호다.
         private ulong[] people = Array.Empty<ulong>();
-        private ArmWrestleMatch match;
-        private ulong chooser;
-        private bool? choice;
+        private ArmTournament tournament;
         private bool isRunning, isSceneReady, isSceneClosed;
 
         // ---------- 각 컴퓨터 ----------
@@ -58,19 +46,15 @@ namespace HaemulBibim.ArmWrestle
 
         public override void OnNetworkSpawn()
         {
-            panel.Chosen += OnChosen;
             SceneManager.sceneLoaded += OnSceneLoaded;
             if (!IsServer) return;
-            board.LandingHandlers.Add(OnLanded);
             NetworkManager.SceneManager.OnLoadEventCompleted += OnLoadCompleted;
             NetworkManager.SceneManager.OnUnloadEventCompleted += OnUnloadCompleted;
         }
 
         public override void OnNetworkDespawn()
         {
-            panel.Chosen -= OnChosen;
             SceneManager.sceneLoaded -= OnSceneLoaded;
-            board.LandingHandlers.Remove(OnLanded);
             if (NetworkManager.SceneManager != null)
             {
                 NetworkManager.SceneManager.OnLoadEventCompleted -= OnLoadCompleted;
@@ -79,7 +63,7 @@ namespace HaemulBibim.ArmWrestle
 
             StopAllCoroutines();
             isRunning = false;
-            match = null;
+            tournament = null;
             panel.Hide();
             if (!curtain.IsClosed) return;
 
@@ -92,43 +76,41 @@ namespace HaemulBibim.ArmWrestle
 
         // ---------- 서버: 전체 진행 ----------
 
-        private bool OnLanded(ulong actor, BoardPathNode tile, Action finish)
+        public bool CanPlay(int playerCount) => playerCount >= 2;
+
+        public IEnumerator Play(Action<ulong[], int[]> finished)
         {
-            if (isRunning || !tile.name.EndsWith(tileSuffix, StringComparison.Ordinal)) return false;
-            // 겨룰 상대가 없으면 그냥 지나간다.
-            if (!BoardPlayers().Any(player => player.ClientId != actor && board.IsPlaying(player))) return false;
-            StartCoroutine(Run(actor, finish));
+            if (isRunning) yield break;
+            // 대진은 무작위다.
+            ulong[] contestants = BoardPlayers().Where(board.IsPlaying).Select(player => player.ClientId).OrderBy(_ => UnityEngine.Random.value).ToArray();
+            int[] ranks = null;
+            yield return Compete(contestants, result => ranks = result);
+            if (ranks != null) finished(contestants, ranks);
+        }
+
+        /// <summary>
+        /// 정해진 두 사람이 겨룬다. 서버에서만 부른다. 보드로 돌아온 뒤 이긴 사람의 clientId를, 열지 못했으면 ulong.MaxValue를 넘긴다.
+        /// 이미 겨루고 있으면 false를 돌려주고 아무것도 하지 않는다.
+        /// </summary>
+        public bool StartDuel(ulong challenger, ulong rival, Action<ulong> finished)
+        {
+            if (!IsSpawned || !IsServer || isRunning) return false;
+            StartCoroutine(RunDuel(challenger, rival, finished));
             return true;
         }
 
-        private IEnumerator Run(ulong actor, Action finish)
+        private IEnumerator RunDuel(ulong challenger, ulong rival, Action<ulong> finished)
         {
-            isRunning = true;
-            // 이 칸을 맡았다고 답한 다음에 보드의 단계가 바뀐다.
-            yield return null;
-
-            chooser = actor;
-            choice = null;
-            AskRpc(actor, choiceSeconds);
-            yield return WaitUntil(() => choice.HasValue, choiceSeconds + 0.5f);
-
-            if (choice == true) yield return Duel(actor);
-            else HidePanelRpc();
-
-            isRunning = false;
-            finish();
+            int[] ranks = null;
+            yield return Compete(new[] { challenger, rival }, result => ranks = result);
+            finished(ranks == null ? ulong.MaxValue : ranks[0] == 1 ? challenger : rival);
         }
 
-        private IEnumerator Duel(ulong actor)
+        // finished는 contestants 순서의 등수를 받는다. 씬을 열지 못하면 부르지 않는다.
+        private IEnumerator Compete(ulong[] contestants, Action<int[]> finished)
         {
-            ulong[] rivals = BoardPlayers().Where(player => player.ClientId != actor && board.IsPlaying(player)).Select(player => player.ClientId).ToArray();
-            if (rivals.Length == 0)
-            {
-                HidePanelRpc();
-                yield break;
-            }
-            ulong rival = rivals[UnityEngine.Random.Range(0, rivals.Length)];
-            people = new[] { actor, rival }.Concat(BoardPlayers().Select(player => player.ClientId).Where(id => id != actor && id != rival)).ToArray();
+            isRunning = true;
+            people = contestants.Concat(BoardPlayers().Select(player => player.ClientId).Where(id => !contestants.Contains(id))).ToArray();
             introDone.Clear();
             resultDone.Clear();
             nextEmote.Clear();
@@ -141,17 +123,16 @@ namespace HaemulBibim.ArmWrestle
             {
                 Debug.LogError($"팔씨름 씬을 열지 못했습니다: {started}", this);
                 ReturnRpc();
+                isRunning = false;
                 yield break;
             }
             yield return WaitUntil(() => isSceneReady, NetworkManager.NetworkConfig.LoadSceneTimeOut + 5f);
 
-            int seed = UnityEngine.Random.Range(1, int.MaxValue);
-            BeginRpc(people, seed);
+            BeginRpc(people);
             yield return WaitUntil(() => HasEveryone(introDone), introTimeout);
-            match = new ArmWrestleMatch(this, seed);
-            yield return match.Run();
-            int winner = match.Winner;
-            match = null;
+            tournament = new ArmTournament(this, contestants.Length, people.Length);
+            yield return tournament.Run();
+            int[] ranks = tournament.Ranks;
             yield return WaitUntil(() => HasEveryone(resultDone), resultTimeout);
 
             CoverRpc();
@@ -161,17 +142,9 @@ namespace HaemulBibim.ArmWrestle
                 yield return WaitUntil(() => isSceneClosed, 30f);
             ReturnRpc();
             yield return new WaitForSecondsRealtime(0.7f);
-            bool gave = Give(people[winner], winnerReward);
-            gave |= Give(people[1 - winner], loserReward);
-            if (gave) yield return new WaitForSecondsRealtime(1.4f);
-        }
-
-        private bool Give(ulong clientId, int amount)
-        {
-            amount = Mathf.Max(amount, -Mathf.Max(0, status.GetMoney(clientId)));
-            if (amount == 0) return false;
-            status.AddMoney(clientId, amount);
-            return true;
+            tournament = null;
+            isRunning = false;
+            finished(ranks);
         }
 
         private static IEnumerator WaitUntil(Func<bool> done, float seconds)
@@ -187,28 +160,20 @@ namespace HaemulBibim.ArmWrestle
 
         // ---------- 클라이언트 → 서버 (방장도 같은 경로) ----------
 
-        private void OnChosen(bool enter) => ChooseRpc(enter);
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void ClickRpc(RpcParams rpc = default) => tournament?.Click(PersonOf(rpc));
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void ChooseRpc(bool enter, RpcParams rpc = default)
-        {
-            if (isRunning && !choice.HasValue && rpc.Receive.SenderClientId == chooser) choice = enter;
-        }
+        private void OpenRpc(int opening, RpcParams rpc = default) => tournament?.Open(PersonOf(rpc), opening);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void ClickRpc(RpcParams rpc = default) => match?.Click(SeatOf(rpc));
-
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void OpenRpc(int opening, RpcParams rpc = default) => match?.Open(SeatOf(rpc), opening);
-
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void StrikeRpc(float seconds, RpcParams rpc = default) => match?.Strike(SeatOf(rpc), seconds);
+        private void StrikeRpc(float seconds, RpcParams rpc = default) => tournament?.Strike(PersonOf(rpc), seconds);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void RequestEmoteRpc(byte emote, RpcParams rpc = default)
         {
             ulong sender = rpc.Receive.SenderClientId;
-            int seat = SeatOf(rpc);
+            int seat = tournament?.SeatOf(PersonOf(rpc)) ?? -1;
             if (!isRunning || game == null || seat < 2 || emote != BoardEmotes.Stop && emote >= game.EmoteCount) return;
             double now = NetworkManager.ServerTime.Time;
             if (nextEmote.TryGetValue(sender, out double allowed) && now < allowed) return;
@@ -222,10 +187,11 @@ namespace HaemulBibim.ArmWrestle
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         private void ResultShownRpc(RpcParams rpc = default) => resultDone.Add(rpc.Receive.SenderClientId);
 
-        private int SeatOf(RpcParams rpc) => Array.IndexOf(people, rpc.Receive.SenderClientId);
+        private int PersonOf(RpcParams rpc) => Array.IndexOf(people, rpc.Receive.SenderClientId);
 
         // ---------- 서버: 진행을 모두에게 전하기 ----------
 
+        void IArmStage.Bout(int[] order, int seed, bool isFinal) => BoutRpc(order, seed, isFinal);
         void IArmStage.Ready(int set) => ReadyRpc(set);
         void IArmStage.Count(int number) => CountRpc(number);
         void IArmStage.Go() => GoRpc();
@@ -233,6 +199,9 @@ namespace HaemulBibim.ArmWrestle
         void IArmStage.Strike(int seat, TimingGrade grade) => StrikeShownRpc(seat, grade);
         void IArmStage.Pin(int winner, int winsLeft, int winsRight) => PinRpc(winner, winsLeft, winsRight);
         void IArmStage.Finish(int winner) => FinishRpc(winner);
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void BoutRpc(int[] order, int seed, bool isFinal) { if (game != null) game.Bout(order, seed, isFinal); }
 
         [Rpc(SendTo.ClientsAndHost)]
         private void ReadyRpc(int set) { if (game != null) game.Ready(set); }
@@ -260,20 +229,10 @@ namespace HaemulBibim.ArmWrestle
         private void PlayEmoteRpc(int seat, byte emote) { if (game != null) game.PlayEmote(seat, emote); }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void AskRpc(ulong actor, float seconds)
-        {
-            if (actor == NetworkManager.LocalClientId) panel.Ask(seconds);
-            else panel.ShowWaiting(NameOf(actor), seconds);
-        }
-
-        [Rpc(SendTo.ClientsAndHost)]
-        private void HidePanelRpc() => panel.Hide();
-
-        [Rpc(SendTo.ClientsAndHost)]
         private void CoverRpc() => panel.Cover();
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void BeginRpc(ulong[] clients, int seed)
+        private void BeginRpc(ulong[] clients)
         {
             if (game == null) return;
             var players = new List<ArmWrestlePlayer>();
@@ -285,7 +244,7 @@ namespace HaemulBibim.ArmWrestle
                 players.Add(new ArmWrestlePlayer { Name = NameOf(client), Look = look, IsLocal = client == NetworkManager.LocalClientId });
             }
             panel.Uncover(true);
-            game.Begin(players, seed);
+            game.Begin(players);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

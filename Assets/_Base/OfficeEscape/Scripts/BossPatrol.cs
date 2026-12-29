@@ -7,23 +7,24 @@ namespace HaemulBibim.OfficeEscape
     /// <summary>
     /// 상사가 네발로 사무실을 돈다. 확 기어갔다가 멈춰서 주변을 살피고, 버튼이 눌리면 그 자리로 돌진한다.
     /// 플레이어가 눈에 띄면 쫓아가고 몸에 닿으면 덮친다. 벽 뒤로 숨으면 마지막으로 본 곳까지 가서 살핀 뒤 포기한다.
-    /// 지금은 각자의 화면에서만 돈다. 멀티로 바꿀 때는 서버 한 곳에서만 돌리고 위치와 상태를 보내면 된다.
+    /// 온라인에서는 방장만 생각하고, 나머지는 Follow로 받은 위치와 동작을 그대로 보여 준다.
     /// </summary>
     [DisallowMultipleComponent, RequireComponent(typeof(Animator), typeof(Rigidbody), typeof(CapsuleCollider))]
     public sealed class BossPatrol : MonoBehaviour
     {
-        private enum State { Dash, Look, Alert, Pounce }
+        private enum State { Look, Dash, Alert, Pounce }
 
         private static readonly int Crawl = Animator.StringToHash("BossCrawl");
         private static readonly int LookAround = Animator.StringToHash("BossCrawlLook");
         private static readonly int Alert = Animator.StringToHash("BossCrawlAlert");
         private static readonly int Pounce = Animator.StringToHash("BossPounce");
+        private static readonly int Spot = Animator.StringToHash("BossSpot");
         private static readonly int CrawlRate = Animator.StringToHash("CrawlRate");
 
         // 기기 한 바퀴(14프레임, 30fps) 동안 크기 1인 모델이 나아가는 거리. build_boss.py가 출력한다.
         private const float StridePerCycle = 0.5556f;
         private const float CycleSeconds = 14f / 30f;
-        private const float MaxCyclesPerSecond = 9f;    // 이보다 빠르면 다리가 도는 것이 보이지 않는다
+        private const float MaxCyclesPerSecond = 4.5f;  // 이보다 빠르면 다리가 도는 것이 보이지 않는다
         private const float CornerRadius = 0.32f;
         private const int CornerSteps = 6;
         private const float ButtonGap = 0.15f;          // 버튼 앞에 서는 자리에서 이만큼 물러나 멈춘다
@@ -31,6 +32,7 @@ namespace HaemulBibim.OfficeEscape
         private const float EyeHeight = 0.5f;           // 이 높이로 벽에 가렸는지 본다. 가장 낮은 칸막이보다 낮다
         private const float BodyRadius = 0.28f;
         private const float ReplanSeconds = 0.12f;
+        private const float FollowRush = 1.1f, FollowSnap = 3f;
         // BossPounce 동작에서 몸이 닿는 순간과 내리치는 순간(초), 그때 뿜는 파티클 수
         private static readonly (float time, int count)[] Slams = { (0.33f, 90), (0.55f, 28), (0.75f, 28), (0.95f, 28) };
 
@@ -49,11 +51,11 @@ namespace HaemulBibim.OfficeEscape
         [SerializeField, Min(0f), Tooltip("버튼 소리를 듣고 벌떡 일어서는 시간(초). 플레이어가 도망칠 틈이다.")] private float alertSeconds = 0.6f;
 
         [Header("발견과 추격")]
-        [SerializeField, Min(0f), Tooltip("볼 수 있는 거리")] private float sightDistance = 6f;
+        [SerializeField, Min(0f), Tooltip("볼 수 있는 거리")] private float sightDistance = 4.8f;
         [SerializeField, Range(1f, 360f), Tooltip("볼 수 있는 각도. Gaze 불빛보다 조금 넓다.")] private float sightAngle = 64f;
-        [SerializeField, Min(0.1f), Tooltip("쫓아가는 속도")] private float chaseSpeed = 4.6f;
-        [SerializeField, Min(0f), Tooltip("이 시간(초) 동안 벽에 가려 못 보면 놓친다.")] private float loseSeconds = 0.7f;
-        [SerializeField, Min(0f), Tooltip("발견하고 벌떡 일어서는 시간(초). 이만큼 먼저 도망칠 수 있다.")] private float noticeSeconds = 0.4f;
+        [SerializeField, Min(0.1f), Tooltip("쫓아가는 속도")] private float chaseSpeed = 3.7f;
+        [SerializeField, Min(0f), Tooltip("이 시간(초) 동안 벽에 가려 못 보면 놓친다.")] private float loseSeconds = 0.5f;
+        [SerializeField, Min(0f), Tooltip("발견하고 벌떡 일어서는 시간(초). 이만큼 먼저 도망칠 수 있다.")] private float noticeSeconds = 0.7f;
         [SerializeField, Min(1f), Tooltip("덮치고 다시 움직이기까지의 시간(초)")] private float pounceSeconds = 1.4f;
 
         // 지금 가는 길의 꺾이는 점. node가 0 이상이면 그 번호의 칸이다.
@@ -75,14 +77,26 @@ namespace HaemulBibim.OfficeEscape
         private int slam;
         private Vector3 pounceFrom;
         private Vector3 facing;
+        private bool isPuppet;
+        private Vector3 followed;
+        private float followSpeed;
         private static readonly RaycastHit[] Hits = new RaycastHit[16];
 
         /// <summary>덮친 몸이 바닥을 칠 때마다 세기(0~1)를 알린다.</summary>
         public event Action<float> Slammed;
+        /// <summary>플레이어의 몸에 닿았다. 받은 쪽이 인정하면 Pounce를 부른다.</summary>
+        public event Action<OfficePlayer> Touched;
 
         public bool IsLookingAround => state == State.Look;
         public bool IsCharging => charging;
         public bool IsChasing => target && state != State.Pounce;
+        /// <summary>쫓고 있는 사람. 없으면 null</summary>
+        public OfficePlayer Target => IsChasing ? target : null;
+        public float Yaw => transform.eulerAngles.y;
+        /// <summary>지금 하는 동작과 그 동작을 시작한 횟수. 남의 화면에서 그대로 보여 주는 데 쓴다.</summary>
+        public byte Motion => (byte)state;
+        public byte MotionCount { get; private set; }
+        public float CurrentSpeed => state == State.Dash ? Speed : 0f;
 
         private void Awake()
         {
@@ -102,6 +116,7 @@ namespace HaemulBibim.OfficeEscape
 
         private void Start()
         {
+            if (isPuppet) return;
             if (!map || map.route.Length < 2)
             {
                 Debug.LogError("BossPatrol에 순찰할 OfficePatrolMap이 연결되지 않았습니다.", this);
@@ -118,6 +133,11 @@ namespace HaemulBibim.OfficeEscape
 
         private void Update()
         {
+            if (isPuppet)
+            {
+                Mimic();
+                return;
+            }
             if (state != State.Pounce) Watch();
 
             if (state == State.Dash) Move();
@@ -149,7 +169,60 @@ namespace HaemulBibim.OfficeEscape
             state = State.Alert;
             waitUntil = Time.time + seconds;
             facing = FlatDirection(toward - transform.position);
-            animator.CrossFadeInFixedTime(Alert, 0.04f, 0, 0f);
+            Show(Alert, 0.04f);
+        }
+
+        private void Show(int clip, float fade)
+        {
+            MotionCount++;
+            animator.CrossFadeInFixedTime(clip, fade, 0, 0f);
+        }
+
+        // ---------- 남의 화면에서 따라 하기 ----------
+
+        /// <summary>스스로 움직이지 않고 Follow로 받은 대로만 움직이게 한다. 켜기 전에 부른다.</summary>
+        public void BecomePuppet()
+        {
+            isPuppet = true;
+            followed = transform.position;
+            facing = transform.forward;
+        }
+
+        public void Follow(Vector3 position, float yaw, byte motion, byte count, float speed)
+        {
+            if (!isPuppet) return;
+            followed = position;
+            followSpeed = Mathf.Max(speed, patrolSpeed);
+            // 덮치는 동작은 Pounce가 맡는다.
+            if (state == State.Pounce) return;
+            facing = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            var wanted = (State)motion;
+            if (count == MotionCount || wanted == State.Pounce) return;
+            state = wanted;
+            if (wanted == State.Dash) ShowCrawl(speed);
+            else Show(wanted == State.Alert ? Alert : LookAround, 0.05f);
+            MotionCount = count;
+        }
+
+        private void Mimic()
+        {
+            if (state == State.Pounce) Maul();
+            else
+            {
+                float behind = Vector3.Distance(transform.position, followed);
+                transform.position = behind > FollowSnap ? followed : Vector3.MoveTowards(transform.position, followed, followSpeed * FollowRush * Time.deltaTime);
+            }
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(facing), turnSpeed * Time.deltaTime);
+        }
+
+        // ---------- 결과 ----------
+
+        /// <summary>멈춰 서서 삿대질한다.</summary>
+        public void Scold(Vector3 position, Vector3 toward)
+        {
+            enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.LookRotation(FlatDirection(toward - position)));
+            animator.CrossFadeInFixedTime(Spot, 0f, 0, 0f);
         }
 
         // ---------- 발견, 추격, 덮치기 ----------
@@ -157,6 +230,13 @@ namespace HaemulBibim.OfficeEscape
         /// <summary>쫓는 중이면 길을 다시 잡고, 아니면 눈에 띄는 플레이어를 찾는다.</summary>
         private void Watch()
         {
+            if (target && !target.IsWorking)
+            {
+                // 쫓던 사람이 퇴근했다.
+                target = null;
+                LookAbout(lookSeconds);
+                return;
+            }
             if (target)
             {
                 // 이미 쫓는 사람은 고개를 돌리지 않아도 벽에 가리지만 않으면 놓치지 않는다.
@@ -178,7 +258,7 @@ namespace HaemulBibim.OfficeEscape
             Vector3 look = FlatDirection(gaze.forward);
             foreach (OfficePlayer player in map.Players)
             {
-                if (player.IsDown) continue;
+                if (!player.IsWorking) continue;
                 Vector3 to = player.transform.position - transform.position;
                 to.y = 0f;
                 if (to.magnitude >= best || Vector3.Angle(look, to) > sightAngle * 0.5f || Blocked(player.transform.position, 0f)) continue;
@@ -222,10 +302,16 @@ namespace HaemulBibim.OfficeEscape
 
         private void OnTriggerStay(Collider other)
         {
-            if (state == State.Pounce || !enabled) return;
+            if (state == State.Pounce || !enabled || isPuppet) return;
             var player = other.GetComponentInParent<OfficePlayer>();
             // 얇은 칸막이 너머로 닿은 것은 잡은 것이 아니다.
-            if (!player || player.IsDown || Blocked(player.transform.position, 0f)) return;
+            if (!player || !player.IsWorking || Blocked(player.transform.position, 0f)) return;
+            Touched?.Invoke(player);
+        }
+
+        /// <summary>player를 덮친다. 모든 화면에서 부른다.</summary>
+        public void PounceOn(OfficePlayer player)
+        {
             target = player;
             charging = false;
             strayed = true;
@@ -234,8 +320,7 @@ namespace HaemulBibim.OfficeEscape
             slam = 0;
             pounceFrom = transform.position;
             facing = FlatDirection(player.transform.position - transform.position);
-            animator.CrossFadeInFixedTime(Pounce, 0.03f, 0, 0f);
-            player.KnockDown(transform.position);
+            Show(Pounce, 0.03f);
         }
 
         private void Maul()
@@ -252,6 +337,11 @@ namespace HaemulBibim.OfficeEscape
             if (time < pounceSeconds) return;
 
             target = null;
+            if (isPuppet)
+            {
+                state = State.Look;
+                return;
+            }
             corners.Clear();
             corners.Add((transform.position, -1));
             Smooth();
@@ -262,7 +352,7 @@ namespace HaemulBibim.OfficeEscape
         {
             state = State.Look;
             waitUntil = Time.time + seconds;
-            animator.CrossFadeInFixedTime(LookAround, 0.06f, 0, 0f);
+            Show(LookAround, 0.06f);
         }
 
         // ---------- 순찰 ----------
@@ -292,9 +382,14 @@ namespace HaemulBibim.OfficeEscape
         private void Dash()
         {
             state = State.Dash;
-            float cycles = Mathf.Min(MaxCyclesPerSecond, Speed / (StridePerCycle * transform.lossyScale.y));
+            ShowCrawl(Speed);
+        }
+
+        private void ShowCrawl(float speed)
+        {
+            float cycles = Mathf.Min(MaxCyclesPerSecond, speed / (StridePerCycle * transform.lossyScale.y));
             animator.SetFloat(CrawlRate, cycles * CycleSeconds);
-            animator.CrossFadeInFixedTime(Crawl, 0.05f, 0, 0f);
+            Show(Crawl, 0.05f);
         }
 
         private float Speed => target ? chaseSpeed : charging ? chargeSpeed : patrolSpeed;

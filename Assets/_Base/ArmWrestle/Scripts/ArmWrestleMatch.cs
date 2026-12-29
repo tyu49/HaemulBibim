@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 namespace HaemulBibim.ArmWrestle
@@ -31,6 +32,8 @@ namespace HaemulBibim.ArmWrestle
     /// <summary>진행을 보여 주는 쪽. 혼자 할 때는 화면이 바로 받고, 온라인에서는 모두에게 전한다.</summary>
     public interface IArmStage
     {
+        /// <summary>새 경기의 자리 배치. order의 앞 둘이 겨루고 나머지는 구경한다. 값은 처음 정한 참가자 번호다.</summary>
+        void Bout(int[] order, int seed, bool isFinal);
         void Ready(int set);
         void Count(int number);
         void Go();
@@ -107,7 +110,6 @@ namespace HaemulBibim.ArmWrestle
                 yield return new WaitForSeconds(2.2f);
                 if (wins[winner] >= WinsNeeded) Winner = winner;
             }
-            stage.Finish(Winner);
         }
 
         /// <summary>좌클릭 한 번</summary>
@@ -142,5 +144,72 @@ namespace HaemulBibim.ArmWrestle
 
         private void Push(int seat, float power) =>
             lean += (seat == 0 ? power : -power) * (1f + Mathf.Max(0f, elapsed - EscalateAfter) * EscalatePerSecond);
+    }
+
+    /// <summary>
+    /// 준결승과 결승을 차례로 연다. 온라인에서는 방장만 돌린다. 앞의 contestants명이 겨루고 나머지는 끝까지 구경한다.
+    /// 네 명이면 0:1, 2:3의 승자가, 세 명이면 0:1의 승자와 부전승인 2번이 결승에서 만난다. 두 명이면 바로 결승이다.
+    /// </summary>
+    public sealed class ArmTournament
+    {
+        private const float FaceOffSeconds = 1.6f, SemifinalResultSeconds = 4.5f;
+
+        private readonly IArmStage stage;
+        private readonly int contestants;
+        private int[] order;
+        private ArmWrestleMatch match;
+
+        public ArmTournament(IArmStage stage, int contestants, int people)
+        {
+            this.stage = stage;
+            this.contestants = contestants;
+            order = Enumerable.Range(0, people).ToArray();
+            // 결승에 오르지 못하면 3등이다.
+            Ranks = Enumerable.Repeat(3, contestants).ToArray();
+        }
+
+        /// <summary>참가자 번호별 등수. Run이 끝난 뒤에 맞다.</summary>
+        public int[] Ranks { get; }
+        /// <summary>우승한 참가자 번호</summary>
+        public int Champion { get; private set; } = -1;
+
+        public IEnumerator Run()
+        {
+            int left = 0, right = 1;
+            if (contestants > 2)
+            {
+                yield return Fight(0, 1, false);
+                left = order[match.Winner];
+                right = 2;
+                if (contestants > 3)
+                {
+                    yield return Fight(2, 3, false);
+                    right = order[match.Winner];
+                }
+            }
+            yield return Fight(left, right, true);
+            Champion = order[match.Winner];
+            Ranks[order[1 - match.Winner]] = 2;
+            Ranks[Champion] = 1;
+        }
+
+        private IEnumerator Fight(int left, int right, bool isFinal)
+        {
+            order = new[] { left, right }.Concat(Enumerable.Range(0, order.Length).Where(person => person != left && person != right)).ToArray();
+            int seed = UnityEngine.Random.Range(1, int.MaxValue);
+            match = new ArmWrestleMatch(stage, seed);
+            stage.Bout(order, seed, isFinal);
+            yield return new WaitForSeconds(FaceOffSeconds);
+            yield return match.Run();
+            stage.Finish(match.Winner);
+            if (!isFinal) yield return new WaitForSeconds(SemifinalResultSeconds);
+        }
+
+        /// <summary>지금 앉은 자리. 0과 1이 선수, 2부터는 관중, 모르는 번호는 -1</summary>
+        public int SeatOf(int person) => Array.IndexOf(order, person);
+
+        public void Click(int person) => match?.Click(SeatOf(person));
+        public void Open(int person, int opening) => match?.Open(SeatOf(person), opening);
+        public void Strike(int person, float seconds) => match?.Strike(SeatOf(person), seconds);
     }
 }

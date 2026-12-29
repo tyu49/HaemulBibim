@@ -36,6 +36,7 @@ namespace HaemulBibim.OfficeEscape.EditorTools
         public static void BuildAll()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Play 중에는 만들 수 없습니다.");
+            OfficeEscapeScreenBuilder.ImportIcons();
             BuildBoss();
             BuildOffice();
             BuildPlayer();
@@ -244,29 +245,11 @@ namespace HaemulBibim.OfficeEscape.EditorTools
         {
             var map = root.GetComponent<OfficePatrolMap>();
             Transform prompts = Child(root.transform, "ButtonPrompts");
-            var outline = AssetDatabase.LoadAssetAtPath<Material>(Base + "Office/Prompt_Text.mat");
-            if (!outline)
-            {
-                outline = new Material(TMP_Settings.defaultFontAsset.material);
-                outline.EnableKeyword("OUTLINE_ON");
-                outline.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.1f, 0.09f, 0.16f));
-                outline.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.3f);
-                outline.SetFloat(ShaderUtilities.ID_FaceDilate, 0.2f);
-                AssetDatabase.CreateAsset(outline, Base + "Office/Prompt_Text.mat");
-            }
             foreach (Transform cap in root.GetComponentsInChildren<Transform>().Where(t => t.name == "ExitButton_Cap").ToArray())
             {
                 int station = Enumerable.Range(0, map.stations.Length).OrderBy(i => (map.stations[i].position - cap.position).sqrMagnitude).First();
-                var prompt = new GameObject("Prompt_" + (station + 1), typeof(TextMeshPro)).GetComponent<TextMeshPro>();
-                prompt.transform.SetParent(prompts, false);
-                prompt.transform.position = cap.position + Vector3.up * 0.75f;
-                prompt.rectTransform.sizeDelta = new Vector2(3f, 0.6f);
-                prompt.text = "SPACE";
-                prompt.fontSharedMaterial = outline;
-                prompt.color = new Color(1f, 0.87f, 0.32f);
-                prompt.fontSize = 4.2f;
-                prompt.fontStyle = FontStyles.Bold;
-                prompt.alignment = TextAlignmentOptions.Center;
+                SpriteRenderer prompt = Picture("Prompt_" + (station + 1), prompts, "Press", 0.62f);
+                prompt.transform.position = cap.position + Vector3.up * 0.8f;
                 Set(cap.gameObject.AddComponent<OfficeButton>(), ("map", map), ("station", station), ("prompt", prompt.transform));
             }
         }
@@ -274,7 +257,7 @@ namespace HaemulBibim.OfficeEscape.EditorTools
         // ---------- 플레이어 ----------
         private static void BuildPlayer()
         {
-            var root = new GameObject("OfficePlayer", typeof(Rigidbody), typeof(CapsuleCollider), typeof(OfficePlayer), typeof(OfficePlayerInput));
+            var root = new GameObject("OfficePlayer", typeof(Rigidbody), typeof(CapsuleCollider), typeof(OfficePlayer));
             try
             {
                 var avatar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(AvatarPrefab), root.transform);
@@ -289,13 +272,42 @@ namespace HaemulBibim.OfficeEscape.EditorTools
                 capsule.height = 1.1f;
                 capsule.radius = 0.2f;
                 AnimationClip down = AssetDatabase.LoadAllAssetsAtPath(Base + "Boss/Boss.fbx").OfType<AnimationClip>().First(c => c.name == "PlayerDown");
-                Set(root.GetComponent<OfficePlayer>(), ("avatar", avatar.GetComponent<BoardPlayerMotion>()), ("downClip", down), ("splash", AddSplash(root.transform)));
+                TextMeshPro label = NameLabel(root.transform);
+                SpriteRenderer mark = Picture("LocalMark", root.transform, "Ring", 0.95f);
+                mark.color = new Color(1f, 0.82f, 0.2f);
+                mark.transform.SetLocalPositionAndRotation(new Vector3(0f, 0.03f, 0f), Quaternion.Euler(90f, 0f, 0f));
+                Set(root.GetComponent<OfficePlayer>(), ("nameLabel", label), ("localMark", mark.gameObject), ("danceController", AssetDatabase.LoadAssetAtPath<GameObject>(AvatarPrefab).GetComponent<Animator>().runtimeAnimatorController), ("avatar", avatar.GetComponent<BoardPlayerMotion>()), ("downClip", down), ("splash", AddSplash(root.transform)));
                 PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefab);
             }
             finally
             {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        private static TextMeshPro NameLabel(Transform parent)
+        {
+            var label = new GameObject("Name", typeof(TextMeshPro)).GetComponent<TextMeshPro>();
+            label.transform.SetParent(parent, false);
+            label.transform.localPosition = new Vector3(0f, 1.62f, 0f);
+            label.rectTransform.sizeDelta = new Vector2(4f, 1f);
+            label.rectTransform.pivot = new Vector2(0.5f, 0.35f);
+            label.font = OfficeEscapeScreenBuilder.Font;
+            label.fontSharedMaterial = OfficeEscapeScreenBuilder.OutlinedText;
+            label.fontSize = 3f;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            return label;
+        }
+
+        // 가로와 세로가 size인 그림
+        private static SpriteRenderer Picture(string name, Transform parent, string sprite, float size)
+        {
+            var picture = new GameObject(name, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            picture.transform.SetParent(parent, false);
+            picture.sprite = OfficeEscapeScreenBuilder.Icon(sprite);
+            picture.transform.localScale = Vector3.one * (size / picture.sprite.bounds.size.x);
+            return picture;
         }
 
         // 물감 방울처럼 튀어 바닥에 떨어지는 파티클. 색과 개수는 OfficePlayer가 정한다.
@@ -358,23 +370,19 @@ namespace HaemulBibim.OfficeEscape.EditorTools
                 boss.transform.position = map.nodes[map.route[0]].position;
                 Set(boss.GetComponent<BossPatrol>(), ("map", map));
 
-                var player = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab), scene);
-                player.transform.SetPositionAndRotation(map.nodes[map.NearestNode(new Vector3(0.75f, 0f, 4.5f))].position, Quaternion.Euler(0f, 180f, 0f));
-                Set(player.GetComponent<OfficePlayer>(), ("map", map));
-
                 var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)) { tag = "MainCamera" }.GetComponent<Camera>();
                 camera.transform.position = new Vector3(0f, 14.3f, 14.9f);
                 camera.transform.LookAt(new Vector3(0f, 0f, 0.25f));
                 camera.fieldOfView = 31.4f;
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.23f, 0.21f, 0.33f);
-                Set(camera.gameObject.AddComponent<OfficeCameraShake>(), ("boss", boss.GetComponent<BossPatrol>()));
 
                 Sun("Key Light", new Vector3(-0.62f, -0.62f, 0.48f), new Color(1f, 0.66f, 0.38f), 1.35f, LightShadows.Soft);
                 Sun("Fill Light", new Vector3(0.35f, -0.6f, -0.72f), new Color(0.74f, 0.74f, 1f), 0.6f, LightShadows.None);
                 RenderSettings.ambientMode = AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(0.36f, 0.35f, 0.52f);
                 RenderSettings.skybox = null;
+                OfficeEscapeScreenBuilder.Build(camera, map, boss.GetComponent<BossPatrol>(), AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefab).GetComponent<OfficePlayer>());
                 EditorSceneManager.SaveScene(scene, path);
             }
             finally

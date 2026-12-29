@@ -468,7 +468,7 @@ namespace HaemulBibim.ArmWrestle.EditorTools
             var entry = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Base + "ArmWrestleEntry.prefab"), bridge.transform);
             var source = new SerializedObject(race);
             SerializedProperty paused = source.FindProperty("pausedOnBoard");
-            Set(bridge.GetComponent<BoardArmWrestle>(), ("board", source.FindProperty("board").objectReferenceValue), ("status", source.FindProperty("status").objectReferenceValue), ("panel", entry.GetComponent<HealthWalkEntryPanel>()),
+            Set(bridge.GetComponent<BoardArmWrestle>(), ("board", source.FindProperty("board").objectReferenceValue), ("panel", entry.GetComponent<HealthWalkEntryPanel>()),
                 ("pausedOnBoard", Enumerable.Range(0, paused.arraySize).Select(i => paused.GetArrayElementAtIndex(i).objectReferenceValue).ToArray()));
             EditorSceneManager.MarkSceneDirty(bridge.scene);
 

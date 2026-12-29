@@ -20,6 +20,7 @@ namespace HaemulBibim.Board
 
         [Header("돈")]
         [SerializeField] private RectTransform moneyRoot;
+        public RectTransform MoneyRoot => moneyRoot;
         [SerializeField] private Text moneyText;
 
         [Header("스탯 (내 자리에서만 켜진다)")]

@@ -41,6 +41,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Base/ArmWrestle/ArmWrestle.unity
     guid: c69490e9081ebe54fbffd5311220720c
+  - enabled: 1
+    path: Assets/_Base/ColorMemory/ColorMemory.unity
+    guid: 86a78b79103cae54abe36c8ba5e26806
+  - enabled: 1
+    path: Assets/_Member/tyu/TImer/FiveTimer.unity
+    guid: 6f5f6145d5110a5478865606c93e3ce3
+  - enabled: 1
+    path: Assets/_Base/OfficeEscape/OfficeEscape.unity
+    guid: 6d3599497f3a7f6478e4e9ef88c42ee9
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

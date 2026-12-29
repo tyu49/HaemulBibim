@@ -68,6 +68,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         public int ParticipantId { get; private set; }
         public string DisplayName { get; private set; }
+        public Color BodyColor => baseColor;
         public bool IsAlive { get; private set; }
         public bool HasBomb { get; private set; }
         public bool IsStunned => stunRemaining > 0f;

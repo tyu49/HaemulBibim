@@ -70,6 +70,11 @@ namespace HaemulBibim.Board
             ExtraRoll = first == second;
         }
 
+        /// <summary>아이템 때문에 움직일 칸 수가 바뀌었을 때 쓴다.</summary>
+        public void SetRemaining(int steps) => Remaining = Math.Max(0, steps);
+
+        public void CancelExtraRoll() => ExtraRoll = false;
+
         public bool IsValidOption(int option)
         {
             return NeedsChoice && option >= 0 && option < next[Active.Tile].Length;

@@ -1,5 +1,6 @@
 using System;
 using BoardGameRelayLobby;
+using HaemulBibim.Board;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -7,7 +8,7 @@ using UnityEngine;
 namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 {
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class FiveSecondTimerGameController : NetworkBehaviour
+    public sealed class FiveSecondTimerGameController : NetworkBehaviour, ISceneMiniGame
     {
         [Header("게임 규칙")]
         [SerializeField] private FiveSecondTimerConfig config = new FiveSecondTimerConfig
@@ -21,6 +22,9 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             TieToleranceSeconds = 0.001f,
             AllSubmittedRevealDelay = 2f
         };
+
+        [Tooltip("이 시간(초) 안에 준비하지 않은 사람은 준비한 것으로 본다. 인트로 시간을 포함한다.")]
+        [SerializeField] private float readyLimitSeconds = 20f;
 
         [Header("고정 간격 중앙 정렬 배치")]
         [SerializeField] private Vector3 layoutOrigin = new Vector3(0f, 0.4f, 0f);
@@ -85,6 +89,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         private bool serverEliminationInProgress;
         private bool serverEliminationDoneForCurrentReveal;
         private Coroutine serverEliminationRoutine;
+        private float waitedForReady;
 
         public FiveSecondTimerConfig Config => config;
         public FiveSecondTimerPhase CurrentPhase => IsSpawned ? Phase.Value : FiveSecondTimerPhase.Idle;
@@ -259,6 +264,8 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 RefreshNicknamesFromLobby();
             }
 
+            if (IsServer && rules != null) ReadyLateParticipants();
+
             if (IsServer && rules != null && !serverEliminationInProgress)
             {
                 // ResultReveal 종료 시점에 탈락자가 있다면 먼저 랜덤 데스모션을 끝까지 재생한 뒤 라운드를 진행
@@ -282,6 +289,31 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             ProcessLocalSpaceInput();
             UpdateLiveParticipantBoards();
             UpdateCountdownAudio();
+        }
+
+        // 자리를 비운 사람 때문에 보드게임이 멈추지 않게 한다.
+        private void ReadyLateParticipants()
+        {
+            waitedForReady = rules.Phase == FiveSecondTimerPhase.WaitingReady ? waitedForReady + Time.unscaledDeltaTime : 0f;
+            if (waitedForReady < readyLimitSeconds)
+                return;
+
+            for (int i = 0; i < rules.Participants.Count; i++)
+                rules.TryMarkReady(rules.Participants[i].ClientId, NetworkManager.ServerTime.Time);
+            SyncServerRulesToNetwork();
+        }
+
+        public bool TryGetRanks(out ulong[] clientIds, out int[] ranks)
+        {
+            clientIds = null;
+            ranks = null;
+            if (rules == null || rules.Phase != FiveSecondTimerPhase.Ended)
+                return false;
+
+            System.Collections.Generic.List<FiveSecondTimerResultEntry> results = rules.BuildFinalRankings();
+            clientIds = results.ConvertAll(result => result.ClientId).ToArray();
+            ranks = results.ConvertAll(result => result.FinalRank).ToArray();
+            return true;
         }
 
         private void UpdateCountdownAudio()
@@ -397,7 +429,28 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             return SlotColors[slotIndex % SlotColors.Length];
         }
 
+        /// <summary>몸 색. 로비 없이 테스트할 때는 자리 색이다.</summary>
+        public static Color BodyColorOf(ulong clientId, int slotIndex)
+        {
+            LobbyNetworkState lobby = LobbyNetworkState.Instance;
+            return lobby != null && lobby.TryGetLook(clientId, out PlayerLook look)
+                ? PlayerLookCatalog.Instance.Bodies[PlayerLookCatalog.Instance.Validate(look).Body]
+                : GetSlotColor(slotIndex);
+        }
+
         public bool TriggerLocalSpaceAction()
+        {
+            if (!CanPress)
+                return false;
+
+            SubmitSpaceActionRpc();
+            return true;
+        }
+
+        /// <summary>지금 버저를 누를 수 있는지(준비하거나 시계를 멈출 차례)</summary>
+        public bool CanPress => CheckPress();
+
+        private bool CheckPress()
         {
             if (!IsSpawned || !IsClient)
                 return false;
@@ -418,11 +471,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (phase == FiveSecondTimerPhase.WaitingReady && localState.IsReady)
                 return false;
 
-            if (phase == FiveSecondTimerPhase.Playing && (localState.HasSubmitted || localState.IsTimedOut))
-                return false;
-
-            SubmitSpaceActionRpc();
-            return true;
+            return phase != FiveSecondTimerPhase.Playing || !localState.IsEliminated && !localState.HasSubmitted && !localState.IsTimedOut;
         }
 
         public void RequestRestartRound()

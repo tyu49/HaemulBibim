@@ -74,7 +74,21 @@ namespace HaemulBibim.Board
 
         // ---------- 서버 전용 ----------
 
-        public void AddMoney(ulong clientId, int amount) => SetMoney(clientId, GetMoney(clientId) + amount);
+        /// <summary>벌거나 잃은 금액을 아이템 효과(황금 돼지, 감봉, 보험증)로 고친다.</summary>
+        public Func<ulong, int, int> AdjustMoney { get; set; }
+
+        /// <summary>칸 이벤트나 미니게임으로 벌거나 잃은 돈. 아이템 효과가 적용된다.</summary>
+        public void AddMoney(ulong clientId, int amount)
+        {
+            if (AdjustMoney != null && CheckServer()) amount = AdjustMoney(clientId, amount);
+            Transfer(clientId, amount);
+        }
+
+        /// <summary>물건값, 예금, 대출처럼 아이템 효과를 받지 않는 돈</summary>
+        public void Transfer(ulong clientId, int amount)
+        {
+            if (amount != 0) SetMoney(clientId, GetMoney(clientId) + amount);
+        }
 
         public void SetMoney(ulong clientId, int amount)
         {

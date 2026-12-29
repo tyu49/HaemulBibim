@@ -41,7 +41,7 @@ namespace HaemulBibim.OfficeEscape
 
         public void ReportButtonPressed(int station) => ButtonPressed?.Invoke(station);
 
-        /// <summary>지금 사무실에 있는 플레이어. OfficePlayer가 스스로 넣고 뺀다.</summary>
+        /// <summary>사무실에 있는 플레이어. OfficePlayer가 스스로 넣고 뺀다.</summary>
         public List<OfficePlayer> Players { get; } = new();
 
         /// <summary>이 오브젝트 기준 좌표에서 가장 가까운 칸 번호</summary>
@@ -77,6 +77,22 @@ namespace HaemulBibim.OfficeEscape
                 }
             }
             return next;
+        }
+
+        /// <summary>월드 좌표 from에서 길을 따라 가장 가까운 칸까지 간 뒤 goal로 가는 꺾이는 점들</summary>
+        public Vector3[] WalkTo(Vector3 from, Vector3 goal)
+        {
+            int target = NearestNode(transform.InverseTransformPoint(goal));
+            int node = NearestNode(transform.InverseTransformPoint(from));
+            int[] next = PathsTo(target, out _);
+            var points = new List<Vector3> { transform.TransformPoint(nodes[node].position) };
+            for (; node != target; node = next[node])
+            {
+                points.Add(transform.TransformPoint(GateBetween(node, next[node])));
+                points.Add(transform.TransformPoint(nodes[next[node]].position));
+            }
+            points.Add(goal);
+            return points.ToArray();
         }
 
         public Vector3 GateBetween(int from, int to)
