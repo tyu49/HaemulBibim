@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -9,15 +10,24 @@ namespace _Member.WSH._01.Scripts.MiniGame
     {
         [SerializeField] private RememberTest _rememberTest;
 
+        [SerializeField] private Cube _cubePrefab;
+        
         [SerializeField] private Cube[] _cube;
+
+        [SerializeField] private Transform _center;
         
         [SerializeField] private int _number;
 
         [SerializeField] private bool _canInput;
 
         [SerializeField] private Material _whiteMat;
-        [SerializeField] private Color[] _inputColors = new Color[5];
-        
+        [SerializeField] private Color[] _inputColors;
+
+        private void Start()
+        {
+            SettingCube();
+        }
+
         private void Update()
         {
             if (!_canInput)
@@ -54,9 +64,33 @@ namespace _Member.WSH._01.Scripts.MiniGame
                 _number++;
             }
             
-            if (_number >= 5)
+            if (_number >= _rememberTest.CubeCount[_rememberTest.Level])
             {
                 StartCoroutine(CheckColor());
+            }
+        }
+
+        public void SettingCube()
+        {
+            _cube = new Cube[_rememberTest.CubeCount[_rememberTest.Level]];
+            
+            for (int i = 0; i < _rememberTest.CubeCount[_rememberTest.Level]; i++)
+            {
+                _cube[i] = Instantiate(_cubePrefab, transform);
+            }
+
+            AllWhite();
+            
+            if (_rememberTest.CubeCount[_rememberTest.Level] <= 0 || _rememberTest.CubeCount[_rememberTest.Level] > _cube.Length)
+                return;
+
+            float spacing = 4.2f / (_rememberTest.CubeCount[_rememberTest.Level] - 1);
+
+            for (int i = 0; i < _rememberTest.CubeCount[_rememberTest.Level]; i++)
+            {
+                float offset = (i - (_rememberTest.CubeCount[_rememberTest.Level] - 1) / 2f) * spacing;
+
+                _cube[i].transform.position = _center.position + _center.right * offset;
             }
         }
 
@@ -67,7 +101,7 @@ namespace _Member.WSH._01.Scripts.MiniGame
 
             bool complete = false;
 
-            for (int i = 0; i < _inputColors.Length; i++)
+            for (int i = 0; i < _rememberTest.CubeCount[_rememberTest.Level]; i++)
             {
                 if (_rememberTest.colors[i] == _inputColors[i])
                     complete = true;
@@ -80,16 +114,40 @@ namespace _Member.WSH._01.Scripts.MiniGame
             yield return new WaitForSeconds(0.5f);
 
             if (complete)
-            { 
-                // RememberTest.CountDown();
+            {
+                AllReset();
+
+                if (_rememberTest.Level >= 3)
+                {
+                    Debug.Log(1);
+                }
+                else
+                {
+                    _rememberTest.LevelUp();
+                    _inputColors = new Color[_rememberTest.CubeCount[_rememberTest.Level]];
+                    SettingCube();
+                }
             }
             else
             {
-                foreach (Cube cube in _cube)
-                {
-                    cube.Init(_whiteMat);
-                    _canInput = true;
-                }
+                AllWhite();
+            }
+        }
+        
+        void AllReset()
+        {
+            for (int i = 0; i < _cube.Length; i++)
+            {
+                Destroy(_cube[i].gameObject);
+            }
+        }
+        
+        void AllWhite()
+        {
+            foreach (Cube cube in _cube)
+            {
+                cube.Init(_whiteMat);
+                _canInput = true;
             }
         }
     }
