@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Promotion
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "승진"
-  description: "승진 심사 결과가 나왔습니다."
+  description: "승진 심사 결과가 나왔습니다.\n기본급 +20% (최대 3회) / 최대 승진자는 현금 +30만 원"
   eventImage: {fileID: 21300000, guid: 6997acea48af40145afb05d710de6f68, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
