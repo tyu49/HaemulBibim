@@ -19,6 +19,9 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
     Font noticeFont;
     Image image;
     double hideAt;
+    float popupOpenedAt, cardOpenedAt;
+    CanvasGroup eventGroup;
+    RectTransform eventFrame;
     readonly Dictionary<ulong, KHGMoneyAccount> jobs = new();
     readonly Dictionary<ulong, KHGStats> statsByPlayer = new();
     static readonly StatType[] StatTypes = { StatType.Health, StatType.Strength, StatType.Intelligence };
@@ -30,11 +33,8 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         if (IsServer)
         {
             turns.Phase.OnValueChanged += OnPhase;
-            turns.CanRoll += CanRoll;
-            turns.HasPendingInteraction = HasPendingDecisions;
             turns.MoveStarted += TrackPath;
-            turns.PauseAtStart = true;
-            turns.LapPaused += OnLapPaused;
+            turns.LandingHandlers.Add(HandleLanding);
         }
     }
 
@@ -44,12 +44,11 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         if (turns)
         {
             turns.Phase.OnValueChanged -= OnPhase;
-            turns.CanRoll -= CanRoll;
-            if (turns.HasPendingInteraction == HasPendingDecisions) turns.HasPendingInteraction = null;
             turns.MoveStarted -= TrackPath;
-            turns.PauseAtStart = false;
-            turns.LapPaused -= OnLapPaused;
+            turns.LandingHandlers.Remove(HandleLanding);
         }
+        landingFinished = null;
+        landingContinuationRunning = false;
         rankingAnnounced = false;
         inventory.Clear();
         decisions.Clear();
@@ -67,11 +66,101 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         facilityText = null;
     }
 
-    void OnLapPaused(ulong actor, int pausedSequence)
+    Action landingFinished;
+    ulong landingActor;
+    bool landingContinuationRunning;
+
+    bool HandleLanding(ulong actor, BoardPathNode node, Action finish)
     {
-        if (!IsServer) return;
-        HandleLapCompletion(actor, () => turns.ResumeAfterLapPause(actor, pausedSequence));
+        if (!IsServer || !IsSpawned || !status.IsSpawned || landingFinished != null ||
+            !node || !node.TryGetComponent<BoardTile>(out var tile) || !tile.TileData)
+            return false;
+        var life = LifeOf(actor);
+        if (life.Bankrupt || life.Finished) return false;
+        if (tile.TileData.TileType != BoardTileType.Event &&
+            tile.TileData.TileType != BoardTileType.Special && life.PendingLaps == 0)
+            return false;
+        landingActor = actor;
+        landingFinished = finish;
+        landingContinuationRunning = true;
+        StartCoroutine(BeginLanding(actor, node, turns.MapIndex.Value, turns.Maps[turns.MapIndex.Value].Graph.IndexOf(node)));
+        return true;
     }
+
+    System.Collections.IEnumerator BeginLanding(ulong actor, BoardPathNode node, int mapIndex, int index)
+    {
+        // LandingHandlers are called before the manager enters MiniGame.
+        yield return null;
+        landingContinuationRunning = false;
+        if (!IsSpawned || turns.ActiveClientId.Value != actor || turns.Phase.Value != BoardTurnPhase.MiniGame)
+        {
+            landingFinished = null;
+            yield break;
+        }
+        if (LifeOf(actor).PendingLaps > 0)
+            HandleLapCompletion(actor, () => ResolveLanding(actor, node, mapIndex, index));
+        else ResolveLanding(actor, node, mapIndex, index);
+    }
+
+    void CompleteLanding()
+    {
+        var finish = landingFinished;
+        landingFinished = null;
+        landingContinuationRunning = false;
+        finish?.Invoke();
+    }
+
+    void TickLanding()
+    {
+        if (!IsServer || !IsSpawned) return;
+        if (decisions.Count > 0 &&
+            (turns.Phase.Value == BoardTurnPhase.TurnStart || turns.Phase.Value == BoardTurnPhase.WaitForRoll))
+            turns.Deadline.Value = Math.Max(turns.Deadline.Value, NetworkManager.ServerTime.Time + 2);
+        if (landingFinished == null || landingContinuationRunning) return;
+        if (turns.ActiveClientId.Value != landingActor || turns.Phase.Value != BoardTurnPhase.MiniGame)
+        {
+            landingFinished = null;
+            return;
+        }
+        double now = NetworkManager.ServerTime.Time;
+        if (decisions.Count > 0 || !string.IsNullOrEmpty(decisionTitle) && now < decisionUntil ||
+            !string.IsNullOrEmpty(facilityText) && now < facilityUntil ||
+            overlay && overlay.activeSelf && now < hideAt) return;
+        CompleteLanding();
+    }
+
+    bool MoveActivePlayer(ulong actor, int destination)
+    {
+        if (!IsServer || !IsSpawned || actor != turns.ActiveClientId.Value) return false;
+        var graph = turns.Maps[turns.MapIndex.Value].Graph;
+        if ((uint)destination >= (uint)graph.Count || !graph[destination]) return false;
+        foreach (var player in turns.Players)
+            if (player.ClientId == actor && player.Tile == destination) return false;
+        if (turns.Phase.Value == BoardTurnPhase.MiniGame)
+        {
+            if (landingFinished == null) return false;
+            CompleteLanding();
+        }
+        return turns.TryRelocateActivePlayer(actor, destination);
+    }
+
+    System.Collections.IEnumerator SkipUnavailableTurn(ulong actor)
+    {
+        yield return null;
+        while (IsSpawned && decisions.Count > 0) yield return null;
+        if (!IsSpawned || !IsServer || turns.ActiveClientId.Value != actor ||
+            (turns.Phase.Value != BoardTurnPhase.TurnStart && turns.Phase.Value != BoardTurnPhase.WaitForRoll))
+            yield break;
+        bool anyonePlaying = false;
+        foreach (var player in turns.Players)
+            if (!LifeOf(player.ClientId).Bankrupt && !LifeOf(player.ClientId).Finished) anyonePlaying = true;
+        turns.Remaining.Value = 0;
+        turns.IsExtraRoll.Value = false;
+        turns.Phase.Value = anyonePlaying ? BoardTurnPhase.TurnEnd : BoardTurnPhase.Waiting;
+        turns.Deadline.Value = Math.Max(turns.Deadline.Value, NetworkManager.ServerTime.Time + 1);
+    }
+
+
 
     // Only the final tile resolves an event. Lap and branch pauses preserve the remaining dice.
     void OnPhase(BoardTurnPhase previous, BoardTurnPhase phase)
@@ -83,24 +172,11 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
                 rankingAnnounced = true;
                 foreach (var player in turns.Players) ShowRanking(player.ClientId);
             }
-            BeginPersonalTurn(turns.ActiveClientId.Value);
+            ulong actor = turns.ActiveClientId.Value;
+            BeginPersonalTurn(actor);
+            if (LifeOf(actor).Bankrupt || LifeOf(actor).Finished || !CanRoll(actor))
+                StartCoroutine(SkipUnavailableTurn(actor));
         }
-        if (!IsServer || !IsSpawned || !status.IsSpawned || phase != BoardTurnPhase.TurnEnd ||
-            previous != BoardTurnPhase.Moving || randomEvents.Length == 0) return;
-        ulong actor = turns.ActiveClientId.Value;
-        if (LifeOf(actor).Bankrupt || LifeOf(actor).Finished) return;
-        int index = -1;
-        foreach (var player in turns.Players)
-            if (player.ClientId == actor) { index = player.Tile; break; }
-        int mapIndex = turns.MapIndex.Value;
-        if ((uint)mapIndex >= (uint)turns.Maps.Count) return;
-        var map = turns.Maps[mapIndex];
-        if (!map || !map.Graph || (uint)index >= (uint)map.Graph.Count) return;
-        var node = map.Graph[index];
-        if (!node) return;
-        if (LifeOf(actor).PendingLaps > 0)
-            HandleLapCompletion(actor, () => ResolveLanding(actor, node, mapIndex, index));
-        else ResolveLanding(actor, node, mapIndex, index);
     }
 
     void ResolveLanding(ulong actor, BoardPathNode node, int mapIndex, int index)
@@ -217,6 +293,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         if (!card || !card.EventImage) return;
         if (!image) BuildOverlay();
         KHGMoneyNotice.Show(notice, card, message);
+        cardOpenedAt = Time.unscaledTime;
         image.sprite = card.EventImage;
         hideAt = until;
         overlay.SetActive(true);
@@ -253,7 +330,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             float squared = (node.StandPoint.position - graph[current].StandPoint.position).sqrMagnitude;
             if (squared < distance) { nearest = i; distance = squared; }
         }
-        if (nearest < 0 || (nearest != current && !turns.TryRelocatePlayer(actor, nearest))) return false;
+        if (nearest < 0 || (nearest != current && !MoveActivePlayer(actor, nearest))) return false;
         prisonTurns[actor] = Math.Min(5, 2 + crimes);
         return true;
     }
@@ -269,6 +346,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         }
         if (!prisonTurns.TryGetValue(actor, out int remaining) || remaining <= 0) return true;
         prisonTurns[actor] = remaining - 1;
+        ShowInformation(actor, "감옥", $"수감으로 이동을 쉽니다. 남은 수감 {remaining - 1}턴");
         if (remaining == 1) crimeCounts[actor] = 0;
         return false;
     }
@@ -375,6 +453,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         facilityResult = false;
         facility = name;
         facilityText = text;
+        popupOpenedAt = Time.unscaledTime;
         facilityArtwork = LoadFacilityArtwork(name);
         if (IsSubway) StartSubwayPicker();
         facilityChoice = choice;
@@ -387,14 +466,15 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
     {
         ulong actor = rpc.Receive.SenderClientId;
         if (!IsServer || serverFacilityCompleted || id != offerId || actor != facilityActor ||
-            actor != turns.ActiveClientId.Value || turns.Phase.Value != BoardTurnPhase.TurnEnd ||
+            actor != turns.ActiveClientId.Value ||
+            (turns.Phase.Value != BoardTurnPhase.TurnEnd && turns.Phase.Value != BoardTurnPhase.MiniGame) ||
             NetworkManager.ServerTime.Time >= facilityUntil) return;
 
         int cashBefore = status.GetMoney(actor);
         string result = "이번에는 이용하지 않았습니다.";
         if (accept && IsSubway)
         {
-            if (cashBefore < SubwayFare || !turns.TryRelocateActivePlayer(actor, destination))
+            if (cashBefore < SubwayFare || !MoveActivePlayer(actor, destination))
             {
                 RejectFacilityRpc(id, "잔액과 선택한 발판을 확인해 주세요.", RpcTarget.Single(actor, RpcTargetUse.Temp));
                 return;
@@ -510,11 +590,11 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             width, imageHeight + panelHeight);
         var panel = new Rect(area.x, area.y + imageHeight, width, panelHeight);
         Color savedColor = GUI.color;
-        GUI.color = new Color32(255, 246, 222, 255);
-        GUI.DrawTexture(area, Texture2D.whiteTexture);
+        KHGPopupSkin.Panel(area, scale);
         GUI.color = Color.white;
         if (facilityArtwork)
-            GUI.DrawTexture(new Rect(area.x, area.y, width, imageHeight), facilityArtwork, ScaleMode.ScaleToFit);
+            KHGPopupSkin.Illustration(new Rect(area.x + 16 * scale, area.y + 12 * scale,
+                width - 32 * scale, imageHeight - 12 * scale), facilityArtwork, scale);
 
         if (!noticeFont)
             noticeFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Arial" }, 32);
@@ -551,24 +631,20 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
 
     static bool FacilityButton(Rect rect, string label, GUIStyle textStyle, bool primary, bool enabled)
     {
-        Color saved = GUI.color;
-        GUI.color = !enabled ? new Color32(231, 220, 197, 255)
-            : primary ? new Color32(154, 85, 42, 255) : new Color32(242, 217, 173, 255);
-        GUI.DrawTexture(rect, Texture2D.whiteTexture);
-        GUI.color = Color.white;
-        var style = new GUIStyle(textStyle) { fontStyle = FontStyle.Bold };
-        style.normal.textColor = enabled && primary ? Color.white : new Color32(83, 53, 35, 255);
-        bool result = enabled && GUI.Button(rect, label, style);
-        if (!enabled) GUI.Label(rect, label, style);
-        GUI.color = saved;
-        return result;
+        return KHGPopupSkin.Button(rect, label, textStyle, primary, enabled);
     }
-
 
     void Update()
     {
         TickDecisions();
+        TickLanding();
         TickSubwayPicker();
+        if (overlay && overlay.activeSelf && eventFrame && eventGroup)
+        {
+            float progress = Mathf.Clamp01((Time.unscaledTime - cardOpenedAt) / .18f);
+            eventGroup.alpha = progress;
+            eventFrame.anchoredPosition = new Vector2(0, Mathf.Pow(1 - progress, 3) * 18);
+        }
         if (overlay && overlay.activeSelf && (!IsSpawned || NetworkManager.ServerTime.Time >= hideAt))
         {
             image.sprite = null;
@@ -584,16 +660,35 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
         var canvas = overlay.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 500;
+        eventGroup = overlay.AddComponent<CanvasGroup>();
+        eventGroup.interactable = false;
+        eventGroup.blocksRaycasts = false;
+        var frame = new GameObject("Paper frame", typeof(RectTransform));
+        frame.transform.SetParent(overlay.transform, false);
+        var border = frame.AddComponent<Image>();
+        border.sprite = KHGPopupSkin.RoundedSprite;
+        border.type = Image.Type.Sliced;
+        border.color = new Color32(151, 104, 64, 255);
+        border.raycastTarget = false;
+        var shadow = frame.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0.16f, .10f, .05f, .35f);
+        shadow.effectDistance = new Vector2(0, -8);
+        eventFrame = border.rectTransform;
+        float inset = (1f - imageScale) * 0.5f;
+        eventFrame.anchorMin = Vector2.one * inset;
+        eventFrame.anchorMax = Vector2.one * (1f - inset);
+        eventFrame.offsetMin = new Vector2(-6, -6);
+        eventFrame.offsetMax = new Vector2(6, 6);
         var go = new GameObject("Card", typeof(RectTransform));
-        go.transform.SetParent(overlay.transform, false);
+        go.transform.SetParent(eventFrame, false);
         image = go.AddComponent<Image>();
         image.raycastTarget = false;
         image.preserveAspect = true;
         var rect = image.rectTransform;
-        float inset = (1f - imageScale) * 0.5f;
-        rect.anchorMin = Vector2.one * inset;
-        rect.anchorMax = Vector2.one * (1f - inset);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = new Vector2(7, 7);
+        rect.offsetMax = new Vector2(-7, -7);
         if (!noticeFont) noticeFont = Font.CreateDynamicFontFromOSFont(
             new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 32);
         notice = KHGMoneyNotice.Create(overlay.transform, noticeFont);
