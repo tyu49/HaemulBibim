@@ -24,6 +24,7 @@ namespace HaemulBibim.Board
         private readonly List<string> _nameBuffer = new(4);
         private readonly List<bool> _readyBuffer = new(4);
         private readonly List<bool> _hostBuffer = new(4);
+        private readonly List<PlayerLook> _lookBuffer = new(4);
 
         private bool _subscribed;
         private float _copyFeedbackTimer;
@@ -127,6 +128,7 @@ namespace HaemulBibim.Board
             _nameBuffer.Clear();
             _readyBuffer.Clear();
             _hostBuffer.Clear();
+            _lookBuffer.Clear();
 
             if (lobby.Players != null)
             {
@@ -136,12 +138,13 @@ namespace HaemulBibim.Board
                     _nameBuffer.Add(p.PlayerName.ToString());
                     _readyBuffer.Add(p.IsReady);
                     _hostBuffer.Add(p.IsHost);
+                    _lookBuffer.Add(p.Look);
                 }
             }
 
             if (lobbyPreview != null)
             {
-                lobbyPreview.SetPlayers(_nameBuffer, _readyBuffer, _hostBuffer);
+                lobbyPreview.SetPlayers(_nameBuffer, _readyBuffer, _hostBuffer, _lookBuffer);
             }
 
             if (playerCountText != null)
