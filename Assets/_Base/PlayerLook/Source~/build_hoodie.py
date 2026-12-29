@@ -282,6 +282,12 @@ for m in MATS: me.materials.append(m)
 me.set_sharp_from_angle(angle=math.radians(50))
 hoodie = bpy.data.objects.new('Hoodie', me); sc.collection.objects.link(hoodie)
 for b in BONES: hoodie.vertex_groups.new(name=b)
+# 입는 순간 부풀었다가 몸에 붙는 연출용. 몸통과 소매가 각자의 축에서 바깥으로 벌어진다.
+hoodie.shape_key_add(name='Basis'); puff = hoodie.shape_key_add(name='Puff', from_mix=False)
+for v in me.vertices:
+    arm = sum(g.weight for g in v.groups if g.group >= 2)
+    d = Vector((v.co.x - (math.copysign(0.141, v.co.x) if arm > 0.5 else 0), v.co.y - (0 if arm > 0.5 else AX), 0))
+    puff.data[v.index].co = v.co + (d.normalized() * 0.05 if d.length > 1e-5 else d) + Vector((0, 0, 0.012))
 hoodie.parent = rig; mod = hoodie.modifiers.new('Rig', 'ARMATURE'); mod.object = rig
 print('TRIS', sum(len(f.vertices) - 2 for f in me.polygons), 'bounds', [tuple(round(v, 3) for v in c) for c in (hoodie.bound_box[0], hoodie.bound_box[6])])
 
@@ -315,6 +321,7 @@ if prev:
     shoot(os.path.join(prev, 'hd_bb.png'), (0, 0, 0.58), 160, 20, 0.8, 640); back.hide_render = True
     for tag, y, p in (('f', 0, 5), ('q', 35, 10), ('b', -28, 15), ('s', 90, 5)): shoot(os.path.join(prev, 'hd_%s.png' % tag), (0, 0, 0.58), y, p, 1.2, 640)
     shoot(os.path.join(prev, 'hd_c.png'), (0.03, 0, 0.57), 8, 5, 0.32, 640)
+    puff.value = 1; shoot(os.path.join(prev, 'hd_puff.png'), (0, 0, 0.58), 20, 8, 1.2, 640); puff.value = 0
     rig.data.pose_position = 'POSE'
     for n, r in (('Arm.L', (0, 0, -100)), ('Arm.R', (70, 0, 20)), ('Forearm.R', (60, 0, 0)), ('Forearm.L', (0, 0, -40)), ('Chest', (18, 12, 0)), ('Thigh.L', (45, 0, 0))):
         pbn = rig.pose.bones[n]; pbn.rotation_mode = 'XYZ'; pbn.rotation_euler = [math.radians(v) for v in r]

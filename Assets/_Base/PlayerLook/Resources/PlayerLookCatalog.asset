@@ -53,4 +53,11 @@ MonoBehaviour:
   - label: "\uACE0\uAE54\uBAA8\uC790"
     icon: {fileID: 21300000, guid: d4c41ac71351619459da8ab1dc64c4c3, type: 3}
     prefab: {fileID: 6393869056449701566, guid: 6b8faf12aade76f4390080856cc9fa46, type: 3}
+  outfits:
+  - label: "\uC5C6\uC74C"
+    icon: {fileID: 0}
+    model: {fileID: 0}
+  - label: "\uD6C4\uB4DC\uC9D1\uC5C5"
+    icon: {fileID: 21300000, guid: 6b0526a0b95b09644b5fa90c7af677c4, type: 3}
+    model: {fileID: -3085104973458933733, guid: 828ec1312948cbc4ba8d72cb8206c538, type: 3}
   defaultBody: 8

@@ -1,15 +1,17 @@
-"""BoardPlayer 춤 9종을 만들어 BoardPlayer_Dances.fbx로 내보낸다.
+"""BoardPlayer 춤 9종과 Sigma Face 이모트를 만들어 BoardPlayer_Dances.fbx로 내보낸다.
 
 실행 (이 폴더에서):
   blender -b BoardPlayer.blend --python build_dances.py -- [출력.fbx] [출력.blend]
 
 원본 BoardPlayer.blend와 BoardPlayer.fbx는 읽기만 한다. 리그 이름과 계층이 같아서
 BoardPlayer 프리팹의 Animator에서 그대로 재생된다. 30fps, 첫 프레임과 끝 프레임이 같다.
+SigmaFace는 반복하지 않는다. 얼굴과 손가락은 Unity의 SigmaFaceSwap이 붙이고, 여기서는 몸동작만 만든다.
 
 포즈 값 (m, 도). 캐릭터 기준으로 앞 +, 위 +, 바깥쪽 +
   h=(왼쪽,앞,위) 골반 위치   hr / cr / nr=(숙임, 왼쪽 회전, 왼쪽 기울임) 골반 / 가슴 / 머리
   al, ar=(바깥,앞,위) 어깨에서 손목까지   el, er 팔꿈치 방향   gl, gr 바닥에 짚는 손(월드) 과 비중 wg
   sl, sr=(바깥,앞,위) 어깨를 살짝 빼는 양 (팔이 짧아서 이마에 닿게 할 때)
+  jr=(바깥,앞,위) 오른손 검지 끝이 닿을 곳(머리 뼈 기준), pr 검지가 가리키는 방향, wjr 비중
   fl, fr=(바깥,앞,높이) 발목 월드 위치    tl, tr=(숙임,바깥 회전,기울임) 발 회전
   ul, ur=(바깥,앞,위) 골반에서 발목까지, wu=1이면 이 값을 쓴다 (공중, 물구나무용)
 """
@@ -21,9 +23,10 @@ D = dict(h=(0, 0, -.02), hr=(0, 0, 0), cr=(0, 0, 0), nr=(0, 0, 0), lock=(0,),
          al=(.09, .03, -.28), ar=(.09, .03, -.28), el=(.6, -.6, -.4), er=(.6, -.6, -.4),
          gl=(.2, .2, .105), gr=(.2, .2, .105), wgl=(0,), wgr=(0,),
          fl=(.1, 0, .055), fr=(.1, 0, .055), tl=(0, 12, 0), tr=(0, 12, 0), sl=(0, 0, 0), sr=(0, 0, 0),
-         ul=(.03, .02, -.28), ur=(.03, .02, -.28), wu=(0,), kl=(.25, 1, 0), kr=(.25, 1, 0))
+         ul=(.03, .02, -.28), ur=(.03, .02, -.28), wu=(0,), jr=(.2, 0, .1), pr=(0, -.5, .85), wjr=(0,), kl=(.25, 1, 0), kr=(.25, 1, 0))
 PAIR = [('al', 'ar'), ('el', 'er'), ('gl', 'gr'), ('wgl', 'wgr'), ('fl', 'fr'), ('tl', 'tr'), ('ul', 'ur'), ('kl', 'kr'), ('sl', 'sr')]
 LAG = dict(nr=1.2, al=.8, ar=.8)
+FINGER = .235   # 손목에서 검지 끝까지. SigmaFaceSwap의 손가락 길이와 같아야 한다.
 
 
 def P(**k):
@@ -105,11 +108,17 @@ def solve(rig, q):
         a = hp + Rc @ (H[A] - H['Chest'] + fwd(s, q['s' + k]))
         g = q['wg' + k][0]
         tgt = (a + Rc @ fwd(s, q['a' + k])).lerp(fwd(s, q['g' + k]), g)
+        j = q['wjr'][0] if S == 'R' else 0
+        if j > 0:
+            point = (Rn @ fwd(s, q['pr'])).normalized()
+            tgt = tgt.lerp(Pn['Head'] + Rn @ fwd(s, q['jr']) - point * FINGER, j)
         e, w = limb(a, tgt, .165, .165, Rc @ fwd(s, q['e' + k]))
         down = Vector((0, 0, -1)); ref = Vector((s * .75, -.55, -.1)).normalized()
         d1 = Rc.transposed() @ (e - a); Ra = Rc @ swing(ref, d1) @ swing(down, ref)
         Rf = swing(e - a, w - e) @ Ra
-        R[A], R[F], R[W] = Ra, Rf, Rf; Pn[A], Pn[F], Pn[W] = a, e, w
+        Rp = Rf
+        if j > 0: Rp = Rf.to_quaternion().slerp((swing(Rf @ down, point) @ Rf).to_quaternion(), j).to_matrix()
+        R[A], R[F], R[W] = Ra, Rf, Rp; Pn[A], Pn[F], Pn[W] = a, e, w
         T, C, O = 'Thigh.' + S, 'Shin.' + S, 'Foot.' + S
         a = hp + Rh @ (H[T] - H['Hips']); u = min(max(q['wu'][0], 0), 1)
         yaw = Matrix.Rotation(math.radians(q['hr'][1]), 3, 'Z')
@@ -394,8 +403,36 @@ def kungfu_cat():
     return 150, k, mod
 
 
+def sigma_face():
+    """Sigma Face: 얼굴이 바뀌고 → 검지로 뺨에서 턱 끝까지 훑고 → 쉿. 반복하지 않는다."""
+    J = P(h=(0, -.01, -.03), hr=(-4, 34, 0), cr=(-5, 8, 0), nr=(-9, 6, -4), al=(-.1, .13, -.17), el=(.9, -.3, -.4), er=(.9, -.2, -.6),
+          sr=(-.03, .06, .01), wjr=1, fl=(.13, -.03, .055), fr=(.13, .05, .055), tl=(0, 34, 0), tr=(0, 0, 0))
+    S = P(h=(0, .035, -.045), hr=(5, 14, 0), cr=(6, 18, 0), nr=(4, -28, 8), al=(-.08, .12, -.19), el=(.9, -.3, -.4), er=(.9, -.1, -.5),
+          sr=(-.04, .075, .03), wjr=1, jr=(.012, .352, .095), pr=(-.3, -.06, .95), fl=(.13, 0, .055), fr=(.13, 0, .055), tl=(0, 16, 0), tr=(0, 16, 0))
+    k = [(0, P(h=(0, 0, -.02), wjr=0, jr=(.235, .0, .115), pr=(-.15, -.45, .88), sr=(0, 0, 0))),
+         (7, P(h=(0, -.01, -.085), hr=(12, 0, 0), cr=(14, 0, 0), nr=(22, 0, 0), al=(.13, -.07, -.27), ar=(.13, -.07, -.27))),
+         (14, P(h=(0, .01, .0), hr=(-6, 0, 0), cr=(-10, 0, 0), nr=(-14, 0, 0), al=(.16, -.03, -.25), ar=(.16, -.03, -.25), wjr=0)),
+         (24, P(h=(0, 0, -.015), hr=(-4, 0, 0), cr=(-6, 0, 0), nr=(-10, 0, 0), al=(.14, 0, -.26), ar=(.14, 0, -.26), wjr=0, sr=(0, 0, 0))),
+         (36, J), (42, P(jr=(.235, .0, .115), pr=(-.15, -.45, .88))),
+         (54, P(jr=(.212, .045, .01), pr=(-.2, -.4, .88))),
+         (66, P(jr=(.172, .12, -.035), pr=(-.3, -.25, .9), nr=(-12, 8, -6))),
+         (78, P(jr=(.112, .205, -.078), pr=(-.4, -.05, .9))),
+         (88, P(jr=(.012, .355, -.09), pr=(-.55, .1, .82), **{c: J[c] for c in ('h', 'hr', 'cr', 'sr', 'wjr', 'fl', 'fr', 'tl', 'tr')}, nr=(-17, 8, -7))),
+         (95, P(jr=(.012, .355, -.09), pr=(-.55, .1, .82), nr=(-17, 8, -7))),
+         # 턱 끝에서 손가락을 튕겨 떼고 정면으로
+         (100, P(h=(0, .01, .0), hr=(-2, 24, 0), cr=(-4, 6, 0), nr=(-18, 4, -4), jr=(.03, .43, -.05), pr=(-.5, .35, .8))),
+         (108, S), (114, P(h=(0, .025, -.035), nr=(1, -28, 6))),
+         (138, P(h=(0, .045, -.05), hr=(7, 14, 0), cr=(8, 18, 0), nr=(8, -30, 10), al=(-.08, .12, -.19), wjr=1, sr=(-.04, .075, .03),
+                 jr=(.012, .352, .095), pr=(-.3, -.06, .95), **{c: S[c] for c in ('fl', 'fr', 'tl', 'tr')})),
+         # 얼굴이 줄어드는 동안 움츠렸다가 원래 얼굴이 튀어나오며 선다
+         (147, P(h=(0, 0, -.075), hr=(9, 0, 0), cr=(10, 0, 0), nr=(16, 0, 0), al=(.12, .0, -.27), ar=(.12, .0, -.27), wjr=0, sr=(0, 0, 0))),
+         (154, P(h=(0, 0, .0), hr=(-4, 0, 0), cr=(-5, 0, 0), nr=(-8, 0, 0), al=(.15, 0, -.25), ar=(.15, 0, -.25)))]
+    return 162, k
+
+
 DANCES = dict(TakeTheL=take_the_l, SixSeven=six_seven, Breakdance=breakdance, Twerk=twerk, BadChallenge=bad_challenge,
-              HipThrust=hip_thrust, Headspin=headspin, Dolphin=dolphin, KungFuCat=kungfu_cat)
+              HipThrust=hip_thrust, Headspin=headspin, Dolphin=dolphin, KungFuCat=kungfu_cat,
+              SigmaFace=sigma_face)
 
 
 # 바닥에 붙어 있어야 하는 구간 (True면 최저점을 정확히 바닥에 맞춘다)
