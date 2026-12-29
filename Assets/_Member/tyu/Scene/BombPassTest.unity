@@ -2721,7 +2721,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
-  m_Color: {r: 0.92, g: 0.06, b: 0.08, a: 0.841}
+  m_Color: {r: 0.92, g: 0.06, b: 0.08, a: 0.061740004}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3046,19 +3046,19 @@ MonoBehaviour:
   controller: {fileID: 1175577547}
   dangerVolume: {fileID: 1160141592}
   edgeOverlayImage: {fileID: 1047029092}
-  warningThresholdSeconds: 10
+  warningThresholdSeconds: 5
   onlyWhenLocalPlayerHoldsBomb: 1
   localParticipantId: 0
   edgeGlowColor: {r: 0.92, g: 0.06, b: 0.08, a: 1}
-  minEdgeAlpha: 0.62
-  maxEdgeAlpha: 0.88
-  innerClearRatio: 0.56
+  minEdgeAlpha: 0.252
+  maxEdgeAlpha: 0
+  innerClearRatio: 0.59
   edgeFalloffPower: 2.15
   volumeVignetteColor: {r: 0.85, g: 0.04, b: 0.06, a: 1}
-  minVolumeIntensity: 0.22
-  maxVolumeIntensity: 0.34
-  volumeSmoothness: 0.25
-  pulseAmplitude: 0.045
+  minVolumeIntensity: 0
+  maxVolumeIntensity: 0.239
+  volumeSmoothness: 1
+  pulseAmplitude: 0.0139
   minPulseFrequency: 2.2
   maxPulseFrequency: 5.5
   fadeInSpeed: 10
