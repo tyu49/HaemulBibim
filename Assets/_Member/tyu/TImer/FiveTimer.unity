@@ -1956,7 +1956,7 @@ MonoBehaviour:
     nameText: {fileID: 0}
     statusText: {fileID: 0}
   uiAudioSource: {fileID: 346284176}
-  buttonClickClip: {fileID: 8300000, guid: f6b67e7741936b54981485a0dcec19bc, type: 3}
+  buttonClickClip: {fileID: 8300000, guid: 053a6b1365c44d14baae21c58dc99450, type: 3}
 --- !u!82 &346284176
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9754,22 +9754,22 @@ MonoBehaviour:
   tickLoopVolume: 0.35
   sfxSource: {fileID: 1971068930}
   tickLoopSource: {fileID: 0}
-  guideOpenClip: {fileID: 8300000, guid: c8db79524bdbfb04f8edc7aaedd9de25, type: 3}
-  buzzerReadyClip: {fileID: 8300000, guid: 77f903b3dde80cb4eb70a26cdcda0e81, type: 3}
-  buzzerStopClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
-  countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
-  countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
-  tickTockClip: {fileID: 8300000, guid: c3ddf11f1fc0aaa438aabd609473ed5e, type: 3}
-  resultRevealClip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
-  allTiedClip: {fileID: 8300000, guid: 6b5c9ff5b0701dc409f8d79fd5db7d5b, type: 3}
-  matchEndClip: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
-  blackHoleClip: {fileID: 8300000, guid: 1ed220eef94898644ad066bfdd31a80e, type: 3}
-  roadRollerFallClip: {fileID: 8300000, guid: 4da46084059bb954ba280a2d8ee211af, type: 3}
-  roadRollerImpactClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
-  angelAscendClip: {fileID: 8300000, guid: 311c82f50a78e04438b6c6c79d086105, type: 3}
-  truckWarningClip: {fileID: 8300000, guid: 49b91052c87f68d43b3d9863a47b923a, type: 3}
-  truckImpactClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
-  truckScreamClip: {fileID: 8300000, guid: 090e9097c7f7a2541bf9a1e4326c30a0, type: 3}
+  guideOpenClip: {fileID: 8300000, guid: 6adcfbb23c1799a44b6eed68def4ef13, type: 3}
+  buzzerReadyClip: {fileID: 8300000, guid: 0e1f48dab232a4c44a637b10f8c60dc2, type: 3}
+  buzzerStopClip: {fileID: 8300000, guid: 7e2325f2e38b23f43b0cda11dfefae58, type: 3}
+  countdownTickClip: {fileID: 8300000, guid: b675a2f87aad1844394208a3efe152aa, type: 3}
+  countdownGoClip: {fileID: 8300000, guid: 84f2f781684f35941946d68e8feffc53, type: 3}
+  tickTockClip: {fileID: 8300000, guid: 402fa08dc9b8c7443bc9c2c7366fd17a, type: 3}
+  resultRevealClip: {fileID: 8300000, guid: 7be0818f628e0af4281da7fbee2b5466, type: 3}
+  allTiedClip: {fileID: 8300000, guid: 42a1d69e56ad0bc41a4468915dade7c2, type: 3}
+  matchEndClip: {fileID: 8300000, guid: a71c4b6d800fa8449bfa4b642bc79341, type: 3}
+  blackHoleClip: {fileID: 8300000, guid: f20c8c32e4adb7f4786f3b28365551b1, type: 3}
+  roadRollerFallClip: {fileID: 8300000, guid: de33114dbeebd8d489f323c097f09f2e, type: 3}
+  roadRollerImpactClip: {fileID: 8300000, guid: 553eecd26ed113a4d93d54c49e61ceca, type: 3}
+  angelAscendClip: {fileID: 8300000, guid: 046d12280e0abab468aac081f4c049c4, type: 3}
+  truckWarningClip: {fileID: 8300000, guid: e1d1faa43bde59d4d9cc222c7050646d, type: 3}
+  truckImpactClip: {fileID: 8300000, guid: 9b3c2c0bbe8900043b5122e4850a50a6, type: 3}
+  truckScreamClip: {fileID: 8300000, guid: 2e49856d6881f1749b35e121aee99a94, type: 3}
 --- !u!82 &1971068930
 AudioSource:
   m_ObjectHideFlags: 0

@@ -152,30 +152,30 @@ MonoBehaviour:
   deathEffectPlayers:
   - {fileID: 1740285978}
   masterVolume: 0.9
-  introGuideClip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
-  roundStartClip: {fileID: 8300000, guid: 19e56514841b54c42816b15820d482cc, type: 3}
-  countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
-  countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
-  matchVictoryClip: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
-  bombTickClip: {fileID: 8300000, guid: 9341ebfb09b983549bc2cc8e467b7a0e, type: 3}
-  slapSwingClip: {fileID: 8300000, guid: 9db50bc31afe0664fa28faafa2fc02c9, type: 3}
+  introGuideClip: {fileID: 8300000, guid: 6adcfbb23c1799a44b6eed68def4ef13, type: 3}
+  roundStartClip: {fileID: 8300000, guid: b8084de4c4a8b2e4a918325ba42323fe, type: 3}
+  countdownTickClip: {fileID: 8300000, guid: b675a2f87aad1844394208a3efe152aa, type: 3}
+  countdownGoClip: {fileID: 8300000, guid: 84f2f781684f35941946d68e8feffc53, type: 3}
+  matchVictoryClip: {fileID: 8300000, guid: a71c4b6d800fa8449bfa4b642bc79341, type: 3}
+  bombTickClip: {fileID: 8300000, guid: 402fa08dc9b8c7443bc9c2c7366fd17a, type: 3}
+  slapSwingClip: {fileID: 8300000, guid: b42a64e708886704192fcde82c7bb866, type: 3}
   bombPassHitClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
   bombWarningThreshold: 5
   minTickInterval: 0.16
   maxTickInterval: 0.62
   explosionClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
-  rocketChargeClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
-  rocketLaunchClip: {fileID: 8300000, guid: 83ef488acd7dc1b4fbeb20610d39ab67, type: 3}
-  drillSpinLoopClip: {fileID: 0}
-  drillHopClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  drillSinkClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
-  burnAppearClip: {fileID: 8300000, guid: 19e56514841b54c42816b15820d482cc, type: 3}
-  burnLoopClip: {fileID: 0}
-  splitZoomClip: {fileID: 8300000, guid: 1ed220eef94898644ad066bfdd31a80e, type: 3}
-  sweatSplashClip: {fileID: 0}
-  thumbTriggerClip: {fileID: 8300000, guid: f6b67e7741936b54981485a0dcec19bc, type: 3}
-  bodyCrackClip: {fileID: 0}
-  cartoonExplodeClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
+  rocketChargeClip: {fileID: 8300000, guid: a04c7f429a849c94fb7cf19e17c4bdec, type: 3}
+  rocketLaunchClip: {fileID: 8300000, guid: 063cf5b415772024eb6f1cdcfbb87811, type: 3}
+  drillSpinLoopClip: {fileID: 8300000, guid: b781f776fbf4cd840b40851fd5908553, type: 3}
+  drillHopClip: {fileID: 8300000, guid: d632f2d6b4d2a1940ba0a320ec0bf6a8, type: 3}
+  drillSinkClip: {fileID: 8300000, guid: 4ca7fa4fd41d0774c8ce84bab4e8270e, type: 3}
+  burnAppearClip: {fileID: 8300000, guid: 99c95e9680b9ad446a2033183df944d0, type: 3}
+  burnLoopClip: {fileID: 8300000, guid: e9b5ba0774e45554aac5733d65418cc5, type: 3}
+  splitZoomClip: {fileID: 8300000, guid: a3cdc15d69a74dc478795db13d948e90, type: 3}
+  sweatSplashClip: {fileID: 8300000, guid: 6542a2ffe53c498408a6aae179929e25, type: 3}
+  thumbTriggerClip: {fileID: 8300000, guid: d498c2e810c29a1499cd60c9c4159b50, type: 3}
+  bodyCrackClip: {fileID: 8300000, guid: b7594d4d336418c458b45b6f8340a649, type: 3}
+  cartoonExplodeClip: {fileID: 8300000, guid: 33cfc7dbcaf9a814ab1c0dd55ea55e25, type: 3}
 --- !u!4 &44690978
 Transform:
   m_ObjectHideFlags: 0
