@@ -31481,6 +31481,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 952562497981801841, guid: 0817c6c94f17708498da3d26a747af53, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1108784639285148147, guid: 0817c6c94f17708498da3d26a747af53, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -43841,6 +43845,10 @@ PrefabInstance:
     - target: {fileID: 1983451564911733377, guid: 4d4f5101bfe9b5b4c8eb338e929373a2, type: 3}
       propertyPath: m_Name
       value: BoardMap_Steam
+      objectReference: {fileID: 0}
+    - target: {fileID: 1983451564911733377, guid: 4d4f5101bfe9b5b4c8eb338e929373a2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3488833633856577741, guid: 4d4f5101bfe9b5b4c8eb338e929373a2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -57252,6 +57260,8 @@ MonoBehaviour:
   rollingTimeoutSeconds: 8
   movingTimeoutPerTile: 1.2
   mapChangeTimeoutSeconds: 60
+  loadingTimeoutSeconds: 15
+  minLoadingSeconds: 1.2
 --- !u!1001 &1235638867
 PrefabInstance:
   m_ObjectHideFlags: 0

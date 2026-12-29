@@ -11,12 +11,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8207034d-87c3-4a1a-adbe-c76aa1ee57f0" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGameScene.unity" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGameScene.unity.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/indexLayout.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMap.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMap.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/UI/DiceView.renderTexture" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/UI/DiceView.renderTexture" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHG_BoardTest.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHG_BoardTest.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EntitiesClientSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeClientAndServerSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/NetCodeServerSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/QualitySettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/QualitySettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -125,6 +130,7 @@
       <updated>1798382787471</updated>
       <workItem from="1798382787472" duration="199000" />
       <workItem from="1798413898705" duration="2700000" />
+      <workItem from="1798472603978" duration="324000" />
     </task>
     <servers />
   </component>
