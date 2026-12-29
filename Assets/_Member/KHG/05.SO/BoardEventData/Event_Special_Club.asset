@@ -13,8 +13,13 @@ MonoBehaviour:
   m_Name: Event_Special_Club
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "동호회"
-  description: "동호회 친구들이 선물을 준비했습니다."
+  description: "동호회 친구들이 선물을 준비했습니다.\n무작위 아이템 1개 획득"
   eventImage: {fileID: 21300000, guid: f9062bcae4855ba42beaefe94d09727b, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
-  amount: 0
+  amount: 1
   statType: 0
+  lifeEffect: 75
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0

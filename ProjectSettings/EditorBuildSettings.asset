@@ -42,6 +42,9 @@ EditorBuildSettings:
     path: Assets/_Base/ArmWrestle/ArmWrestle.unity
     guid: c69490e9081ebe54fbffd5311220720c
   - enabled: 1
+    path: Assets/Scenes/Test_BoardMapEventEdit.unity
+    guid: 90eda8b58fe99b246b514fd3e394f94d
+  - enabled: 1
     path: Assets/_Base/ColorMemory/ColorMemory.unity
     guid: 86a78b79103cae54abe36c8ba5e26806
   - enabled: 1
