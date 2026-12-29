@@ -1215,22 +1215,14 @@ MonoBehaviour:
   passRangeRing: {fileID: 64877246}
   bombHighlightColor: {r: 0.95, g: 0.22, b: 0.2, a: 1}
   rangeRingSegments: 48
-  animator: {fileID: 0}
-  modelRoot: {fileID: 0}
-  lookAvatar: {fileID: 0}
-  deathEffectPlayer: {fileID: 0}
-  modelTurnSpeed: 720
-  slapLockDuration: 0.77
-  runningParameterName: Running
-  slapParameterName: Slap
-  slapStateName: Slap
-  hideModelUntilConfigured: 1
   knockbackStunDuration: 0.1
   knockbackPhysicsDuration: 0.2
   knockbackDistanceSeconds: 1
   knockbackLinearDamping: 2
+  knockbackAngularDamping: 1
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+  knockbackTumbleSpeed: 11.5
 --- !u!1 &375092829
 GameObject:
   m_ObjectHideFlags: 0
@@ -1884,22 +1876,14 @@ MonoBehaviour:
   passRangeRing: {fileID: 1689825211}
   bombHighlightColor: {r: 0.95, g: 0.22, b: 0.2, a: 1}
   rangeRingSegments: 48
-  animator: {fileID: 0}
-  modelRoot: {fileID: 0}
-  lookAvatar: {fileID: 0}
-  deathEffectPlayer: {fileID: 0}
-  modelTurnSpeed: 720
-  slapLockDuration: 0.77
-  runningParameterName: Running
-  slapParameterName: Slap
-  slapStateName: Slap
-  hideModelUntilConfigured: 1
   knockbackStunDuration: 0.1
   knockbackPhysicsDuration: 0.2
   knockbackDistanceSeconds: 1
   knockbackLinearDamping: 2
+  knockbackAngularDamping: 1
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+  knockbackTumbleSpeed: 11.5
 --- !u!1 &588338753
 GameObject:
   m_ObjectHideFlags: 0
@@ -3177,24 +3161,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassGameController
   playerCount: 4
-  useLobbyPlayerCount: 1
-  startFirstBombOnLocalPlayer: 0
+  startFirstBombOnLocalPlayer: 1
   config:
     CountdownDuration: 3
     BombDuration: 10
     RoundIntervalDuration: 1.5
     PassCooldown: 0.4
-  island: {fileID: 0}
-  waitForIslandIntro: 1
-  introGuidePopup: {fileID: 0}
-  introGuideDuration: 5
-  spawnPoints: []
-  useRectBoundsClamp: 1
   moveSpeed: 6.5
   passRadius: 1.37
   arenaHalfExtents: {x: 8.2, y: 8.2}
   targetFinder: {fileID: 1175577548}
-  networkSync: {fileID: 0}
   participantSlots:
   - {fileID: 1654448040}
   - {fileID: 577910310}
@@ -3675,22 +3651,14 @@ MonoBehaviour:
   passRangeRing: {fileID: 20184731}
   bombHighlightColor: {r: 0.95, g: 0.22, b: 0.2, a: 1}
   rangeRingSegments: 48
-  animator: {fileID: 0}
-  modelRoot: {fileID: 0}
-  lookAvatar: {fileID: 0}
-  deathEffectPlayer: {fileID: 0}
-  modelTurnSpeed: 720
-  slapLockDuration: 0.77
-  runningParameterName: Running
-  slapParameterName: Slap
-  slapStateName: Slap
-  hideModelUntilConfigured: 1
   knockbackStunDuration: 0.1
   knockbackPhysicsDuration: 0.2
   knockbackDistanceSeconds: 1
   knockbackLinearDamping: 2
+  knockbackAngularDamping: 1
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+  knockbackTumbleSpeed: 11.5
 --- !u!4 &1431704534
 Transform:
   m_ObjectHideFlags: 0
@@ -4387,22 +4355,14 @@ MonoBehaviour:
   passRangeRing: {fileID: 1294031363}
   bombHighlightColor: {r: 0.95, g: 0.22, b: 0.2, a: 1}
   rangeRingSegments: 48
-  animator: {fileID: 0}
-  modelRoot: {fileID: 0}
-  lookAvatar: {fileID: 0}
-  deathEffectPlayer: {fileID: 0}
-  modelTurnSpeed: 720
-  slapLockDuration: 0.77
-  runningParameterName: Running
-  slapParameterName: Slap
-  slapStateName: Slap
-  hideModelUntilConfigured: 1
   knockbackStunDuration: 0.1
   knockbackPhysicsDuration: 0.2
   knockbackDistanceSeconds: 1
   knockbackLinearDamping: 2
+  knockbackAngularDamping: 1
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+  knockbackTumbleSpeed: 11.5
 --- !u!1 &1662489601
 GameObject:
   m_ObjectHideFlags: 0

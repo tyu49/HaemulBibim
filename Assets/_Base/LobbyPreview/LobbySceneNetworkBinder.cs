@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using BoardGameRelayLobby;
 using Unity.Netcode;
@@ -13,12 +14,10 @@ namespace HaemulBibim.Board
         [SerializeField] private Button copyCodeButton;
         [SerializeField] private Text copyFeedbackText;
         [SerializeField] private Text playerCountText;
-        [SerializeField] private Text roomRoleInfoText;
         [SerializeField] private Text startRequirementText;
         [SerializeField] private Button readyToggleButton;
         [SerializeField] private Text readyToggleButtonLabel;
         [SerializeField] private Button startGameButton;
-        [SerializeField] private Toggle allowSoloTestToggle;
         [SerializeField] private Button leaveRoomButton;
 
         private readonly List<string> _nameBuffer = new(4);
@@ -27,8 +26,12 @@ namespace HaemulBibim.Board
         private readonly List<PlayerLook> _lookBuffer = new(4);
         private readonly Dictionary<ulong, bool> _shownReady = new(4); // 자리가 당겨져도 헷갈리지 않게 사람별로 기억한다.
 
+        private const float MinLoadingTime = 1f, MaxLoadingTime = 10f;
+
         private bool _subscribed;
+        private bool _starting;
         private float _copyFeedbackTimer;
+        private float _startErrorTimer;
 
         private void Start()
         {
@@ -44,14 +47,26 @@ namespace HaemulBibim.Board
             if (leaveRoomButton != null)
                 leaveRoomButton.onClick.AddListener(OnClickLeaveRoom);
 
-            if (allowSoloTestToggle != null)
-                allowSoloTestToggle.onValueChanged.AddListener(OnToggleAllowSoloTest);
-
             if (copyFeedbackText != null)
                 copyFeedbackText.text = string.Empty;
 
             TryBindLobbyNetworkState();
             RefreshUI();
+            StartCoroutine(FinishLoadingRoutine());
+        }
+
+        /// <summary>참가자 정보를 받아 화면을 채운 뒤에 로딩 화면을 걷는다.</summary>
+        private IEnumerator FinishLoadingRoutine()
+        {
+            float elapsed = 0f;
+            while (elapsed < MinLoadingTime || (!_subscribed && elapsed < MaxLoadingTime))
+            {
+                elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            if (LoadingScreen.Current != null)
+                LoadingScreen.Current.Finish("입장!");
         }
 
         private void Update()
@@ -66,6 +81,12 @@ namespace HaemulBibim.Board
                 _copyFeedbackTimer -= Time.unscaledDeltaTime;
                 if (_copyFeedbackTimer <= 0f && copyFeedbackText != null)
                     copyFeedbackText.text = string.Empty;
+            }
+
+            if (_startErrorTimer > 0f)
+            {
+                _startErrorTimer -= Time.unscaledDeltaTime;
+                if (_startErrorTimer <= 0f) ClearStartError();
             }
         }
 
@@ -92,14 +113,6 @@ namespace HaemulBibim.Board
             var lobby = LobbyNetworkState.Instance;
             bool isHost = NetworkManager.Singleton != null && NetworkManager.Singleton.IsHost;
 
-            if (roomRoleInfoText != null)
-            {
-                roomRoleInfoText.text = isHost
-                    ? "내 역할: 방장 (Host)"
-                    : "내 역할: 참가자 (Client)";
-                roomRoleInfoText.color = isHost ? BoardGameUITheme.AccentAmber : BoardGameUITheme.PrimaryBlue;
-            }
-
             string code = SessionNotice.CurrentJoinCode;
             if (lobby != null && lobby.IsSpawned)
             {
@@ -110,19 +123,16 @@ namespace HaemulBibim.Board
 
             if (roomCodeTitleText != null)
             {
-                roomCodeTitleText.text = string.IsNullOrEmpty(code)
-                    ? "방 코드 : ------"
-                    : $"방 코드 : {code}";
+                roomCodeTitleText.text = string.IsNullOrEmpty(code) ? "------" : code;
             }
 
+            copyCodeButton.interactable = !string.IsNullOrEmpty(code);
+            startGameButton.gameObject.SetActive(isHost);
             if (lobby == null || !lobby.IsSpawned)
             {
-                if (playerCountText != null)
-                    playerCountText.text = "참가 인원 동기화 중...";
-                if (startGameButton != null)
-                    startGameButton.gameObject.SetActive(isHost);
-                if (allowSoloTestToggle != null)
-                    allowSoloTestToggle.gameObject.SetActive(isHost);
+                playerCountText.text = "– / –";
+                startGameButton.interactable = readyToggleButton.interactable = false;
+                ClearStartError();
                 return;
             }
 
@@ -150,37 +160,23 @@ namespace HaemulBibim.Board
             }
 
             if (playerCountText != null)
-                playerCountText.text = $"참가 인원 {_nameBuffer.Count} / {lobby.MaxPlayers.Value}";
+                playerCountText.text = $"{_nameBuffer.Count} / {lobby.MaxPlayers.Value}";
 
-            bool localReady = lobby.TryGetLocalPlayer(out var localState) && localState.IsReady;
-            if (readyToggleButton != null && readyToggleButton.targetGraphic != null)
-            {
-                readyToggleButton.targetGraphic.color = localReady
-                    ? BoardGameUITheme.MutedSlate
-                    : BoardGameUITheme.PrimaryBlue;
-            }
+            bool registered = lobby.TryGetLocalPlayer(out var localState);
+            bool localReady = registered && localState.IsReady;
+            readyToggleButton.interactable = registered && !_starting;
+            readyToggleButton.targetGraphic.color = localReady
+                ? new Color32(68, 93, 118, 255)
+                : new Color32(26, 154, 148, 255);
 
             if (readyToggleButtonLabel != null)
                 readyToggleButtonLabel.text = localReady ? "준비 취소" : "준비 완료";
 
-            bool canStart = lobby.CanStartGame(out string startReason);
-            if (startRequirementText != null)
-            {
-                startRequirementText.text = startReason;
-                startRequirementText.color = canStart ? BoardGameUITheme.AccentGreen : BoardGameUITheme.TextMuted;
-            }
-
-            if (startGameButton != null)
-            {
-                startGameButton.gameObject.SetActive(isHost);
-                startGameButton.interactable = isHost && canStart;
-            }
-
-            if (allowSoloTestToggle != null)
-            {
-                allowSoloTestToggle.gameObject.SetActive(isHost);
-                allowSoloTestToggle.SetIsOnWithoutNotify(lobby.MinPlayersToStart.Value == 1);
-            }
+            // A solo host can press Start to see why the room is still waiting.
+            bool tooFew = _nameBuffer.Count < lobby.MinPlayersToStart.Value;
+            startGameButton.interactable = isHost && registered && !_starting &&
+                (tooFew || lobby.CanStartGame(out _));
+            if (!tooFew || !isHost) ClearStartError();
         }
 
         /// <summary>준비 상태가 바뀐 사람만 돌린다. 방금 들어온 사람은 돌지 않는다.</summary>
@@ -212,7 +208,7 @@ namespace HaemulBibim.Board
 
             GUIUtility.systemCopyBuffer = code;
             if (copyFeedbackText != null)
-                copyFeedbackText.text = "클립보드에 복사되었습니다!";
+                copyFeedbackText.text = "복사 완료!";
             _copyFeedbackTimer = 2f;
         }
 
@@ -226,39 +222,25 @@ namespace HaemulBibim.Board
 
         private void OnClickStartGame()
         {
-            if (LobbyNetworkState.Instance == null || !LobbyNetworkState.Instance.IsSpawned)
+            var lobby = LobbyNetworkState.Instance;
+            if (_starting || lobby == null || !lobby.IsSpawned || !lobby.IsHost)
                 return;
 
-            if (startGameButton != null)
-                startGameButton.interactable = false;
-            if (readyToggleButton != null)
-                readyToggleButton.interactable = false;
-            if (startRequirementText != null)
+            if (!lobby.StartGameAsHost(out string reason))
             {
-                startRequirementText.text = "게임 맵 로딩 중... 잠시만 기다려 주세요.";
-                startRequirementText.color = BoardGameUITheme.AccentAmber;
+                startRequirementText.text = reason;
+                _startErrorTimer = 3f;
+                return;
             }
-
-            if (!LobbyNetworkState.Instance.StartGameAsHost(out string reason))
-            {
-                if (startGameButton != null)
-                    startGameButton.interactable = true;
-                if (readyToggleButton != null)
-                    readyToggleButton.interactable = true;
-                if (startRequirementText != null)
-                {
-                    startRequirementText.text = reason;
-                    startRequirementText.color = BoardGameUITheme.DangerRed;
-                }
-            }
+            _starting = true;
+            ClearStartError();
+            readyToggleButton.interactable = startGameButton.interactable = false;
         }
 
-        private void OnToggleAllowSoloTest(bool allowSolo)
+        private void ClearStartError()
         {
-            if (LobbyNetworkState.Instance == null || !LobbyNetworkState.Instance.IsSpawned)
-                return;
-
-            LobbyNetworkState.Instance.SetMinPlayersForTestRpc(allowSolo ? 1 : 2);
+            startRequirementText.text = string.Empty;
+            _startErrorTimer = 0f;
         }
 
         private void OnClickLeaveRoom()

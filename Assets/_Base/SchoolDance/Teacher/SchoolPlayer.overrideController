@@ -1,0 +1,13 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SchoolPlayer
+  m_Controller: {fileID: 9100000, guid: 83e41baa39c606046b4681d536e03653, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 2409079936946533455, guid: 0aba8c744836c9245ba9304315098f74, type: 3}
+    m_OverrideClip: {fileID: -2187269174713086825, guid: e321a71f93a613446b901c27d0eda76a, type: 3}

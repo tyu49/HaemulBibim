@@ -189,13 +189,12 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             FiveSecondTimerPhase phase = controller.CurrentPhase;
             int total = controller.ActivePlayerCount;
-            int alive = controller.CountAlivePlayers();
             int readyCount = controller.CountReadyPlayers();
             int submittedCount = controller.CountSubmittedPlayers();
             bool hasLocal = controller.TryGetLocalPlayerState(out FiveSecondTimerPlayerState localState);
 
-            UpdateTopStatus(phase, alive > 0 ? alive : total, readyCount, submittedCount);
-            UpdateCenterStage(phase, alive > 0 ? alive : total, readyCount, submittedCount, hasLocal, localState);
+            UpdateTopStatus(phase, total, readyCount, submittedCount);
+            UpdateCenterStage(phase, total, readyCount, submittedCount, hasLocal, localState);
             UpdateControlsGuide(phase, hasLocal, localState);
         }
 
@@ -215,13 +214,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                         phaseBadgeText.text = "시작 카운트다운";
                         break;
                     case FiveSecondTimerPhase.Playing:
-                        phaseBadgeText.text = $"{controller.CurrentRound.Value}라운드 진행 중";
-                        break;
-                    case FiveSecondTimerPhase.ResultReveal:
-                        phaseBadgeText.text = controller.IsAllTiedThisRound.Value ? "전원 동점!" : "기록 공개";
+                        phaseBadgeText.text = "5초 타이머 진행 중";
                         break;
                     case FiveSecondTimerPhase.Ended:
-                        phaseBadgeText.text = "최종 순위 확정";
+                        phaseBadgeText.text = "측정 종료";
                         break;
                     default:
                         phaseBadgeText.text = "대기";
@@ -298,18 +294,15 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                     SetPlayingTimerVisual(elapsed);
                     break;
 
-                case FiveSecondTimerPhase.ResultReveal:
-                    SetCenterTexts(
-                        controller.IsAllTiedThisRound.Value ? "전원 동점! 재경기!" : "기록 동시 공개!",
-                        controller.IsAllTiedThisRound.Value
-                            ? "오차 차이가 0.001초 이하입니다. 다시 시작합니다."
-                            : "5초에서 가장 먼 참가자가 탈락합니다.");
-                    break;
-
                 case FiveSecondTimerPhase.Ended:
-                    SetCenterTexts(
-                        "최종 순위 확정!",
-                        "결과는 메인 게임으로 돌아가서 발표됩니다.");
+                    string reasonText = controller.CurrentEndReason switch
+                    {
+                        FiveSecondTimerEndReason.AllSubmitted => "모든 플레이어가 입력을 마쳤습니다.",
+                        FiveSecondTimerEndReason.TimeExpired => "10초 제한 시간이 지나 측정이 종료되었습니다.",
+                        FiveSecondTimerEndReason.InsufficientPlayers => "최소 인원 미만으로 라운드가 종료되었습니다.",
+                        _ => "측정이 종료되었습니다."
+                    };
+                    SetCenterTexts("측정 종료!", $"{reasonText} (결과 표시 단계 전까지 완료)");
                     break;
             }
         }
@@ -406,12 +399,9 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 FiveSecondTimerPhase.Playing => hasLocal && localState.HasSubmitted
                     ? "기록 잠금 완료 — 결과 공개 전까지 대기"
                     : "[SPACE] 5초 타이머 정지",
-                FiveSecondTimerPhase.ResultReveal => controller.IsAllTiedThisRound.Value
-                    ? "전원 동점 — 잠시 후 재경기 시작"
-                    : "꼴등 탈락 — 잠시 후 남은 인원으로 다음 라운드 시작",
                 FiveSecondTimerPhase.Ended => controller.IsServer
-                    ? "순위 확정 완료 — [F4]로 메인 게임 복귀 또는 [다시 하기]"
-                    : "순위 확정 완료 — 메인 게임 복귀 대기 중",
+                    ? "측정 완료 — [다시 하기]로 새 라운드를 시작할 수 있습니다."
+                    : "측정 완료 — 방장의 다음 진행을 기다리는 중",
                 _ => string.Empty
             };
 
@@ -522,17 +512,10 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                     statusColor = state.HasSubmitted ? StatusDoneColor : StatusPlayingColor;
                     bgColor = state.HasSubmitted ? BadgeSubmittedBg : BadgeIdleBg;
                     break;
-                case FiveSecondTimerPhase.ResultReveal:
-                    statusText = state.IsRoundLoser
-                        ? "탈락!"
-                        : (state.IsTimedOut ? "시간 초과" : $"{state.RecordedSeconds:0.00}s");
-                    statusColor = state.IsRoundLoser || state.IsTimedOut ? StatusPlayingColor : StatusReadyColor;
-                    bgColor = state.IsRoundLoser ? BadgeIdleBg : BadgeReadyBg;
-                    break;
                 case FiveSecondTimerPhase.Ended:
-                    statusText = state.FinalRank == 1 ? "생존!" : $"{state.FinalRank}등";
-                    statusColor = state.FinalRank == 1 ? StatusReadyColor : StatusMutedColor;
-                    bgColor = state.FinalRank == 1 ? BadgeReadyBg : BadgeIdleBg;
+                    statusText = state.HasSubmitted ? "입력 완료" : (state.IsTimedOut ? "시간 초과" : "대기");
+                    statusColor = state.HasSubmitted ? StatusDoneColor : StatusMutedColor;
+                    bgColor = state.HasSubmitted ? BadgeSubmittedBg : BadgeIdleBg;
                     break;
                 default:
                     statusText = string.Empty;
