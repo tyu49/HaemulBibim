@@ -39,6 +39,8 @@ namespace HorseRace.Racing
 
 		protected IReadOnlyList<HorseEffectModule> Horses => _horses;
 
+		private int Stream => ManagedCategory == HorseEventCategory.DirectEffect ? RaceClock.EffectStream : RaceClock.EncounterStream;
+
 		internal bool AutomaticDrawsEnabled { get; set; } = true;
 
 		protected virtual void Update()
@@ -68,7 +70,7 @@ namespace HorseRace.Racing
 				return false;
 			}
 			float num = Mathf.Clamp(_blankChancePercent, 0f, 100f);
-			if (!IncludeBlankInWeightedDraw && _blankEvent != null && HasCandidates(_blankEvent) && num > 0f && (num >= 100f || Random.value < num * 0.01f))
+			if (!IncludeBlankInWeightedDraw && _blankEvent != null && HasCandidates(_blankEvent) && num > 0f && (num >= 100f || RaceClock.Value(Stream) < num * 0.01f))
 			{
 				return TryGrant(_blankEvent);
 			}
@@ -89,7 +91,7 @@ namespace HorseRace.Racing
 			{
 				return false;
 			}
-			float num3 = Random.Range(0f, num2);
+			float num3 = RaceClock.Range(Stream, 0f, num2);
 			HorseEventSO horseEventSO2 = null;
 			events = _events;
 			foreach (HorseEventSO horseEventSO3 in events)
@@ -159,7 +161,7 @@ namespace HorseRace.Racing
 			{
 				return false;
 			}
-			float num3 = Random.Range(0f, num2);
+			float num3 = RaceClock.Range(Stream, 0f, num2);
 			HorseEffectModule horseEffectModule2 = null;
 			horses = _horses;
 			foreach (HorseEffectModule horseEffectModule3 in horses)
@@ -266,7 +268,7 @@ namespace HorseRace.Racing
 		{
 			float num = Mathf.Max(0.01f, Mathf.Min(_eventInterval.x, _eventInterval.y));
 			float maxInclusive = Mathf.Max(num, Mathf.Max(_eventInterval.x, _eventInterval.y));
-			return Random.Range(num, maxInclusive);
+			return RaceClock.Range(Stream, num, maxInclusive);
 		}
 
 		[ContextMenu("Grant Random Event")]

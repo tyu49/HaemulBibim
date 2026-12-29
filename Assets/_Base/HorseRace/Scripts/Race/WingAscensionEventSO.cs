@@ -94,8 +94,8 @@ namespace HorseRace.Racing
 				HorseLapRunner runner = _owner.Runner;
 				RaceFlowController race = runner.BoundRace;
 				Transform horse = runner.MovementRoot;
-				Camera main = Camera.main;
-				Vector3 vector = ((main != null) ? Vector3.ProjectOnPlane(main.transform.forward, Vector3.up) : Vector3.zero);
+				// 실제 카메라는 컴퓨터마다 다르게 돌아가 있을 수 있어 정해진 시점에서 날아온다.
+				Vector3 vector = ((race != null && race.CameraController != null) ? Vector3.ProjectOnPlane(race.CameraController.GetRaceView().rotation * Vector3.forward, Vector3.up) : Vector3.zero);
 				Vector3 direction = ((vector.sqrMagnitude > 0.0001f) ? (-vector.normalized) : Vector3.ProjectOnPlane(horse.right, Vector3.up).normalized);
 				_plane = CreatePlane();
 				Transform plane = _plane.transform;

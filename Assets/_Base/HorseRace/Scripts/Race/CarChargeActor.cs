@@ -67,6 +67,8 @@ namespace HorseRace.Racing
 			}
 		}
 
+		private static readonly RaycastHit[] _sceneryHits = new RaycastHit[32];
+
 		private void Awake()
 		{
 			Transform transform = ((_modelRoot != null) ? _modelRoot : base.transform);
@@ -139,7 +141,7 @@ namespace HorseRace.Racing
 			}
 			Vector3 position = _target.Runner.MovementRoot.position;
 			Vector3 vector = position + Vector3.up * _definition.GroundOffset;
-			if (!TryFindVisibleSpawn(_viewCamera, vector, out var spawn))
+			if (!TryFindVisibleSpawn(vector, out var spawn))
 			{
 				Debug.LogWarning("카메라에 보이는 차량 스폰 위치를 찾을 수 없어 돌진 이벤트를 취소했습니다.", this);
 				CancelIfApproaching();
@@ -165,13 +167,17 @@ namespace HorseRace.Racing
 			_race?.PlaySound(_definition.SpawnSound);
 		}
 
-		private bool TryFindVisibleSpawn(Camera viewCamera, Vector3 center, out Vector3 spawn)
+		// 어디서 나타나는지가 승부를 바꾸므로 실제 카메라 대신 모두에게 같은 16:9 시점으로 고른다.
+		private bool TryFindVisibleSpawn(Vector3 center, out Vector3 spawn)
 		{
-			Plane[] planes = GeometryUtility.CalculateFrustumPlanes(viewCamera);
-			Vector3 forward = viewCamera.transform.forward;
+			LeaderCameraController rig = _race.CameraController;
+			Pose view = rig.GetRaceView();
+			Matrix4x4 projection = Matrix4x4.Perspective(rig.RaceViewFieldOfView, 16f / 9f, _viewCamera.nearClipPlane, _viewCamera.farClipPlane);
+			Plane[] planes = GeometryUtility.CalculateFrustumPlanes(projection * Matrix4x4.TRS(view.position, view.rotation, new Vector3(1f, 1f, -1f)).inverse);
+			Vector3 forward = view.rotation * Vector3.forward;
 			float num = Mathf.Atan2(forward.x, forward.z) * 57.29578f;
 			float num2 = 15f;
-			float num3 = num + UnityEngine.Random.Range(0f - num2, num2);
+			float num3 = num + RaceClock.Range(RaceClock.CarStream, 0f - num2, num2);
 			for (int num4 = 4; num4 > 0; num4--)
 			{
 				float num5 = _definition.PreferredSpawnDistance * (float)num4 / 4f;
@@ -181,7 +187,7 @@ namespace HorseRace.Racing
 					float f = (num3 + (float)num6 * num2) * (MathF.PI / 180f);
 					Vector3 vector = center + new Vector3(Mathf.Sin(f), 0f, Mathf.Cos(f)) * num5;
 					Vector3 vector2 = vector + Vector3.up * _modelCenterHeight;
-					if (IsInsideFrustum(planes, vector2) && !Physics.Linecast(viewCamera.transform.position, vector2, -5, QueryTriggerInteraction.Ignore))
+					if (IsInsideFrustum(planes, vector2) && !IsHiddenByScenery(view.position, vector2))
 					{
 						spawn = vector;
 						return true;
@@ -189,6 +195,22 @@ namespace HorseRace.Racing
 				}
 			}
 			spawn = default;
+			return false;
+		}
+
+		// 말과 래그돌은 물리 갱신 시점에 따라 위치가 조금씩 다르므로 움직이지 않는 지형만 본다.
+		private static bool IsHiddenByScenery(Vector3 from, Vector3 to)
+		{
+			Vector3 toTarget = to - from;
+			int count = Physics.RaycastNonAlloc(from, toTarget.normalized, _sceneryHits, toTarget.magnitude, -5, QueryTriggerInteraction.Ignore);
+			for (int i = 0; i < count; i++)
+			{
+				Collider collider = _sceneryHits[i].collider;
+				if (collider.attachedRigidbody == null && collider.GetComponentInParent<HorseLapRunner>() == null)
+				{
+					return true;
+				}
+			}
 			return false;
 		}
 

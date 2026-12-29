@@ -119,8 +119,8 @@ namespace HorseRace.Racing
 			{
 				float num2 = Mathf.Max(0f, Mathf.Min(_horizontalLaunchSpeed.x, _horizontalLaunchSpeed.y));
 				float maxInclusive = Mathf.Max(num2, Mathf.Max(_horizontalLaunchSpeed.x, _horizontalLaunchSpeed.y));
-				float f = UnityEngine.Random.Range(0f, MathF.PI * 2f);
-				float num3 = UnityEngine.Random.Range(num2, maxInclusive) + horse.CurrentMoveSpeed * num;
+				float f = RaceClock.Range(RaceClock.FlowStream, 0f, MathF.PI * 2f);
+				float num3 = RaceClock.Range(RaceClock.FlowStream, num2, maxInclusive) + horse.CurrentMoveSpeed * num;
 				Vector3 direction = new Vector3(Mathf.Cos(f), 0f, Mathf.Sin(f)) * num3;
 				localVelocity = horse.transform.InverseTransformDirection(direction);
 				localVelocity.y = _launchVelocity.y;
@@ -128,7 +128,7 @@ namespace HorseRace.Racing
 			}
 			else
 			{
-				localVelocity.x += UnityEngine.Random.Range(0f - _sidewaysVelocity, _sidewaysVelocity);
+				localVelocity.x += RaceClock.Range(RaceClock.FlowStream, 0f - _sidewaysVelocity, _sidewaysVelocity);
 			}
 			if (!component.Launch(localVelocity, num, _explosionVelocity, _explosionRadius, _tumbleSpeed, _limbSpin, _tumbleAcceleration, _tumbleDuration, this, allowStopped))
 			{

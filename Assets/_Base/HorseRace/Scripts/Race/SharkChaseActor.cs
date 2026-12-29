@@ -294,9 +294,9 @@ namespace HorseRace.Racing
 			if (flag)
 			{
 				_target = horse;
-				_targetChangedAt = Time.time;
+				_targetChangedAt = RaceClock.Now;
 			}
-			float num = Time.time - _targetChangedAt;
+			float num = RaceClock.Now - _targetChangedAt;
 			float targetBlendDuration = _definition.TargetBlendDuration;
 			if (num >= targetBlendDuration)
 			{

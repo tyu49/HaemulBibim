@@ -344,7 +344,7 @@ namespace HorseRace.Racing
 			{
 				if (!(num >= 1f))
 				{
-					return Random.value < num;
+					return RaceClock.Value(RaceClock.HurdleStream) < num;
 				}
 				return true;
 			}
@@ -365,7 +365,7 @@ namespace HorseRace.Racing
 			{
 				return null;
 			}
-			return _tripCandidates[Random.Range(0, _tripCandidates.Count)];
+			return _tripCandidates[RaceClock.Range(RaceClock.HurdleStream, 0, _tripCandidates.Count)];
 		}
 
 		private static bool IsRacing(HorseLapRunner runner)

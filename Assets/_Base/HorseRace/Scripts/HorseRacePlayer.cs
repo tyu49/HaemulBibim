@@ -12,6 +12,8 @@ namespace HorseRace
         public bool IsLocal;
 
         public HorseRaceBet Bet { get; internal set; }
+        /// <summary>결과로 받거나 잃은 돈. 1이 1만이다. 0이면 표시하지 않는다.</summary>
+        public int Reward { get; internal set; }
     }
 
     /// <summary>경주가 끝난 뒤 알려 주는 결과. 우승자가 없으면 Winner는 None이고 아무도 맞히지 못한다.</summary>
