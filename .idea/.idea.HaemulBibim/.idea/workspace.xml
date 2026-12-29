@@ -11,25 +11,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
-<<<<<<< HEAD
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Systems.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Systems.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveTimerDefeatPreview.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveTimerDefeatPreview.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatEffectPlayer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatEffectPlayer.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatPreviewController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerDefeatPreviewController.cs" afterDir="false" />
-=======
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGame.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGame.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/Cube.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/Cube.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/InputColor.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/InputColor.cs.meta" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/Boss.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/LeaveWork.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/LeaveWork/LeaveWork.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/RememberTest.cs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/RememberTest.cs.meta" beforeDir="false" />
->>>>>>> main
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -57,8 +39,6 @@
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/Assets/MultiplayerLobbyTest/Editor/MultiplayerLobbySetupWizard.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/GameResult.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/MiniGame/ArmBattle/ArmBattle.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.ai.assistant@b3e9736707ce/Modules/Unity.AI.Toolkit.Accounts/Services/States/ApiAccessibleState.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Library/PackageCache/com.unity.netcode.gameobjects@0387e44dcdf9/Runtime/Transports/UTP/UnityTransport.cs" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="McpProjectServerCommands">
@@ -149,7 +129,7 @@
     "Unity 연결 대상.연결 대상.executor": "Debug",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "WSH",
+    "git-widget-placeholder": "main",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",

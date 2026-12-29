@@ -6993,7 +6993,6 @@ MonoBehaviour:
   freeModeButton: {fileID: 1026099488}
   buttonBackground: {fileID: 1026099487}
   buttonLabel: {fileID: 892591045}
-  toggleKey: 20
   minZoomScale: 0.5
   maxZoomScale: 2
   minDistance: 5
@@ -45193,7 +45192,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerLooks
   manager: {fileID: 1235010401}
-  mapManager: {fileID: 0}
   pawns:
   - {fileID: 544996777}
   - {fileID: 2083029670}
@@ -56606,13 +56604,8 @@ MonoBehaviour:
   bombTagSceneName: BombTag
   bombTagScenePath: Assets/_Member/tyu/BombTag.unity
   allowToggleUnloadWithF3: 1
-  fiveTimerSceneName: FiveTimer
-  fiveTimerScenePath: Assets/_Member/tyu/TImer/FiveTimer.unity
-  allowToggleUnloadWithF4: 1
   boardTurnManager: {fileID: 1235010401}
-  baseBoardTurnManager: {fileID: 0}
   stageWorldOffset: {x: 0, y: 0, z: 500}
-  fiveTimerStageWorldOffset: {x: 0, y: 0, z: 1000}
   wipeCoverDuration: 0.38
   wipeHoldDuration: 0.12
   wipeRevealDuration: 0.38

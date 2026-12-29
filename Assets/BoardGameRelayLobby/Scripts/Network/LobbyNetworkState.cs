@@ -13,7 +13,7 @@ namespace BoardGameRelayLobby
     /// [설계 원칙]
     /// 1. 호스트와 참가자 모두 동일한 RPC(RegisterPlayerNicknameRpc, ToggleReadyRpc)로 서버에 요청을 보냅니다.
     /// 2. 모든 상태 변경(Players, JoinCode, MaxPlayers)은 서버(if (IsServer))에서만 수행합니다.
-    /// 3. 방 관리 기능(게임 시작, 최소 인원 설정)만 호스트 권한으로 제한됩니다.
+    /// 3. 방장만 게임을 시작할 수 있습니다.
     /// </summary>
     public class LobbyNetworkState : NetworkBehaviour
     {
@@ -62,7 +62,7 @@ namespace BoardGameRelayLobby
                 int defaultMin = RelaySessionManager.Instance != null
                     ? RelaySessionManager.Instance.defaultMinPlayersToStart
                     : 2;
-                MinPlayersToStart.Value = Mathf.Clamp(defaultMin, 1, MaxPlayers.Value);
+                MinPlayersToStart.Value = Mathf.Clamp(defaultMin, 2, MaxPlayers.Value);
             }
 
             // 핵심 원칙: 호스트 본인도 참가자와 완전히 동일하게 Server RPC로 닉네임을 등록합니다.
@@ -207,18 +207,6 @@ namespace BoardGameRelayLobby
         }
 
         /// <summary>
-        /// 방장 전용: 로컬 단독 테스트를 위해 최소 시작 인원을 1명 또는 2명으로 변경합니다.
-        /// </summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        public void SetMinPlayersForTestRpc(int minPlayers, RpcParams rpcParams = default)
-        {
-            if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
-                return;
-
-            MinPlayersToStart.Value = Mathf.Clamp(minPlayers, 1, MaxPlayers.Value);
-        }
-
-        /// <summary>
         /// 이탈 정책(전원 메인 메뉴 복귀): 서버가 세션 종료를 확정했을 때
         /// Shutdown 직전에 남은 클라이언트들에게 종료 사유를 전파합니다.
         /// </summary>
@@ -239,9 +227,10 @@ namespace BoardGameRelayLobby
                 return false;
             }
 
-            if (Players.Count < MinPlayersToStart.Value)
+            int minimum = Mathf.Max(2, MinPlayersToStart.Value);
+            if (Players.Count < minimum)
             {
-                statusMessage = $"최소 {MinPlayersToStart.Value}명 이상 입장해야 시작할 수 있습니다. (현재 {Players.Count}명)";
+                statusMessage = $"최소 {minimum}명 이상 입장해야 시작할 수 있습니다.";
                 return false;
             }
 
@@ -276,10 +265,20 @@ namespace BoardGameRelayLobby
             if (!CanStartGame(out failureReason))
                 return false;
 
-            SessionNotice.GameStarted = true;
-            NetworkManager.Singleton.SceneManager.LoadScene(
+            if (SessionNotice.GameStarted)
+            {
+                failureReason = "게임을 시작하는 중입니다.";
+                return false;
+            }
+            var result = NetworkManager.Singleton.SceneManager.LoadScene(
                 RelaySessionManager.GameSceneName,
                 LoadSceneMode.Single);
+            if (result != SceneEventProgressStatus.Started)
+            {
+                failureReason = "게임을 시작할 수 없습니다. 다시 시도해 주세요.";
+                return false;
+            }
+            SessionNotice.GameStarted = true;
             return true;
         }
 

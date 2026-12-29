@@ -101,24 +101,6 @@ namespace HaemulBibim.Board
         /// <summary>칸에 멈춰 섰을 때 서버에서만 부른다. 처음으로 true를 돌려준 쪽이 그 칸을 맡는다.</summary>
         public readonly List<LandingHandler> LandingHandlers = new List<LandingHandler>();
 
-        // Item integration: final dice review and a one-shot movement penalty.
-        public delegate bool RollReviewHandler(ulong actor, int first, int second, Action<bool> finish);
-        public readonly List<RollReviewHandler> RollReviewHandlers = new List<RollReviewHandler>();
-        private readonly HashSet<ulong> halfMovePending = new HashSet<ulong>();
-        private bool rollReviewPending;
-        private int firstDie, secondDie;
-
-        /// <summary>Server-only. Queue half distance for an opponent's next accepted roll. Does not stack.</summary>
-        public bool TryApplyNextMoveHalf(ulong actor, ulong target)
-        {
-            if (!IsSpawned || !IsServer || rules?.Active == null || actor == target ||
-                rules.Active.ClientId != actor ||
-                (Phase.Value != BoardTurnPhase.TurnStart && Phase.Value != BoardTurnPhase.WaitForRoll)) return false;
-            foreach (var player in Players)
-                if (player.ClientId == target && IsPlaying(player)) return halfMovePending.Add(target);
-            return false;
-        }
-
         private readonly HashSet<ulong> reported = new HashSet<ulong>();
         private readonly HashSet<ulong> loadedClients = new HashSet<ulong>();
         private BoardMoveRules rules;
@@ -145,7 +127,11 @@ namespace HaemulBibim.Board
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) LandingHandlers.Add(OfferStarCards);
+            if (IsServer)
+            {
+                LandingHandlers.Add(OfferStarCards);
+                LandingHandlers.Add(OfferSubway);
+            }
             Phase.OnValueChanged += OnPhaseChanged;
             ActiveClientId.OnValueChanged += OnActiveChanged;
             Round.OnValueChanged += OnNumberChanged;
@@ -184,8 +170,8 @@ namespace HaemulBibim.Board
         public override void OnNetworkDespawn()
         {
             LandingHandlers.Remove(OfferStarCards);
-            halfMovePending.Clear();
-            rollReviewPending = false;
+            LandingHandlers.Remove(OfferSubway);
+            ResetSubway();
             ResetStarEvents();
             Phase.OnValueChanged -= OnPhaseChanged;
             ActiveClientId.OnValueChanged -= OnActiveChanged;
@@ -280,6 +266,7 @@ namespace HaemulBibim.Board
         {
             if (!IsSpawned || !IsServer) return;
             TickStarEvents();
+            TickSubway();
 
             bool expired = NetworkManager.ServerTime.Time >= Deadline.Value;
             switch (Phase.Value)
@@ -299,14 +286,6 @@ namespace HaemulBibim.Board
                     break;
                 case BoardTurnPhase.Rolling:
                     if (expired || AllReported()) AfterRoll();
-                    break;
-                case BoardTurnPhase.MiniGame:
-                    // A missing/disconnected UI cannot keep a dice review open forever.
-                    if (rollReviewPending && expired)
-                    {
-                        rollReviewPending = false;
-                        ContinueAfterRoll();
-                    }
                     break;
                 case BoardTurnPhase.Moving:
                     if (expired || AllReported()) AfterMove();
@@ -333,8 +312,6 @@ namespace HaemulBibim.Board
         private void BeginMatch()
         {
             autoStart = false;
-            halfMovePending.Clear();
-            rollReviewPending = false;
             RefreshWaitingPlayers();
 
             var ids = new List<ulong>();
@@ -352,7 +329,6 @@ namespace HaemulBibim.Board
 
         private void StartTurn(bool extraRoll = false)
         {
-            rollReviewPending = false;
             if (rules.Active == null)
             {
                 Phase.Value = BoardTurnPhase.Waiting;
@@ -429,10 +405,7 @@ namespace HaemulBibim.Board
 
         private void Roll()
         {
-            rollReviewPending = false;
             rules.Roll(out int first, out int second);
-            firstDie = first;
-            secondDie = second;
             total = first + second;
             Remaining.Value = total;
             EnterPresentation(BoardTurnPhase.Rolling, rollingTimeoutSeconds);
@@ -441,30 +414,6 @@ namespace HaemulBibim.Board
 
         private void AfterRoll()
         {
-            int id = sequence;
-            ulong actor = rules.Active.ClientId;
-            foreach (RollReviewHandler handler in RollReviewHandlers)
-            {
-                if (!handler(actor, firstDie, secondDie, reroll =>
-                {
-                    if (!IsSpawned || !IsServer || !rollReviewPending || sequence != id ||
-                        rules.Active == null || rules.Active.ClientId != actor || Phase.Value != BoardTurnPhase.MiniGame) return;
-                    rollReviewPending = false;
-                    if (reroll) Roll();
-                    else ContinueAfterRoll();
-                })) continue;
-                rollReviewPending = true;
-                Enter(BoardTurnPhase.MiniGame, 32f);
-                return;
-            }
-            ContinueAfterRoll();
-        }
-
-        private void ContinueAfterRoll()
-        {
-            if (halfMovePending.Remove(rules.Active.ClientId)) rules.HalveRemaining();
-            total = rules.Remaining;
-            Remaining.Value = total;
             // 갈림길 칸 위에서 턴을 시작했다면 움직이기 전에 먼저 고른다.
             if (rules.NeedsChoice) Enter(BoardTurnPhase.ChooseBranch, branchLimitSeconds);
             else Move(0);
@@ -640,7 +589,6 @@ namespace HaemulBibim.Board
         {
             if (!IsSpawned || NetworkManager.ShutdownInProgress) return;
 
-            halfMovePending.Remove(id);
             for (int i = Players.Count - 1; i >= 0; i--)
                 if (Players[i].ClientId == id) Players.RemoveAt(i);
 

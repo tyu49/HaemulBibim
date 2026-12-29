@@ -67,6 +67,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             isShowing = true;
             ApplySprites();
+            FiveSecondTimerAudio.Instance?.PlayGuideOpen();
 
             if (popupRoot != null)
                 popupRoot.SetActive(true);

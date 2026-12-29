@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using HaemulBibim.Board;
 using HaemulBibim.Tyu.Board;
+using HaemulBibim.Tyu.MiniGame.Roulette;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,13 +15,6 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
     [RequireComponent(typeof(NetworkObject))]
     public sealed class BombTagAdditiveLoader : NetworkBehaviour
     {
-        private enum MiniGameTarget : byte
-        {
-            None = 0,
-            BombTag = 1,
-            FiveTimer = 2
-        }
-
         [Header("폭탄 돌리기 씬 설정 (F3)")]
         [SerializeField] private string bombTagSceneName = "BombTag";
         [SerializeField] private string bombTagScenePath = "Assets/_Member/tyu/BombTag.unity";
@@ -45,6 +39,14 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [SerializeField] private float wipeRevealDuration = 0.38f;
         [SerializeField] private Color wipeColor = Color.black;
 
+        [Header("랜덤 미니게임 룰렛 설정 (F5)")]
+        [SerializeField] private MiniGameRouletteOverlay rouletteOverlay;
+        [SerializeField] private List<MiniGameRouletteEntry> rouletteEntries = new List<MiniGameRouletteEntry>
+        {
+            new MiniGameRouletteEntry { target = MiniGameTarget.BombTag, displayName = "폭탄 돌리기" },
+            new MiniGameRouletteEntry { target = MiniGameTarget.FiveTimer, displayName = "5초 타이머" }
+        };
+
         private readonly List<Behaviour> disabledBoardBehaviours = new List<Behaviour>();
         private readonly List<Renderer> disabledBoardRenderers = new List<Renderer>();
         private readonly List<Collider> disabledBoardColliders = new List<Collider>();
@@ -56,6 +58,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private MiniGameTarget pendingServerTarget = MiniGameTarget.None;
         private bool serverTransitionInProgress;
         private bool localWipeActive;
+        private bool localRouletteActive;
         private bool subscribedSceneEvents;
         private bool baseBoardPaused;
         private double baseBoardPausedAtServerTime;
@@ -71,7 +74,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         public bool IsFiveTimerLoaded =>
             activeMiniGame == MiniGameTarget.FiveTimer && loadedMiniGameScene.IsValid() && loadedMiniGameScene.isLoaded;
         public bool IsAnyMiniGameLoaded => loadedMiniGameScene.IsValid() && loadedMiniGameScene.isLoaded;
-        public bool IsTransitioning => serverTransitionInProgress || localWipeActive;
+        public bool IsTransitioning => serverTransitionInProgress || localWipeActive || localRouletteActive;
 
         private void Awake()
         {
@@ -109,6 +112,12 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (keyboard == null)
                 return;
 
+            if (keyboard.f5Key.wasPressedThisFrame)
+            {
+                TriggerRandomMiniGame();
+                return;
+            }
+
             MiniGameTarget requested = MiniGameTarget.None;
             if (keyboard.f3Key.wasPressedThisFrame)
                 requested = MiniGameTarget.BombTag;
@@ -125,6 +134,33 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             HandleLocalToggle(requested);
+        }
+
+        public void TriggerRandomMiniGame()
+        {
+            if (IsAnyMiniGameLoaded || HasAnyLoadedMiniGameScene() || IsTransitioning)
+                return;
+
+            if (IsSpawned && NetworkManager != null && NetworkManager.IsListening)
+            {
+                RequestStartRouletteRpc();
+                return;
+            }
+
+            StartCoroutine(LocalRouletteAndLoadRoutine());
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void RequestStartRouletteRpc(RpcParams rpc = default)
+        {
+            if (!IsServer || serverTransitionInProgress || HasAnyLoadedMiniGameScene())
+                return;
+
+            MiniGameTarget selected = PickRandomTarget(out int seed);
+            if (selected == MiniGameTarget.None)
+                return;
+
+            StartCoroutine(ServerRouletteAndOpenRoutine(selected, seed));
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -175,7 +211,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void HandleLocalToggle(MiniGameTarget requested)
         {
-            if (localWipeActive)
+            if (localWipeActive || localRouletteActive)
                 return;
 
             Scene existingTarget = FindLoadedScene(requested);
@@ -195,6 +231,12 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         }
 
         [Rpc(SendTo.ClientsAndHost)]
+        private void BeginRouletteRpc(byte targetId, int seed)
+        {
+            StartCoroutine(PlayLocalRouletteClientRoutine((MiniGameTarget)targetId, seed));
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
         private void BeginWipeCoverRpc(bool opening)
         {
             StopCoverRoutineIfRunning();
@@ -211,6 +253,58 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private void CompleteCloseAndRevealRpc()
         {
             StartCoroutine(CompleteCloseAndRevealRoutine());
+        }
+
+        private IEnumerator ServerRouletteAndOpenRoutine(MiniGameTarget target, int seed)
+        {
+            serverTransitionInProgress = true;
+            pendingServerTarget = target;
+            SetBoardPaused(true);
+
+            // 1. 모든 참가자에게 룰렛 팝업 연출 브로드캐스트
+            BeginRouletteRpc((byte)target, seed);
+            MiniGameRouletteOverlay overlay = EnsureRouletteOverlay();
+            yield return new WaitForSecondsRealtime(overlay.TotalEstimatedDuration + 0.05f);
+
+            // 2. 바운스 강조 직후 왼쪽→오른쪽 검은색 와이프 Cover 시작
+            BeginWipeCoverRpc(true);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, wipeCoverDuration) + 0.05f);
+
+            // 3. 서버가 NGO SceneManager로 모든 클라이언트에 Additive 로드
+            string sceneName = GetSceneName(target);
+            SceneEventProgressStatus status = NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Additive);
+            if (status != SceneEventProgressStatus.Started)
+            {
+                Debug.LogError($"[BombTagAdditiveLoader] 서버 Additive 로드 실패: {sceneName}, status={status}");
+                SetBoardPaused(false);
+                CompleteCloseAndRevealRpc();
+                pendingServerTarget = MiniGameTarget.None;
+                serverTransitionInProgress = false;
+            }
+        }
+
+        private IEnumerator PlayLocalRouletteClientRoutine(MiniGameTarget target, int seed)
+        {
+            localRouletteActive = true;
+            MiniGameRouletteOverlay overlay = EnsureRouletteOverlay();
+            yield return overlay.PlayRouletteRoutine(GetActiveRouletteEntries(), target, seed);
+            localRouletteActive = false;
+        }
+
+        private IEnumerator LocalRouletteAndLoadRoutine()
+        {
+            MiniGameTarget selected = PickRandomTarget(out int seed);
+            if (selected == MiniGameTarget.None)
+                yield break;
+
+            localRouletteActive = true;
+            SetBoardPaused(true);
+
+            MiniGameRouletteOverlay overlay = EnsureRouletteOverlay();
+            yield return overlay.PlayRouletteRoutine(GetActiveRouletteEntries(), selected, seed);
+
+            localRouletteActive = false;
+            yield return LocalLoadMiniGameRoutine(selected);
         }
 
         private IEnumerator ServerOpenMiniGameRoutine(MiniGameTarget target)
@@ -298,6 +392,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             localWipeActive = true;
             EnsureWipeOverlay();
             yield return AnimateWipeCover(wipeCoverDuration);
+            HideRouletteOverlay();
             coverRoutine = null;
         }
 
@@ -314,6 +409,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             // Cover 코루틴이 늦게 끝나서 화면을 다시 덮는 경쟁 상태를 방지
             StopCoverRoutineIfRunning();
+            HideRouletteOverlay();
             EnsureWipeOverlay();
 
             // 클라이언트 씬 로드 완료 직후 타이밍 차이를 고려해 최대 1.5초 대기
@@ -351,6 +447,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private IEnumerator CompleteCloseAndRevealRoutine()
         {
             StopCoverRoutineIfRunning();
+            HideRouletteOverlay();
             EnsureWipeOverlay();
             if (loadedMiniGameScene.IsValid())
                 offsetAppliedScenePaths.Remove(loadedMiniGameScene.path);
@@ -375,6 +472,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             SetBoardPaused(true);
             EnsureWipeOverlay();
             yield return AnimateWipeCover(wipeCoverDuration);
+            HideRouletteOverlay();
 
             string targetScene = ResolveSceneToLoad(target);
             AsyncOperation loadOp = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Additive);
@@ -835,6 +933,59 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             return default;
+        }
+
+        private MiniGameRouletteOverlay EnsureRouletteOverlay()
+        {
+            if (rouletteOverlay == null)
+                rouletteOverlay = GetComponent<MiniGameRouletteOverlay>();
+
+            if (rouletteOverlay == null)
+                rouletteOverlay = gameObject.AddComponent<MiniGameRouletteOverlay>();
+
+            return rouletteOverlay;
+        }
+
+        private void HideRouletteOverlay()
+        {
+            if (rouletteOverlay != null)
+                rouletteOverlay.HideImmediate();
+            localRouletteActive = false;
+        }
+
+        private IReadOnlyList<MiniGameRouletteEntry> GetActiveRouletteEntries()
+        {
+            if (rouletteEntries == null || rouletteEntries.Count == 0)
+            {
+                rouletteEntries = new List<MiniGameRouletteEntry>
+                {
+                    new MiniGameRouletteEntry { target = MiniGameTarget.BombTag, displayName = "폭탄 돌리기" },
+                    new MiniGameRouletteEntry { target = MiniGameTarget.FiveTimer, displayName = "5초 타이머" }
+                };
+            }
+
+            return rouletteEntries;
+        }
+
+        private MiniGameTarget PickRandomTarget(out int seed)
+        {
+            IReadOnlyList<MiniGameRouletteEntry> entries = GetActiveRouletteEntries();
+            seed = Random.Range(1, int.MaxValue);
+            if (entries.Count == 0)
+                return MiniGameTarget.None;
+
+            int index = Random.Range(0, entries.Count);
+            return entries[index].target;
+        }
+
+        private bool HasAnyLoadedMiniGameScene()
+        {
+            Scene bombScene = FindLoadedScene(MiniGameTarget.BombTag);
+            if (bombScene.IsValid() && bombScene.isLoaded)
+                return true;
+
+            Scene timerScene = FindLoadedScene(MiniGameTarget.FiveTimer);
+            return timerScene.IsValid() && timerScene.isLoaded;
         }
 
         private string ResolveSceneToLoad(MiniGameTarget target)

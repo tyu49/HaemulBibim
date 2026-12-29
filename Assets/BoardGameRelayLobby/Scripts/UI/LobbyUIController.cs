@@ -66,7 +66,7 @@ namespace BoardGameRelayLobby
                 startGameButton.onClick.AddListener(OnClickStartGame);
 
             if (allowSoloTestToggle != null)
-                allowSoloTestToggle.onValueChanged.AddListener(OnToggleAllowSoloTest);
+                allowSoloTestToggle.gameObject.SetActive(false);
 
             if (copyFeedbackText != null)
                 copyFeedbackText.text = string.Empty;
@@ -130,8 +130,6 @@ namespace BoardGameRelayLobby
                     playerCountText.text = "동기화 중...";
                 if (startGameButton != null)
                     startGameButton.gameObject.SetActive(isHost);
-                if (allowSoloTestToggle != null)
-                    allowSoloTestToggle.gameObject.SetActive(isHost);
                 return;
             }
 
@@ -222,7 +220,7 @@ namespace BoardGameRelayLobby
                 readyToggleButtonLabel.text = localReady ? "준비 취소" : "준비 완료";
             }
 
-            // 방장 전용: 게임 시작 버튼 및 단독 테스트 토글
+            // 방장 전용 게임 시작 버튼
             bool canStart = lobby.CanStartGame(out string startReason);
             if (startRequirementText != null)
             {
@@ -236,11 +234,6 @@ namespace BoardGameRelayLobby
                 startGameButton.interactable = isHost && canStart;
             }
 
-            if (allowSoloTestToggle != null)
-            {
-                allowSoloTestToggle.gameObject.SetActive(isHost);
-                allowSoloTestToggle.SetIsOnWithoutNotify(lobby.MinPlayersToStart.Value == 1);
-            }
         }
 
         private void OnClickCopyJoinCode()
@@ -277,14 +270,6 @@ namespace BoardGameRelayLobby
                     startRequirementText.color = BoardGameUITheme.DangerRed;
                 }
             }
-        }
-
-        private void OnToggleAllowSoloTest(bool allowSolo)
-        {
-            if (LobbyNetworkState.Instance == null || !LobbyNetworkState.Instance.IsSpawned)
-                return;
-
-            LobbyNetworkState.Instance.SetMinPlayersForTestRpc(allowSolo ? 1 : 2);
         }
 
         private void OnClickLeaveRoom()

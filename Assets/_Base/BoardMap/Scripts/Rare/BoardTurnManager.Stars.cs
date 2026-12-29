@@ -5,15 +5,18 @@ using UnityEngine;
 
 namespace HaemulBibim.Board
 {
-    internal enum StarEvent : byte { Taco, Dance, Giant, Voltage }
+    internal enum StarEvent : byte { Taco, Dance, Giant, Voltage, Sans, EmojiMeteor }
 
     internal static class StarTiming
     {
         public const float Reveal = 1.55f, Teaser = 2.8f, Sigma = 1.8f, SixSeven = 7f;
         public const float Rise = 3.6f, Travel = .32f, Disco = 30f, Burn = 20f;
+        public const float MeteorIntro = 6.4f;
         public static float Duration(StarEvent kind) => kind switch
         {
             StarEvent.Dance => Teaser + Disco,
+            StarEvent.Sans => 7.5f,
+            StarEvent.EmojiMeteor => MeteorIntro,
             StarEvent.Voltage => Teaser + Sigma + SixSeven + 1.25f,
             StarEvent.Giant => Rise + Travel + 1.8f,
             _ => 1.8f
@@ -24,58 +27,54 @@ namespace HaemulBibim.Board
     {
         internal StarEventView StarView { get; set; }
         readonly System.Random starRandom = new System.Random();
-        readonly StarEvent[] deck = new StarEvent[4];
+        readonly List<StarEvent> availableEvents = new List<StarEvent>(6);
         readonly List<int> laserTargets = new List<int>();
         Action finishStar;
         ulong starActor;
         int starTicket;
-        bool choosingStar, tacoActive, giantActive;
+        bool choosingStar, tacoActive, giantActive, sansActive, meteorsActive;
         double starUntil, nextLaser;
 
         bool OfferStarCards(ulong actor, BoardPathNode tile, Action finish)
         {
             // BoardMapBuilder names the recessed gold star tiles Tile_NNN_Roulette.
             if (!tile.name.EndsWith("_Roulette", StringComparison.Ordinal)) return false;
-            for (int i = 0; i < deck.Length; i++) deck[i] = (StarEvent)i;
-            for (int i = 0; i < 3; i++)
-            {
-                int j = starRandom.Next(i, 4);
-                (deck[i], deck[j]) = (deck[j], deck[i]);
-            }
-            // Prefer fresh events. If both persistent effects exist one of them can encore.
-            if (tacoActive || giantActive)
-            {
-                StarEvent omit = tacoActive && (!giantActive || starRandom.Next(2) == 0) ? StarEvent.Taco : StarEvent.Giant;
-                int i = Array.IndexOf(deck, omit);
-                (deck[3], deck[i]) = (deck[i], deck[3]);
-            }
+            availableEvents.Clear();
+            if (!tacoActive) availableEvents.Add(StarEvent.Taco);
+            if (!giantActive) availableEvents.Add(StarEvent.Giant);
+            if (!sansActive) availableEvents.Add(StarEvent.Sans);
+            if (!meteorsActive) availableEvents.Add(StarEvent.EmojiMeteor);
+            availableEvents.Add(StarEvent.Dance);
+            availableEvents.Add(StarEvent.Voltage);
             finishStar = finish;
             starActor = actor;
             choosingStar = true;
             starUntil = NetworkManager.ServerTime.Time + 20;
-            ShowStarCardsRpc(++starTicket, actor, SlotOf(actor), starUntil);
+            ShowStarCardsRpc(++starTicket, actor, SlotOf(actor));
             return true;
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void ShowStarCardsRpc(int ticket, ulong actor, int slot, double deadline)
+        void ShowStarCardsRpc(int ticket, ulong actor, int slot)
         {
-            if (StarView) StarView.Offer(ticket, slot, NetworkManager.LocalClientId == actor, deadline);
+            if (StarView) StarView.Offer(ticket, slot, NetworkManager.LocalClientId == actor);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        internal void PickStarRpc(int ticket, int card, RpcParams rpc = default)
+        internal void PickStarRpc(int ticket, RpcParams rpc = default)
         {
-            if (!choosingStar || ticket != starTicket || card < 0 || card >= 3 ||
+            if (!choosingStar || ticket != starTicket ||
                 Phase.Value != BoardTurnPhase.MiniGame || rpc.Receive.SenderClientId != starActor ||
                 ActiveClientId.Value != starActor || NetworkManager.ServerTime.Time >= starUntil) return;
-            ResolveStar(card);
+            ResolveStar();
         }
 
-        void ResolveStar(int card)
+        void ResolveStar()
         {
             choosingStar = false;
-            StarEvent kind = deck[card];
+            StarEvent kind = availableEvents[starRandom.Next(availableEvents.Count)];
+            if (kind == StarEvent.Sans) sansActive = true;
+            if (kind == StarEvent.EmojiMeteor) meteorsActive = true;
             double start = NetworkManager.ServerTime.Time + StarTiming.Reveal;
             starUntil = start + StarTiming.Duration(kind);
             if (kind == StarEvent.Taco) tacoActive = true;
@@ -92,7 +91,7 @@ namespace HaemulBibim.Board
                             if (CanScorch(map, group.GetChild(i))) laserTargets.Add(i);
                 }
             }
-            RevealStarRpc(starTicket, card, kind, MapIndex.Value, start, starRandom.Next());
+            RevealStarRpc(starTicket, kind, MapIndex.Value, start, starRandom.Next());
         }
 
         internal static bool CanScorch(BoardEraMap map, Transform building)
@@ -109,9 +108,9 @@ namespace HaemulBibim.Board
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        void RevealStarRpc(int ticket, int card, StarEvent kind, int map, double start, int seed)
+        void RevealStarRpc(int ticket, StarEvent kind, int map, double start, int seed)
         {
-            if (StarView) StarView.Reveal(ticket, card, kind, maps[map], start, seed);
+            if (StarView) StarView.Reveal(ticket, kind, maps[map], start, seed);
         }
 
         void TickStarEvents()
@@ -127,7 +126,7 @@ namespace HaemulBibim.Board
                 }
                 else if (now >= starUntil)
                 {
-                    if (choosingStar) ResolveStar(starRandom.Next(3));
+                    if (choosingStar) ResolveStar();
                     else
                     {
                         var finish = finishStar;
@@ -189,7 +188,7 @@ namespace HaemulBibim.Board
         void ResetStarEvents()
         {
             finishStar = null;
-            choosingStar = tacoActive = giantActive = false;
+            choosingStar = tacoActive = giantActive = sansActive = meteorsActive = false;
             laserTargets.Clear();
             if (StarView) StarView.ClearMap();
         }

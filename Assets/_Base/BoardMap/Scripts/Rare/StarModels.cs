@@ -6,7 +6,7 @@ using V = UnityEngine.Vector3;
 namespace HaemulBibim.Board
 {
     // One vertex-coloured mesh per prop. Dimensions are local to the prop.
-    internal sealed class StarModels
+    internal sealed partial class StarModels
     {
         readonly List<V> vertices = new List<V>();
         readonly List<Color32> colors = new List<Color32>();

@@ -15,7 +15,7 @@ namespace HaemulBibim.Menu
         {
             "VictoryRide", "TakeTheL", "SixSeven", "Breakdance", "Twerk",
             "BadChallenge", "HipThrust", "Headspin", "Dolphin", "KungFuCat",
-            "SigmaFace"
+            "SigmaFace", "PlankGroove"
         };
         [SerializeField] private string idleState = "Idle";
         [Tooltip("춤을 바꾸는 간격(초). Customize에서 춤을 시작하기까지의 시간이기도 하다.")]

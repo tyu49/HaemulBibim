@@ -9,7 +9,7 @@ public sealed class KHGStats : IStatOwner
 {
     static readonly ConditionalWeakTable<IPlayer, KHGStats> ByPlayer = new();
     public const int Initial = 5;
-    public const int Maximum = 100;
+    public const int Maximum = 10;
     public Dictionary<StatType, int> Stats { get; }
     public string LastMessage { get; private set; }
     public bool HospitalPending { get; private set; }
