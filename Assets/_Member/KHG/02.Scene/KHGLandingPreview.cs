@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(BoardTurnManager), typeof(BoardPlayerStatus)), DisallowMultipleComponent]
-public sealed class KHGLandingPreview : NetworkBehaviour
+public sealed partial class KHGLandingPreview : NetworkBehaviour
 {
     [SerializeField] BoardEventSO[] randomEvents = Array.Empty<BoardEventSO>();
     [SerializeField, Min(0.1f)] float displaySeconds = 5f;
@@ -26,12 +26,25 @@ public sealed class KHGLandingPreview : NetworkBehaviour
     {
         turns = GetComponent<BoardTurnManager>();
         status = GetComponent<BoardPlayerStatus>();
-        if (IsServer) turns.Phase.OnValueChanged += OnPhase;
+        if (IsServer)
+        {
+            turns.Phase.OnValueChanged += OnPhase;
+            turns.MoveStarted += TrackPath;
+        }
     }
 
     public override void OnNetworkDespawn()
     {
-        if (turns) turns.Phase.OnValueChanged -= OnPhase;
+        if (turns)
+        {
+            turns.Phase.OnValueChanged -= OnPhase;
+            turns.MoveStarted -= TrackPath;
+        }
+        StopAllCoroutines();
+        lives.Clear();
+        ResetBag();
+        decisions.Clear();
+        decisionTitle = null;
         if (overlay) overlay.SetActive(false);
         foreach (var account in jobs.Values)
             if (account) Destroy(account.gameObject);
@@ -44,8 +57,20 @@ public sealed class KHGLandingPreview : NetworkBehaviour
     // Only a final landing enters TurnEnd. A branch stops at ChooseBranch.
     void OnPhase(BoardTurnPhase previous, BoardTurnPhase phase)
     {
-        if (!IsServer || !IsSpawned || !status.IsSpawned || phase != BoardTurnPhase.TurnEnd ||
-            previous != BoardTurnPhase.Moving || randomEvents.Length == 0) return;
+        if (!IsServer || !IsSpawned || !status.IsSpawned) return;
+        if (!IsHost) TrackServerSegment(previous, phase);
+        if (phase == BoardTurnPhase.TurnStart && !turns.IsExtraRoll.Value)
+            StartPersonalTurn(turns.ActiveClientId.Value);
+        if (phase != BoardTurnPhase.TurnEnd) return;
+        ulong current = turns.ActiveClientId.Value;
+        bool normalLanding = previous == BoardTurnPhase.Moving;
+        if (LifeOf(current).PendingLaps > 0)
+            FinishLaps(current, () => { if (normalLanding) ResolveLanding(); });
+        else if (normalLanding) ResolveLanding();
+    }
+
+    void ResolveLanding()
+    {
         ulong actor = turns.ActiveClientId.Value;
         int index = -1;
         foreach (var player in turns.Players)
@@ -64,13 +89,21 @@ public sealed class KHGLandingPreview : NetworkBehaviour
         }
         if (tile.TileData.TileType != BoardTileType.Event) return;
 
-        int pick = UnityEngine.Random.Range(0, randomEvents.Length);
+        // Skip category covers, test cards and excluded minigames.
+        var eligible = new List<int>();
+        for (int i = 0; i < randomEvents.Length; i++)
+        {
+            var candidate = randomEvents[i];
+            if (candidate && candidate.EventImage && (KHGStats.IsStat(candidate) ||
+                KHGMoneyAccount.IsMoney(candidate) || candidate.LifeEffect != KHGLifeEffect.None)) eligible.Add(i);
+        }
+        if (eligible.Count == 0) return;
+        int pick = eligible[UnityEngine.Random.Range(0, eligible.Count)];
         var card = randomEvents[pick];
-        if (!card || !card.EventImage) return;
-
-        bool personal = KHGStats.IsStat(card);
+        bool personal = KHGStats.IsStat(card) || card.LifeEffect != KHGLifeEffect.None;
         string message = card.Description;
-        if (KHGMoneyAccount.IsMoney(card)) message = ApplyMoney(actor, card);
+        if (card.LifeEffect != KHGLifeEffect.None) message = ApplyLife(actor, card);
+        else if (KHGMoneyAccount.IsMoney(card)) message = ApplyMoney(actor, card);
         else if (personal) message = ApplyStats(actor, card);
 
         double until = NetworkManager.ServerTime.Time + displaySeconds;
@@ -87,15 +120,20 @@ public sealed class KHGLandingPreview : NetworkBehaviour
     string ApplyMoney(ulong actor, BoardEventSO card)
     {
         // Keep only job/debt metadata here. The balance belongs to BoardPlayerStatus.
-        if (!jobs.TryGetValue(actor, out var account))
-        {
-            var go = new GameObject($"KHG Account {actor}");
-            go.transform.SetParent(transform, false);
-            jobs[actor] = account = go.AddComponent<KHGMoneyAccount>();
-        }
+        var account = AccountOf(actor);
+        var life = LifeOf(actor);
+        account.salary = Salary(actor);
+        account.workState = life.Career == Career.Retired ? KHGMoneyAccount.WorkState.Retired :
+            FindJob(life.Career) != null ? KHGMoneyAccount.WorkState.Employed : KHGMoneyAccount.WorkState.Unemployed;
         int id = card.MoneyEventId;
         int delta = KHGMoneyAccount.Calculate(id, card.Amount, status.GetMoney(actor),
             account.debt, account.workState, account.salary);
+        if (delta < 0 && id != 9 && Effects(actor).Insurance)
+        {
+            Effects(actor).Insurance = false;
+            return "보험증이 지출을 1회 막았습니다.";
+        }
+        delta = GiftIncome(actor, life.Reward(delta));
         if (id == 9 && account.debt == 0) return "갚을 대출금이 없습니다.";
         if (id == 9) account.debt += delta;
         if (delta != 0) status.AddMoney(actor, delta);
@@ -107,7 +145,7 @@ public sealed class KHGLandingPreview : NetworkBehaviour
     KHGStats GetStats(ulong actor)
     {
         // The shared status API only exposes MyStats for the local player.
-        // This scene starts at zero and these cards are its only stat writer.
+        // KHG_BoardTest starts at five for each stat.
         if (!statsByPlayer.TryGetValue(actor, out var stats))
         {
             var initial = new Dictionary<StatType, int>();
@@ -121,7 +159,10 @@ public sealed class KHGLandingPreview : NetworkBehaviour
     {
         var stats = GetStats(actor);
         var before = new Dictionary<StatType, int>(stats.Stats);
-        string message = stats.Resolve(card, UnityEngine.Random.Range(0, int.MaxValue));
+        bool gain = card.EventType.EventType == BoardEventType.StatUp;
+        int amount = gain ? LifeOf(actor).Reward(card.Amount) : card.Amount;
+        string message = stats.Apply(card.Description, card.StatType, card.StatTarget, amount, gain,
+            UnityEngine.Random.Range(0, int.MaxValue));
         foreach (var type in StatTypes)
         {
             int delta = stats.Stats[type] - before[type];
@@ -191,17 +232,8 @@ public sealed class KHGLandingPreview : NetworkBehaviour
                 choice = $"대출 상환 · {repay}만 원";
                 enabled = repay > 0;
                 break;
-            case "학교":
-                text = "수업에서 새로운 것을 배웠습니다.";
-                if (schoolVisits.Add((actor, mapIndex, tileIndex)))
-                {
-                    StatType type = StatTypes[UnityEngine.Random.Range(0, StatTypes.Length)];
-                    text = GetStats(actor).Apply(text, type, KHGStatTarget.Single, 2, true, 0);
-                    status.SetStat(actor, type, GetStats(actor).Stats[type]);
-                }
-                else text = "이 학교의 수업은 이미 들었습니다.";
-                break;
-            case "법원": text = "법정에 도착했습니다. 이번에는 소송을 진행하지 않습니다."; break;
+            case "학교": OpenSchool(actor, mapIndex, tileIndex); return;
+            case "법원": OpenCourt(actor, 20); return;
             case "감옥": text = "감옥에 도착했습니다. 수감 기준과 보석금은 미정입니다."; break;
             case "백화점": text = "백화점에 도착했습니다. 상품과 가격은 미정입니다."; break;
             case "전망대": text = "전망대에 도착했습니다. 중간 순위 집계는 준비 중입니다."; break;
@@ -290,6 +322,8 @@ public sealed class KHGLandingPreview : NetworkBehaviour
 
     void OnGUI()
     {
+        if (DrawDecision()) { bagOpen = false; return; }
+        if (DrawBag()) return;
         if (string.IsNullOrEmpty(facilityText) || !IsSpawned ||
             NetworkManager.ServerTime.Time >= facilityUntil) return;
 
@@ -381,6 +415,7 @@ public sealed class KHGLandingPreview : NetworkBehaviour
 
     void Update()
     {
+        TickDecisions();
         if (overlay && overlay.activeSelf && (!IsSpawned || NetworkManager.ServerTime.Time >= hideAt))
         {
             image.sprite = null;

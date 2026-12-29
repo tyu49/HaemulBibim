@@ -16,5 +16,10 @@ MonoBehaviour:
   description: "졸업 심사를 통과했습니다.\n재학생은 조기 졸업 / 비재학생은 지력 +2"
   eventImage: {fileID: 21300000, guid: 3c8a4d895bfdf5249a5fecbddf1f9305, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
-  amount: 0
-  statType: 0
+  amount: 2
+  statType: 2
+  lifeEffect: 71
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0

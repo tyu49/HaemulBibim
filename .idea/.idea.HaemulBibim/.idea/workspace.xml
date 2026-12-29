@@ -12,12 +12,6 @@
   <component name="ChangeListManager">
     <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/UI/DiceView.renderTexture" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/UI/DiceView.renderTexture" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuButtonFx.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuButtonFx.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGame.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/00.Scene/MiniGame.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/SettingManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/01.Scripts/SettingManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -135,7 +129,7 @@
     "Unity 연결 대상.연결 대상.executor": "Debug",
     "cidr.known.project.marker": "true",
     "codeWithMe.voiceChat.enabledByDefault": "false",
-    "git-widget-placeholder": "WSH",
+    "git-widget-placeholder": "TYU",
     "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -169,12 +163,10 @@
     </configuration>
     <configuration name="Unity 에디터에 연결" type="UNITY_DEBUG_RUN_CONFIGURATION" factoryName="Unity Debug" show_console_on_std_err="false" show_console_on_std_out="false" port="50000" address="localhost" useMixedMode="false">
       <option name="allowRunningInParallel" value="false" />
+      <option name="coreClr" value="false" />
       <option name="listenPortForConnections" value="false" />
       <option name="pid" />
       <option name="projectPathOnTarget" />
-      <option name="runtimes">
-        <list />
-      </option>
       <option name="selectedOptions">
         <list />
       </option>

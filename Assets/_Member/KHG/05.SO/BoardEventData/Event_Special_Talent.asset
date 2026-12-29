@@ -16,5 +16,10 @@ MonoBehaviour:
   description: "숨은 재능을 발견했습니다.\n직업 관련 스탯 +3 (직업이 없으면 직접 선택)"
   eventImage: {fileID: 21300000, guid: faf0006dcea6e154a98a9ba894e866d6, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
-  amount: 0
+  amount: 3
   statType: 0
+  lifeEffect: 76
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0

@@ -16,5 +16,10 @@ MonoBehaviour:
   description: "새 직장에서 제안을 받았습니다.\n다른 직업 1개 선택 · 승진 횟수 0회 / 은퇴자는 현금 +15만 원"
   eventImage: {fileID: 21300000, guid: 4629198f71702e546855501f82052cf3, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
-  amount: 0
+  amount: 15
   statType: 0
+  lifeEffect: 68
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0
