@@ -1,4 +1,5 @@
 using System.Collections;
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,6 +23,14 @@ namespace HaemulBibim.Board
         private void Start()
         {
             _openTime = Time.unscaledTime;
+
+            // 로비 없이 이 씬만 켜서 테스트할 때는 로컬 방 버튼을 가리지 않게 바로 숨긴다.
+            if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsListening)
+            {
+                HideOverlay();
+                return;
+            }
+
             if (manager == null)
                 manager = FindFirstObjectByType<BoardTurnManager>();
 

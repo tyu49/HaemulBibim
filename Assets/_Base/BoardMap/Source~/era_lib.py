@@ -14,12 +14,16 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 
 # ---------- 팔레트: 원본 색표에서 칸별로 색만 바꾼 텍스처 ----------
-def palette(src, dst, cells, n):
+def palette(src, dst, cells, n, glow=()):   # glow: 스스로 빛나는 칸. 나머지가 검은 _Glow 텍스처를 따로 저장한다
     im = bpy.data.images.load(src); w, h = im.size; px = np.array(im.pixels[:]).reshape(h, w, 4)
     for (c, r), hexv in cells.items():
         rgb = [int(hexv[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         px[int(r * h / n):int((r + 1) * h / n), int(c * w / n):int((c + 1) * w / n), :3] = rgb
     o = bpy.data.images.new(os.path.basename(dst), w, h); o.pixels = px.ravel().tolist(); o.filepath_raw = dst; o.file_format = 'PNG'; o.save()
+    if glow:
+        gx = np.zeros_like(px); gx[:, :, 3] = 1
+        for c, r in glow: a = (slice(int(r * h / n), int((r + 1) * h / n)), slice(int(c * w / n), int((c + 1) * w / n)), slice(0, 3)); gx[a] = px[a]
+        o = bpy.data.images.new('Glow', w, h); o.pixels = gx.ravel().tolist(); o.filepath_raw = dst[:-4] + '_Glow.png'; o.file_format = 'PNG'; o.save()
     return dst
 
 def rows_to_cells(text): return {(c, r): v for r, line in enumerate(text.strip().split('\n')) for c, v in enumerate(line.split())}
@@ -29,10 +33,12 @@ def mat(n, p):
     b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
     t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(p); m.node_tree.links.new(t.outputs[0], b.inputs['Base Color']); return m
 
-TOWN = mat('BoardTown_Palette', palette(KIT + 'BoardTownKit/BoardTown_Palette.png', OUT + ERA + '_Town.png', rows_to_cells(TOWN_CELLS), 8))
-ISL = mat('BoardIsland_Palette', palette(KIT + 'BoardIsland_Palette.png', OUT + ERA + '_Island.png', rows_to_cells(ISLAND_CELLS), 4))
+TOWN = mat('BoardTown_Palette', palette(KIT + 'BoardTownKit/BoardTown_Palette.png', OUT + ERA + '_Town.png', rows_to_cells(TOWN_CELLS), 8, globals().get('TOWN_GLOW', ())))
+ISL = mat('BoardIsland_Palette', palette(KIT + 'BoardIsland_Palette.png', OUT + ERA + '_Island.png', rows_to_cells(ISLAND_CELLS), 4, globals().get('ISLAND_GLOW', ())))
+HOLO = bpy.data.materials.new('BoardHolo')   # 반투명 홀로그램. Unity에서 맵 전용 재질로 바꿔 끼운다
 T = lambda c, r: (0, ((c + .5) / 8, (r + .5) / 8))
 I = lambda c, r: (1, ((c + .5) / 4, (r + .5) / 4))
+X = lambda c, r: (2, ((c + .5) / 8, (r + .5) / 8))   # 색은 T와 같고 재질만 홀로그램
 CREAM = T(1, 0); STONE = T(6, 0); WALK = T(4, 0); KERB = T(5, 0); ASPH = T(7, 0); TAN = T(2, 0); TAN2 = T(3, 0); DARK = T(2, 1); DARK2 = T(3, 1); WHITE = T(2, 7)
 WOOD = T(5, 4); WOOD2 = T(6, 4); WOOD3 = T(7, 4); TEAL = T(5, 2); TEAL2 = T(4, 2); TEAL3 = T(6, 2); CORAL = T(3, 6); GOLD = T(4, 6); GREY = T(6, 6)
 RED1 = T(2, 3); RED2 = T(3, 3); RED3 = T(4, 3); RED4 = T(6, 3); YEL = T(4, 4); YEL2 = T(2, 4); LEAF = T(5, 6); LEAF2 = T(3, 5); LEAF3 = T(5, 5); STEEL = T(1, 7); STEEL2 = T(4, 7)
@@ -80,11 +86,10 @@ class M:
                     if frame: s.box(x, y, zz, w + .14, h + .14, .06, frame)
                     s.box(x, y, zz + .03 * f, w, h, .06, c if not isinstance(c, list) else c[(i * 2 + j) % len(c)])
     def make(s, open_up=False):
-        me = bpy.data.meshes.new(s.n); me.from_pydata([(-x, -z, y) for x, y, z in s.v], [], [f for f, _ in s.f]); me.materials.append(TOWN)
-        if any(c[0] == 1 for _, c in s.f): me.materials.append(ISL)
+        me = bpy.data.meshes.new(s.n); me.from_pydata([(-x, -z, y) for x, y, z in s.v], [], [f for f, _ in s.f]); used = [0] + [k for k in (1, 2) if any(c[0] == k for _, c in s.f)]; [me.materials.append((TOWN, ISL, HOLO)[k]) for k in used]
         uv = me.uv_layers.new(name='UVMap')
         for p, (_, c) in zip(me.polygons, s.f):
-            p.material_index = c[0]; p.use_smooth = False
+            p.material_index = used.index(c[0]); p.use_smooth = False
             for l in p.loop_indices: uv.data[l].uv = c[1]
         bm = bmesh.new(); bm.from_mesh(me)
         if open_up:

@@ -12440,6 +12440,7 @@ MonoBehaviour:
   - Headspin
   - Dolphin
   - KungFuCat
+  - SigmaFace
   idleState: Idle
   interval: 20
   blendTime: 0.3
@@ -13045,6 +13046,7 @@ MonoBehaviour:
   burstCount: 22
   dropHeight: 0.55
   dropTime: 0.42
+  puffTime: 0.55
 --- !u!1 &1444897615
 GameObject:
   m_ObjectHideFlags: 0

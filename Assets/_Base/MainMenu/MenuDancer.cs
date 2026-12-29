@@ -14,7 +14,8 @@ namespace HaemulBibim.Menu
         [SerializeField] private string[] dances =
         {
             "VictoryRide", "TakeTheL", "SixSeven", "Breakdance", "Twerk",
-            "BadChallenge", "HipThrust", "Headspin", "Dolphin", "KungFuCat"
+            "BadChallenge", "HipThrust", "Headspin", "Dolphin", "KungFuCat",
+            "SigmaFace"
         };
         [SerializeField] private string idleState = "Idle";
         [Tooltip("춤을 바꾸는 간격(초). Customize에서 춤을 시작하기까지의 시간이기도 하다.")]
@@ -76,13 +77,18 @@ namespace HaemulBibim.Menu
         {
             timer += Time.deltaTime;
             punchAge += Time.deltaTime;
-            if (timer >= interval) PlayRandomDance(blendTime);
+            if (timer >= interval || HasDanceEnded()) PlayRandomDance(blendTime);
 
             // 바뀐 직후 0.5초 동안만 눌렸다가 튕긴다.
             float t = Mathf.Clamp01(punchAge / 0.5f);
             float squash = -Mathf.Sin(t * Mathf.PI * 3f) * (1f - t) * punch;
             transform.localScale = Vector3.Scale(homeScale, new Vector3(1f - squash * 0.5f, 1f + squash, 1f - squash * 0.5f));
         }
+
+        /// <summary>시그마처럼 한 번만 하고 스스로 Idle로 돌아가는 동작이 끝났는지. 끝나면 20초를 채우지 않고 다음 춤으로 넘어간다.</summary>
+        private bool HasDanceEnded() =>
+            current >= 0 && timer > blendTime + 0.2f && !animator.IsInTransition(0)
+            && animator.GetCurrentAnimatorStateInfo(0).IsName(idleState);
 
         /// <summary>방금 춘 춤은 빼고 고른다.</summary>
         private void PlayRandomDance(float blend)
