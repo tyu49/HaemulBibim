@@ -18,3 +18,8 @@ MonoBehaviour:
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
   statType: 0
+  lifeEffect: 67
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0
