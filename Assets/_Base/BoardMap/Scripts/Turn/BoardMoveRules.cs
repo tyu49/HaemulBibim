@@ -26,6 +26,7 @@ namespace HaemulBibim.Board
         public int TurnIndex { get; private set; }
         public int Round { get; private set; } = 1;
         public int Remaining { get; private set; }
+        public bool StoppedAtStart { get; private set; }
 
         /// <summary>같은 눈이 나와서 이동을 마친 뒤 한 번 더 굴릴 수 있는 상태. 연속으로 나와도 계속 이어진다.</summary>
         public bool ExtraRoll { get; private set; }
@@ -43,6 +44,7 @@ namespace HaemulBibim.Board
 
         public void Begin(IEnumerable<ulong> clientIds)
         {
+            StoppedAtStart = false;
             players.Clear();
             foreach (ulong id in clientIds)
                 players.Add(new Player { ClientId = id, Tile = startTile });
@@ -56,6 +58,7 @@ namespace HaemulBibim.Board
         /// <summary>다음 맵으로 바꾼다. 차례와 라운드는 그대로 두고 모두 새 시작 칸에 세운다.</summary>
         public void ChangeBoard(int[][] newNext, int newStartTile)
         {
+            StoppedAtStart = false;
             next = newNext;
             startTile = newStartTile;
             Remaining = 0;
@@ -64,6 +67,7 @@ namespace HaemulBibim.Board
 
         public void Roll(out int first, out int second)
         {
+            StoppedAtStart = false;
             first = random.Next(1, DiceFaces + 1);
             second = random.Next(1, DiceFaces + 1);
             Remaining = first + second;
@@ -78,8 +82,9 @@ namespace HaemulBibim.Board
         public int RandomOption() => random.Next(next[Active.Tile].Length);
 
         /// <summary>남은 칸을 다 쓰거나 갈림길에 멈출 때까지 전진하고, 밟은 칸을 순서대로 돌려준다.</summary>
-        public int[] Advance(int option = 0)
+        public int[] Advance(int option = 0, bool stopAtStart = false)
         {
+            StoppedAtStart = false;
             var path = new List<int>();
             if (NeedsChoice && !IsValidOption(option)) return path.ToArray();
 
@@ -90,6 +95,11 @@ namespace HaemulBibim.Board
                 Remaining--;
                 path.Add(Active.Tile);
 
+                if (stopAtStart && Active.Tile == startTile)
+                {
+                    StoppedAtStart = true;
+                    break;
+                }
                 if (NeedsChoice) break;
             }
 
@@ -97,6 +107,12 @@ namespace HaemulBibim.Board
         }
 
         /// <summary>다음 차례로 넘긴다. 같은 눈이 나왔으면 같은 사람이 그대로 이어간다.</summary>
+        public void ForfeitRoll()
+        {
+            StoppedAtStart = false;
+            Remaining = 0;
+            ExtraRoll = false;
+        }
         public void NextTurn()
         {
             Remaining = 0;
