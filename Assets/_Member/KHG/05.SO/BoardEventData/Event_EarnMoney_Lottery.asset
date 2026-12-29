@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_Lottery
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "로또"
-  description: 
+  description: "로또에 당첨돼 당첨금 {amount}을 받았습니다."
   eventImage: {fileID: 21300000, guid: 38b92f311f652fd4bb107ba88b29fcd4, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 60
+  moneyEventId: 17
   statType: 0

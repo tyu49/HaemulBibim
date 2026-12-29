@@ -19,6 +19,9 @@ namespace HaemulBibim.Tyu.Board
         [SerializeField] private Image buttonBackground;
         [SerializeField] private Text buttonLabel;
 
+        [Header("단축키")]
+        [SerializeField] private Key toggleKey = Key.F;
+
         [Header("줌 설정 (기준 거리 배율)")]
         [SerializeField] private float minZoomScale = 0.5f;
         [SerializeField] private float maxZoomScale = 2.0f;
@@ -153,6 +156,9 @@ namespace HaemulBibim.Tyu.Board
         private void Update()
         {
             SyncPhaseState();
+
+            if (toggleKey != Key.None && Keyboard.current != null && Keyboard.current[toggleKey].wasPressedThisFrame)
+                ToggleFreeMode();
 
             if (!freeMode || followCamera == null) return;
 

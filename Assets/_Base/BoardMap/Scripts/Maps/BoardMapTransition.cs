@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace HaemulBibim.Board
@@ -25,6 +26,10 @@ namespace HaemulBibim.Board
         [Header("씬 연결")]
         [SerializeField] private BoardFollowCamera followCamera;
         [SerializeField] private MeshRenderer island;
+        [Tooltip("밤 맵에서 색과 밝기를 바꾸는 햇빛")]
+        [SerializeField] private Light sun;
+        [Tooltip("밤 맵에서 색을 바꾸는 바다")]
+        [SerializeField] private MeshRenderer sea;
         [Tooltip("땅과 바다의 경계에 뜨는 먼지. 컷신 동안만 세게 뿜고 원래 값으로 돌려놓는다.")]
         [SerializeField] private ParticleSystem shoreDust;
         [Tooltip("건물이 떨어질 때와 말이 튀어나올 때 뿜는 먼지. 바다 먼지와 같은 모양을 쓴다.")]
@@ -64,6 +69,13 @@ namespace HaemulBibim.Board
         private float dustRate, nextKnock, bars;
         private bool barsWanted;
 
+        // 씬에 설정된 낮 조명. 밤 맵이 끝나면 이 값으로 돌아간다.
+        private Color dayColor, daySky, daySide, dayGround;
+        private float dayIntensity, night;
+        private Material daySea, daySkybox, duskSky;
+        private BoardEraMood mood;
+
+        private static readonly Color DayHaze = new Color(0.65f, 0.72f, 0.68f);
         private static readonly Vector3 WideCenter = new Vector3(0f, 2f, -4f);
         private const float WideDistance = 104f, WidePitch = 34f, RiseDepth = 34f;
 
@@ -74,6 +86,7 @@ namespace HaemulBibim.Board
             dustRate = shoreDust.emission.rateOverTime.constant;
             titleRoot.gameObject.SetActive(false);
             SetBars(0f);
+            ReadDaylight();
         }
 
         private void Update()
@@ -85,7 +98,73 @@ namespace HaemulBibim.Board
             SetBars(Mathf.SmoothStep(0f, 1f, bars));
         }
 
-        public void SetIsland(BoardEraMap map) => island.sharedMaterial = map.IslandMaterial;
+        /// <summary>섬의 색과 조명을 이 맵에 맞게 바로 바꾼다.</summary>
+        public void SetIsland(BoardEraMap map)
+        {
+            island.sharedMaterial = map.IslandMaterial;
+            mood = map.GetComponent<BoardEraMood>();
+            SetNight(mood != null ? 1f : 0f);
+        }
+
+        private void ReadDaylight()
+        {
+            dayColor = sun.color;
+            dayIntensity = sun.intensity;
+            daySea = sea.sharedMaterial;
+            daySkybox = RenderSettings.skybox;
+            var directions = new[] { Vector3.up, Vector3.forward, Vector3.down };
+            var colors = new Color[3];
+            RenderSettings.ambientProbe.Evaluate(directions, colors);
+            daySky = colors[0].gamma;
+            daySide = colors[1].gamma;
+            dayGround = colors[2].gamma;
+        }
+
+        /// <summary>0은 씬에 설정된 낮, 1은 이 맵의 밤.</summary>
+        private void SetNight(float amount)
+        {
+            if (mood == null || amount <= 0f)
+            {
+                if (night > 0f)
+                {
+                    sun.color = dayColor;
+                    sun.intensity = dayIntensity;
+                    sea.sharedMaterial = daySea;
+                    RenderSettings.ambientMode = AmbientMode.Skybox;
+                    RenderSettings.skybox = daySkybox;
+                }
+
+                night = 0f;
+                return;
+            }
+
+            night = amount;
+            sun.color = Color.Lerp(dayColor, mood.SunColor, amount);
+            sun.intensity = Mathf.Lerp(dayIntensity, mood.SunIntensity, amount);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Color.Lerp(daySky, mood.SkyColor, amount);
+            RenderSettings.ambientEquatorColor = Color.Lerp(daySide, mood.SideColor, amount);
+            RenderSettings.ambientGroundColor = Color.Lerp(dayGround, mood.GroundColor, amount);
+            if (amount >= 1f) sea.sharedMaterial = mood.SeaMaterial;
+            else sea.material.Lerp(daySea, mood.SeaMaterial, amount);
+            SetSky(amount);
+        }
+
+        /// <summary>낮 하늘의 옅은 안개색에서 밤하늘로 물들고, 수평선에서 달이 커진다.</summary>
+        private void SetSky(float amount)
+        {
+            if (duskSky == null) duskSky = new Material(mood.SkyMaterial);
+            foreach (string part in new[] { "_Top", "_Middle", "_Horizon" })
+                duskSky.SetColor(part, Color.Lerp(DayHaze, mood.SkyMaterial.GetColor(part), amount));
+            duskSky.SetColor("_SunColor", Color.Lerp(Color.black, mood.SkyMaterial.GetColor("_SunColor"), amount));
+            duskSky.SetFloat("_SunSize", mood.SkyMaterial.GetFloat("_SunSize") * Mathf.Clamp01(amount * 2f - 1f));
+            RenderSettings.skybox = duskSky;
+        }
+
+        private void OnDestroy()
+        {
+            if (duskSky != null) Destroy(duskSky);
+        }
 
         /// <summary>섬을 물속에 숨겨 빈 바다만 보이게 한다. 게임 시작 전 상태다.</summary>
         public void Submerge()
@@ -147,13 +226,17 @@ namespace HaemulBibim.Board
         public IEnumerator Arrive(BoardEraMap map)
         {
             barsWanted = true;
-            SetIsland(map);
+            BoardEraMood nextMood = map.GetComponent<BoardEraMood>();
+            if (nextMood == null) SetNight(0f);
+            mood = nextMood;
+            island.sharedMaterial = map.IslandMaterial;
             Vector3 home = map.transform.position;
             List<Piece> pieces = CollectPieces(map);
             foreach (Piece piece in pieces) piece.transform.gameObject.SetActive(false);
             var growth = new BoardTerrainGrowth(map);
             MoveIsland(map.transform, home, -RiseDepth, 0f);
             map.gameObject.SetActive(true);
+            if (mood != null) mood.SetPower(0f);   // 정전된 도시로 떠올라 마지막에 불이 켜진다
 
             Vector3 fromCenter = followCamera.Center;
             float fromDistance = followCamera.Distance, fromPitch = followCamera.Pitch;
@@ -166,6 +249,7 @@ namespace HaemulBibim.Board
                 MoveIsland(map.transform, home, -RiseDepth * (1f - EaseOutBack(k, 0.75f)), (1f - k) * 1.5f);
                 followCamera.Shake(rumble * (1f - k * k));
                 SetRumble(1f - k);
+                if (mood != null) SetNight(k);
                 float pan = Mathf.SmoothStep(0f, 1f, k);
                 followCamera.Drive(Vector3.Lerp(fromCenter, WideCenter, pan), Mathf.Lerp(fromDistance, WideDistance - 14f, pan), Mathf.Lerp(fromPitch, WidePitch, pan));
                 yield return null;
@@ -178,6 +262,7 @@ namespace HaemulBibim.Board
             rumbleSource.Stop();
 
             yield return Rain(pieces);
+            if (mood != null) StartCoroutine(PowerOn(mood));
             yield return ShowTitle(map);
 
             Vector3 start = map.Graph[map.Graph.StartIndex].StandPoint.position + Vector3.up * 0.8f;
@@ -190,6 +275,22 @@ namespace HaemulBibim.Board
                 followCamera.Drive(Vector3.Lerp(fromCenter, start, k), Mathf.Lerp(fromDistance, 10f, k), Mathf.Lerp(WidePitch, 46f, k));
                 yield return null;
             }
+        }
+
+        /// <summary>깜빡, 깜빡 하다가 도시 전체의 네온이 한꺼번에 켜진다.</summary>
+        private IEnumerator PowerOn(BoardEraMood city)
+        {
+            const float seconds = 1.2f;
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float power = t < 0.08f ? 0.7f : t < 0.2f ? 0.05f : t < 0.28f ? 0.9f : t < 0.42f ? 0.1f
+                    : 1f + 1.3f * Mathf.Exp(-5f * (t - 0.42f));
+                city.SetPower(power);
+                if (t >= 0.42f && t - Time.deltaTime < 0.42f) followCamera.Shake(0.35f);
+                yield return null;
+            }
+
+            city.SetPower(1f);
         }
 
         /// <summary>평지에서 산이 솟고 호수가 패여 물이 차오른다.</summary>
@@ -239,12 +340,18 @@ namespace HaemulBibim.Board
                 AddFalling(pieces, item, rainSeconds * Random.Range(0.12f, 0.8f), Random.Range(32f, 46f), 0.45f, 6, 5f);
 
             List<Transform> landmarks = Children(map, "Landmarks");
+            foreach (Transform hologram in landmarks.FindAll(IsHologram))
+                AddFalling(pieces, hologram, rainSeconds * 0.96f, 9f, 0.6f, 0, 0f);
+            landmarks.RemoveAll(IsHologram);
             for (int i = 0; i < landmarks.Count; i++)
                 AddFalling(pieces, landmarks[i], rainSeconds * (0.56f + 0.34f * i / Mathf.Max(1, landmarks.Count)), 50f, 0.55f, 14, 3f);
 
             if (map.Group("Train") != null) AddFalling(pieces, map.Group("Train"), rainSeconds * 0.85f, 40f, 0f, 0, 0f);
+            foreach (Transform lane in Children(map, "Traffic")) AddFalling(pieces, lane, rainSeconds * 0.9f, 40f, 0f, 0, 0f);
             return pieces;
         }
+
+        private static bool IsHologram(Transform item) => item.name.StartsWith("Holo_");
 
         private static List<Transform> Children(BoardEraMap map, string groupName)
         {

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a786eed1f01ef03966dff9f34318a754, type: 3}
+  m_Name: CarCharge
+  m_EditorClassIdentifier:
+  _selectionWeight: 0.25
+  _leaderTargetWeight: 0.5
+  _noWinnerMessage: 버스 승리!
+  _vehiclePrefab: {fileID: 114977153420339851, guid: 7d0166b3d3b362946a64f37f0ad3c5e2, type: 2}
+  _spawnSound: {fileID: 11400000, guid: 4449540144d15434fb08f5c6e5642f6a, type: 2}
+  _hitSound: {fileID: 11400000, guid: 71113ff57885d584c95a1f2fd6a14e4b, type: 2}
+  _chargeSpeed: 100
+  _speedAdvantage: 35
+  _preferredSpawnDistance: 120
+  _groundOffset: -0.3
+  _hitRadius: 2.5
+  _approachTimeout: 6
+  _passThroughDuration: 1.25
+  _impactForwardSpeed: 100
+  _impactUpSpeed: 25
+  _tumbleSpeed: 20
+  _limbSpin: 100
+  _tumbleAcceleration: 35
+  _tumbleDuration: 1.5
+  _hitStopDuration: 0.5
+  _cameraShakeDuration: 0.5
+  _cameraShakeDegrees: 3

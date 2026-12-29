@@ -57,6 +57,8 @@ namespace HaemulBibim.Board
 
         private void Awake()
         {
+            manager.StarView = gameObject.AddComponent<StarEventView>();
+            manager.StarView.Bind(manager, pawns, followCamera, hud);
             for (int i = 0; i < seats.Length; i++)
             {
                 seats[i] = new GameObject($"Seat_{i + 1}").transform;
@@ -104,6 +106,7 @@ namespace HaemulBibim.Board
             manager.StateChanged += Refresh;
             manager.RollStarted += OnRollStarted;
             manager.MoveStarted += OnMoveStarted;
+            manager.PlayerRelocated += OnPlayerRelocated;
             manager.MapChangeStarted += OnMapChangeStarted;
         }
 
@@ -112,6 +115,7 @@ namespace HaemulBibim.Board
             manager.StateChanged -= Refresh;
             manager.RollStarted -= OnRollStarted;
             manager.MoveStarted -= OnMoveStarted;
+            manager.PlayerRelocated -= OnPlayerRelocated;
             manager.MapChangeStarted -= OnMapChangeStarted;
         }
 
@@ -131,6 +135,15 @@ namespace HaemulBibim.Board
                 if (index < 0) tiles[slot] = -1;
                 else if (tiles[slot] < 0) PlaceAt(slot, manager.Players[index].Tile);
             }
+        }
+
+        private void OnPlayerRelocated(ulong actor, int destination)
+        {
+            int slot = SlotOf(actor);
+            if (slot < 0 || map == null || (uint)destination >= (uint)map.Graph.Count) return;
+            int origin = tiles[slot];
+            PlaceAt(slot, destination);
+            ArrangeSeats(origin);
         }
 
         private void PlaceAt(int slot, int tile)

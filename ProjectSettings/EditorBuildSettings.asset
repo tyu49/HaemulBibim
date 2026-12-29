@@ -6,7 +6,7 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/Edited/MainMenu.unity
+    path: Assets/Scenes/MainMenu.unity
     guid: 1e4b07011521349c4a4cb8960cce7921
   - enabled: 1
     path: Assets/_Member/tyu/Scene/Lobby.unity
@@ -26,6 +26,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Test_BoardMap.unity
     guid: f4a14677b5f53694bbaf9a60e994b23e
+  - enabled: 1
+    path: Assets/_Member/tyu/BombTag.unity
+    guid: e034a3550e5554446a3343cb20c36b9b
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

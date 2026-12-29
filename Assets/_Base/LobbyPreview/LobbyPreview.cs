@@ -70,6 +70,16 @@ namespace HaemulBibim.Board
             RefreshSeats();
         }
 
+        /// <summary>그 자리의 캐릭터가 뽀잉 튀어 올라 한 바퀴 돈다. 준비 취소는 반대 방향이다.</summary>
+        public void PlayReadySpin(int seatIndex, bool ready)
+        {
+            if (seatIndex < 0 || seatIndex >= seatsByArrival.Length) return;
+            Animator avatar = seatsByArrival[seatIndex].avatar;
+            if (avatar == null || !avatar.isActiveAndEnabled) return;
+            if (!avatar.TryGetComponent(out ReadySpin spin)) spin = avatar.gameObject.AddComponent<ReadySpin>();
+            spin.Play(ready);
+        }
+
         public void AddPreviewPlayer()
         {
             if (names.Count >= seatsByArrival.Length) return;

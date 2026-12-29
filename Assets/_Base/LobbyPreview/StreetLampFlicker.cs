@@ -97,6 +97,7 @@ namespace HaemulBibim.Board
 
         private void OnDisable()
         {
+            if (lamp == null) return;
             lamp.intensity = steadyIntensity;
             SetLensBrightness(lamp.enabled && steadyIntensity > 0f ? 1f : 0f);
         }
@@ -109,7 +110,8 @@ namespace HaemulBibim.Board
 
         private void SetLensBrightness(float brightness)
         {
-            if (lensSlot < 0) return;
+            // 씬을 떠날 때는 전등 모델이 먼저 사라질 수 있다.
+            if (lensSlot < 0 || lensRenderer == null) return;
 
             lensRenderer.GetPropertyBlock(lensProperties, lensSlot);
             lensProperties.SetColor(EmissionColor, steadyEmission * brightness);

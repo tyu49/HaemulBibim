@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Recession
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "경제 불황"
-  description: 
+  description: "경기가 나빠졌습니다."
   eventImage: {fileID: 21300000, guid: 4a2fe4ac2e436b74a8623dd07befbed4, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0

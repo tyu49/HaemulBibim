@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 40b83a2036a619d281b945eac20395b9, type: 3}
+  m_Name: HorseKick
+  m_EditorClassIdentifier:
+  _selectionWeight: 1
+  _leaderTargetWeight: 1
+  _noWinnerMessage:
+  _sideDistance: 1.6
+  _sideApproachSpeed: 6
+  _catchUpSpeed: 16
+  _approachTimeout: 8
+  _turnSpeed: 540
+  _kickState: {fileID: 11400000, guid: 749d1288d08bd5c4280bf9a897fbf403, type: 2}
+  _hitSound: {fileID: 11400000, guid: 836e43735867f7f46a48dd3a8581c6fa, type: 2}
+  _hitDelay: 1
+  _recoveryDuration: 0.45
+  _launchSpeed: 18
+  _launchUpSpeed: 9
+  _hitStopDuration: 0.25
+  _cameraShakeDuration: 0.5
+  _cameraShakeDegrees: 3

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using HaemulBibim.Tyu.Board;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -66,8 +65,7 @@ namespace HaemulBibim.Board
 
         private void Update()
         {
-            TyuBoardTurnManager manager = emotes.Manager;
-            bool ready = emotes.IsSpawned && manager.IsSpawned && !manager.IsLoading.Value;
+            bool ready = emotes.IsReady;
             if (!ready) IsOpen = false;
             else if (Keyboard.current != null)
             {
@@ -75,7 +73,7 @@ namespace HaemulBibim.Board
                 else if (IsOpen && Keyboard.current.escapeKey.wasPressedThisFrame) SetOpen(false);
             }
 
-            bool choosing = ready && manager.IsMyTurn && manager.Phase.Value == TyuBoardTurnPhase.ChooseBranch;
+            bool choosing = emotes.IsChoosingBranch;
             if (choosing && !wasChoosing) IsOpen = false;
             wasChoosing = choosing;
 

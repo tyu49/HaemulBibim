@@ -25,6 +25,7 @@ namespace HaemulBibim.Board
         private readonly List<bool> _readyBuffer = new(4);
         private readonly List<bool> _hostBuffer = new(4);
         private readonly List<PlayerLook> _lookBuffer = new(4);
+        private readonly Dictionary<ulong, bool> _shownReady = new(4); // 자리가 당겨져도 헷갈리지 않게 사람별로 기억한다.
 
         private bool _subscribed;
         private float _copyFeedbackTimer;
@@ -145,6 +146,7 @@ namespace HaemulBibim.Board
             if (lobbyPreview != null)
             {
                 lobbyPreview.SetPlayers(_nameBuffer, _readyBuffer, _hostBuffer, _lookBuffer);
+                PlayReadyChanges(lobby);
             }
 
             if (playerCountText != null)
@@ -178,6 +180,20 @@ namespace HaemulBibim.Board
             {
                 allowSoloTestToggle.gameObject.SetActive(isHost);
                 allowSoloTestToggle.SetIsOnWithoutNotify(lobby.MinPlayersToStart.Value == 1);
+            }
+        }
+
+        /// <summary>준비 상태가 바뀐 사람만 돌린다. 방금 들어온 사람은 돌지 않는다.</summary>
+        private void PlayReadyChanges(LobbyNetworkState lobby)
+        {
+            if (lobby.Players == null) return;
+
+            for (int i = 0; i < lobby.Players.Count; i++)
+            {
+                LobbyPlayerState player = lobby.Players[i];
+                if (_shownReady.TryGetValue(player.ClientId, out bool shown) && shown != player.IsReady)
+                    lobbyPreview.PlayReadySpin(i, player.IsReady);
+                _shownReady[player.ClientId] = player.IsReady;
             }
         }
 

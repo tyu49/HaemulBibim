@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Talent
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "재능 발견"
-  description: 
+  description: "숨은 재능을 발견했습니다."
   eventImage: {fileID: 21300000, guid: faf0006dcea6e154a98a9ba894e866d6, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0

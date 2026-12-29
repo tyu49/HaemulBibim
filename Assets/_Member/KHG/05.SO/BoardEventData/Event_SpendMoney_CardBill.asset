@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_CardBill
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "카드값"
-  description: 
+  description: "지난달 카드값으로 {amount}이 빠져나갔습니다."
   eventImage: {fileID: 21300000, guid: aae6fd65a48de4d479af25ef01f01439, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 14
+  moneyEventId: 8
   statType: 0
