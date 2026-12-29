@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a971b67fd91060cc4628b25327126e1, type: 3}
+  m_Name: TimeStop
+  m_EditorClassIdentifier:
+  _selectionWeight: 1
+  _leaderTargetWeight: 1
+  _noWinnerMessage:
+  _castState: {fileID: 11400000, guid: 056afce5b618c4144aaa215c75a237da, type: 2}
+  _castSound: {fileID: 11400000, guid: 7be5e5798020bee458d6de7d52ffe238, type: 2}
+  _shockwaveMaterial: {fileID: 2100000, guid: 6c80c8ebbab28f94090f5a1849e9bb78, type: 2}
+  _shockwaveSound: {fileID: 11400000, guid: 1cecb4e8186f1c04882ec2d293294756, type: 2}
+  _castDuration: 2
+  _stopDuration: 7
+  _shockwaveRadius: 45
+  _cameraPullbackScale: 4.5
+  _cameraZoomOutDegrees: 30
+  _shakeDuration: 0.55
+  _shakeDegrees: 3

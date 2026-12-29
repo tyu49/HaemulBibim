@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Lawsuit
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "소송"
-  description: 
+  description: "법원의 판결이 나왔습니다."
   eventImage: {fileID: 21300000, guid: d845dc37d5cc9fe4096ca1b50bb45775, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace _Member.WSH._01.Scripts.MiniGame
 {
@@ -7,7 +8,9 @@ namespace _Member.WSH._01.Scripts.MiniGame
     {
         [SerializeField] private Transform _arrivePoint;
         [SerializeField] private Vector2 _arriveRange;
-
+    
+        [SerializeField, Range(0, 100)] private float _gauge;
+    
         [SerializeField] private LayerMask _whatIsPlayer;
         
         private void Update()
@@ -16,7 +19,10 @@ namespace _Member.WSH._01.Scripts.MiniGame
             
             if (arrive != null)
             {
-                
+                if (Keyboard.current.tKey.wasPressedThisFrame)
+                {
+                    _gauge++;
+                }
             }
         }
     }

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8207482108c072d97d3bb6928cc2770b, type: 3}
+  m_Name: SharkChase
+  m_EditorClassIdentifier:
+  _selectionWeight: 1
+  _leaderTargetWeight: 1
+  _noWinnerMessage: 부캉이 승리!
+  _spawnWindow: 10
+  _followDistance: 10
+  _heightOffset: 2
+  _targetBlendDuration: 1.5
+  _biteInterval: {x: 6.5, y: 11.5}
+  _modelPrefab: {fileID: 1709254077376921, guid: ac768b5186510614c932222a111cb7e5, type: 2}
+  _spawnSound: {fileID: 11400000, guid: 0b7edcb1c430392418fc1f900d6c202d, type: 2}
+  _biteSound: {fileID: 11400000, guid: d74a28b75d078fc4faf261c251e1a214, type: 2}
+  _attackState: {fileID: 11400000, guid: a6d156536b0e8704a93ce09f57da66cf, type: 2}
+  _idleState: {fileID: 11400000, guid: fcabbd008c6c9f74d8df2a4bb49baf41, type: 2}

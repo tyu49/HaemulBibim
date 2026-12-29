@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Boom
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "경제 호황"
-  description: 
+  description: "경기가 좋아졌습니다."
   eventImage: {fileID: 21300000, guid: 0338aba759624084e8d358a669602a5b, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0

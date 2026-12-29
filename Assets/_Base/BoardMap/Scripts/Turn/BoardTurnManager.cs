@@ -456,6 +456,24 @@ namespace HaemulBibim.Board
             return true;
         }
 
+        public event Action<ulong, int> PlayerRelocated;
+
+        public bool TryRelocateActivePlayer(ulong actor, int destination)
+        {
+            if (!IsSpawned || !IsServer || Phase.Value != BoardTurnPhase.TurnEnd ||
+                rules?.Active == null || rules.Active.ClientId != actor) return false;
+            var graph = maps[MapIndex.Value].Graph;
+            if ((uint)destination >= (uint)graph.Count || destination == rules.Active.Tile ||
+                !graph[destination]) return false;
+            rules.Active.Tile = destination;
+            SyncTile(rules.Active);
+            RelocatePlayerRpc(actor, destination);
+            return true;
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void RelocatePlayerRpc(ulong actor, int destination) => PlayerRelocated?.Invoke(actor, destination);
+
         private void SyncTile(BoardMoveRules.Player player)
         {
             for (int i = 0; i < Players.Count; i++)
