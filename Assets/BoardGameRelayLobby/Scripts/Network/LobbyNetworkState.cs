@@ -1,4 +1,5 @@
 using System;
+using HaemulBibim.Board;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -66,7 +67,7 @@ namespace BoardGameRelayLobby
 
             // 핵심 원칙: 호스트 본인도 참가자와 완전히 동일하게 Server RPC로 닉네임을 등록합니다.
             string myName = SessionNotice.GetOrCreateNickname();
-            RegisterPlayerNicknameRpc(new FixedString32Bytes(myName));
+            RegisterPlayerNicknameRpc(new FixedString32Bytes(myName), PlayerLook.LoadMine());
 
             NotifyStateChanged();
         }
@@ -107,10 +108,11 @@ namespace BoardGameRelayLobby
         }
 
         /// <summary>
-        /// 호스트와 참가자 모두가 공통으로 호출하는 닉네임 등록 요청 RPC입니다.
+        /// 호스트와 참가자 모두가 공통으로 호출하는 닉네임과 모습 등록 요청 RPC입니다.
+        /// 몸 색으로 서로를 구분하므로, 먼저 온 사람이 쓰는 색이면 비어 있는 다른 색을 줍니다.
         /// </summary>
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        public void RegisterPlayerNicknameRpc(FixedString32Bytes nickname, RpcParams rpcParams = default)
+        public void RegisterPlayerNicknameRpc(FixedString32Bytes nickname, PlayerLook look, RpcParams rpcParams = default)
         {
             ulong senderId = rpcParams.Receive.SenderClientId;
             string cleanName = SessionNotice.SanitizeNickname(nickname.ToString());
@@ -119,6 +121,8 @@ namespace BoardGameRelayLobby
 
             FixedString32Bytes finalName = new FixedString32Bytes(cleanName);
             bool isHostPlayer = senderId == NetworkManager.ServerClientId;
+            look = PlayerLookCatalog.Instance.Validate(look);
+            look.Body = FindFreeBody(look.Body, senderId);
 
             for (int i = 0; i < Players.Count; i++)
             {
@@ -127,6 +131,7 @@ namespace BoardGameRelayLobby
                     var existing = Players[i];
                     existing.PlayerName = finalName;
                     existing.IsHost = isHostPlayer;
+                    existing.Look = look;
                     Players[i] = existing;
                     return;
                 }
@@ -137,8 +142,49 @@ namespace BoardGameRelayLobby
                 ClientId = senderId,
                 PlayerName = finalName,
                 IsHost = isHostPlayer,
-                IsReady = false
+                IsReady = false,
+                Look = look
             });
+        }
+
+        private byte FindFreeBody(byte wanted, ulong clientId)
+        {
+            if (!IsBodyTaken(wanted, clientId))
+                return wanted;
+
+            for (byte body = 0; body < PlayerLookCatalog.Instance.Bodies.Length; body++)
+            {
+                if (!IsBodyTaken(body, clientId))
+                    return body;
+            }
+
+            return wanted;
+        }
+
+        private bool IsBodyTaken(byte body, ulong exceptClientId)
+        {
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (Players[i].ClientId != exceptClientId && Players[i].Look.Body == body)
+                    return true;
+            }
+
+            return false;
+        }
+
+        public bool TryGetLook(ulong clientId, out PlayerLook look)
+        {
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (Players[i].ClientId == clientId)
+                {
+                    look = Players[i].Look;
+                    return true;
+                }
+            }
+
+            look = default;
+            return false;
         }
 
         /// <summary>
