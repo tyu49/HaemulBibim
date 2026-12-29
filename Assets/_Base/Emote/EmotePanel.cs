@@ -45,7 +45,20 @@ namespace HaemulBibim.Board
             stopChoice.transform.SetAsLastSibling();
             stopChoice.button.onClick.AddListener(() => Pick(BoardEmotes.Stop));
             buttons.Add(stopChoice.transform);
+            FitGrid();
             panel.gameObject.SetActive(false);
+        }
+
+        private void FitGrid()
+        {
+            if (!template.transform.parent.TryGetComponent(out GridLayoutGroup grid) ||
+                grid.constraint != GridLayoutGroup.Constraint.FixedColumnCount) return;
+            int rows = Mathf.CeilToInt((float)buttons.Count / grid.constraintCount);
+            float available = ((RectTransform)grid.transform).rect.height - grid.padding.vertical
+                - (rows - 1) * grid.spacing.y;
+            if (available >= rows * grid.cellSize.y || available <= 0f) return;
+            grid.cellSize *= available / (rows * grid.cellSize.y);
+            grid.childAlignment = TextAnchor.UpperCenter;
         }
 
         private void Pick(byte emote)

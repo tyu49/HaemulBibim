@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using HaemulBibim.Board;
 using Unity.Collections;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
@@ -37,7 +38,7 @@ namespace BoardGameRelayLobby
         public bool forceWebSockets = false;
 
         [Tooltip("로비에서 게임 시작에 필요한 기본 최소 인원 (기본 2명)")]
-        [Range(1, 4)]
+        [Range(2, 4)]
         public int defaultMinPlayersToStart = 2;
 
         public bool IsSignedIn =>
@@ -373,11 +374,18 @@ namespace BoardGameRelayLobby
             SessionNotice.ResetSessionFlags();
             _approvedClients.Clear();
 
-            // 중요: 반드시 NetworkManager.Shutdown() 완료 후 일반 SceneManager.LoadScene으로 이동하고
+            // 메뉴 씬은 로딩 화면 뒤에서 미리 읽기만 하고, 이 오브젝트를 정리한 다음에 켠다.
+            AsyncOperation load = SceneManager.LoadSceneAsync(MainMenuSceneName, LoadSceneMode.Single);
+            load.allowSceneActivation = false;
+            LoadingScreen.Show(MainMenuSceneName, load, "메인 메뉴로 가는 중");
+            while (load.progress < 0.9f)
+                yield return null;
+
+            // 중요: 반드시 NetworkManager.Shutdown() 완료 후 일반 SceneManager로 이동하고
             // 이전 DontDestroyOnLoad NetworkManager 오브젝트를 정리해 다음 판의 상태 꼬임을 방지합니다.
             Instance = null;
             Destroy(gameObject);
-            SceneManager.LoadScene(MainMenuSceneName, LoadSceneMode.Single);
+            load.allowSceneActivation = true;
         }
 
         private void HandleConnectionApproval(
@@ -420,6 +428,7 @@ namespace BoardGameRelayLobby
             _networkManager.OnClientDisconnectCallback += HandleClientDisconnected;
             _networkManager.OnTransportFailure += HandleTransportFailure;
             _networkManager.OnClientStopped += HandleClientStopped;
+            _networkManager.OnClientStarted += HandleClientStarted;
 
             if (_networkManager.SceneManager != null)
                 _networkManager.SceneManager.OnLoadEventCompleted += HandleSceneLoadCompleted;
@@ -436,6 +445,7 @@ namespace BoardGameRelayLobby
             _networkManager.OnClientDisconnectCallback -= HandleClientDisconnected;
             _networkManager.OnTransportFailure -= HandleTransportFailure;
             _networkManager.OnClientStopped -= HandleClientStopped;
+            _networkManager.OnClientStarted -= HandleClientStarted;
 
             if (_networkManager.SceneManager != null)
                 _networkManager.SceneManager.OnLoadEventCompleted -= HandleSceneLoadCompleted;
@@ -542,6 +552,21 @@ namespace BoardGameRelayLobby
                     : "호스트 세션이 종료되어 메인 메뉴로 복귀했습니다.";
                 ReturnToMainMenuLocal(reason);
             }
+        }
+
+        // SceneManager는 Host나 Client를 시작해야 생기므로 시작된 뒤에 연결한다. 방장도 Client로 시작된다.
+        private void HandleClientStarted() => _networkManager.SceneManager.OnLoad += HandleSceneLoadStarted;
+
+        /// <summary>대기 화면에 들어갈 때와 방장이 게임을 시작할 때, 각자의 화면을 로딩 화면으로 덮는다.</summary>
+        private void HandleSceneLoadStarted(ulong clientId, string sceneName, LoadSceneMode loadSceneMode, AsyncOperation load)
+        {
+            if (loadSceneMode != LoadSceneMode.Single || clientId != _networkManager.LocalClientId)
+                return;
+
+            if (sceneName == LobbySceneName)
+                LoadingScreen.Show(sceneName, load, "대기실로 들어가는 중");
+            else if (sceneName == GameSceneName)
+                LoadingScreen.Show(sceneName, load);
         }
 
         private void HandleSceneLoadCompleted(

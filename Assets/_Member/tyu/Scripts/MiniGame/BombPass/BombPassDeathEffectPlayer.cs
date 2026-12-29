@@ -158,6 +158,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         }
 
         public bool IsPlaying => activeRoutine != null;
+        public event Action<BombPassDeathAudioCue> AudioCueTriggered;
 
         public float GetDuration(BombPassDeathEffectType type)
         {
@@ -352,6 +353,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             yield return effectRoutine;
             RestoreDeathCamera();
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
         }
 
         private void BeginDeathCamera()
@@ -487,6 +489,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             RestoreDeathCamera();
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
         }
 
         private void OnDestroy()
@@ -533,6 +536,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             Vector3 center = origin + Vector3.up * 0.58f;
 
             // 폭발 섬광 및 연기/불꽃 버스트
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.HeadPopExplode);
             SpawnBurstParticles(center, new Color(1f, 0.55f, 0.15f, 1f), new Color(0.25f, 0.25f, 0.25f, 0.9f), 34, 4.8f, 0.75f);
             SpawnExplosionFlash(center, 1.55f);
 
@@ -587,6 +591,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             activeRoutine = null;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
             onCompleted?.Invoke();
         }
 
@@ -623,6 +628,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             float chargeDuration = Mathf.Max(0.1f, rocketChargeShakeDuration);
 
             // 1단계: 불이 나오면서 1초 동안 점점 강하게 진동
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.RocketChargeStart);
             while (shakeElapsed < chargeDuration)
             {
                 float dt = Time.deltaTime;
@@ -649,6 +655,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             // 발사 순간 버스트
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.RocketLaunch);
             SpawnBurstParticles(origin + Vector3.up * 0.1f, new Color(1f, 0.72f, 0.18f, 1f), new Color(0.85f, 0.85f, 0.85f, 0.8f), 26, 4.5f, 0.8f);
 
             // 랜덤한 상향 발사 방향 계산
@@ -728,6 +735,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 modelRoot.gameObject.SetActive(false);
 
             // 레퍼런스 이미지 스타일: 백색 코어 섬광 + 가늘고 긴 방사형 일렉트릭 블루/시안/화이트 스트릭 폭죽
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.RocketFireworkExplode);
             SpawnAdditiveFlash(fireworkPos, 4.6f, new Color(1f, 0.96f, 0.98f, 1f), 0.24f);
             SpawnChrysanthemumFirework(
                 fireworkPos,
@@ -786,6 +794,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             activeRoutine = null;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
             onCompleted?.Invoke();
         }
 
@@ -795,6 +804,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             float totalAngle = 0f;
 
             // 1단계: 2초 동안 점점 빨라지며 3배 빠른 속도(5400°/s)까지 가속 회전 (이때는 흙 이펙트 없음)
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DrillSpinStart);
             float chargeElapsed = 0f;
             float chargeDuration = Mathf.Max(0.1f, drillChargeSpinDuration);
             while (chargeElapsed < chargeDuration)
@@ -822,6 +832,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             // 2단계: 최고 속도로 회전하며 살짝 튀어오름
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DrillHop);
             float hopElapsed = 0f;
             float hopDuration = Mathf.Max(0.05f, drillHopDuration);
             while (hopElapsed < hopDuration)
@@ -842,6 +853,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             // 3단계: 튀어오른 뒤 땅 밑으로 파고들며 사라질 때 흙 이펙트 재생
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DrillSink);
             ParticleSystem dustParticles = SpawnDrillDust(origin + Vector3.up * 0.06f, tempFxRoot.transform);
             SpawnBurstParticles(origin + Vector3.up * 0.08f, new Color(0.74f, 0.66f, 0.52f, 0.95f), new Color(0.42f, 0.36f, 0.28f, 0.95f), 28, 3.8f, 0.65f);
 
@@ -868,6 +880,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 dustParticles.Stop();
 
             activeRoutine = null;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
             onCompleted?.Invoke();
         }
 
@@ -917,6 +930,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             cardRenderer.receiveShadows = false;
 
             // GIF 프레임 재생 (1회 전체 재생)
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.BurnGifAppear);
             if (burnGifFrames != null && burnGifFrames.Length > 0)
             {
                 float frameDelay = Mathf.Max(0.02f, burnGifFrameDuration);
@@ -963,6 +977,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 if (insideCard && !isBurningStarted)
                 {
                     isBurningStarted = true;
+                    AudioCueTriggered?.Invoke(BombPassDeathAudioCue.BurnDissolveStart);
                     Vector3 startPos = cardObj.transform.position;
                     startPos.y = Mathf.Lerp(bottomY, topY, Mathf.Clamp01(threshold));
                     burnEdgePs = SpawnBurnEdgeParticles(startPos, cardWidth, tempFxRoot.transform);
@@ -994,6 +1009,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             yield return new WaitForSeconds(0.3f);
 
             activeRoutine = null;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
             onCompleted?.Invoke();
         }
 
@@ -1001,6 +1017,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             // 1단계: 이미 PlayWithIntroCamera에서 탈락자 줌인 + 0.5초 대기가 끝난 상태
             // 2단계: 화면을 좌(탈락자) / 우(폭탄을 넘긴 사람) 반으로 분할
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.SplitZoomIn);
             if (targetCamera != null)
             {
                 targetCamera.rect = new Rect(0f, 0f, 0.5f, 1f);
@@ -1077,6 +1094,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             CleanupSplitScreen();
             activeRoutine = null;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.DeathSequenceEnded);
             onCompleted?.Invoke();
         }
 
@@ -1093,6 +1111,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             ComputeFocusCameraTransform(center, out Vector3 targetPos, out Quaternion targetRot);
 
             // 1단계: 몸에 발광하는 금(균열)이 번개처럼 갈라지며 진동 + 작은 연기/불티 새어나옴
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.SplitBodyCrack);
             GameObject crackRoot = CreateBodyCrackLines(center);
             ParticleSystem leakSmoke = SpawnSmokeParticles(center, 18f, 0.25f, 0.55f);
 
@@ -1139,6 +1158,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 leakSmoke.Stop(true, ParticleSystemStopBehavior.StopEmitting);
 
             // 2단계: 카툰 셀 셰이딩 뭉게구름 + 구불구불 불꽃 줄기 + 각진 흰색 파편/노란 불티 + 파츠 분해
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.SplitCartoonExplode);
             StartCoroutine(SpawnCartoonCloudClusterRoutine(center));
             SpawnCartoonFlameTendrils(center);
             StartCoroutine(SpawnCartoonDebrisShardsRoutine(center, origin.y));
@@ -1799,6 +1819,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
 
             splitTriggerFired = true;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.SplitThumbTrigger);
         }
 
         private GameObject CreateThumbsUpFist(Transform handAnchor, Transform passer, Transform armRoot)
@@ -1972,6 +1993,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             // 바닥 착지 순간! 엄지 접기와 왼쪽 폭발을 동시에 트리거
             sweatDrop.transform.position = sweatFloorPos;
             sweatHitFloor = true;
+            AudioCueTriggered?.Invoke(BombPassDeathAudioCue.SplitSweatSplash);
             SpawnBurstParticles(sweatFloorPos, sweatDropColor, Color.white, 7, 0.55f, 0.24f, minSize: 0.015f, maxSize: 0.038f);
 
             // 착지 후 소멸은 병렬로 진행해서 다음 라인의 폭발이 지연 없이 즉시 터지도록 처리

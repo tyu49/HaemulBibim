@@ -79,6 +79,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         private IParticipantLayoutStrategy layoutStrategy;
         private IFiveSecondActionInput inputSource;
         private FiveSecondTimerPhase lastObservedPhase = FiveSecondTimerPhase.Idle;
+        private int lastCountdownTickSec = -1;
         private bool layoutInitialized;
         private LobbyNetworkState subscribedLobby;
         private bool serverEliminationInProgress;
@@ -211,6 +212,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             }
 
             inputSource?.ClearBufferedInput();
+            FiveSecondTimerAudio.Instance?.StopPlayingTickLoop();
             HideAllSlots();
             StateChanged?.Invoke();
         }
@@ -279,6 +281,23 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             ProcessLocalSpaceInput();
             UpdateLiveParticipantBoards();
+            UpdateCountdownAudio();
+        }
+
+        private void UpdateCountdownAudio()
+        {
+            if (!IsSpawned || Phase.Value != FiveSecondTimerPhase.Countdown)
+            {
+                lastCountdownTickSec = -1;
+                return;
+            }
+
+            int ceilSec = Mathf.CeilToInt(CountdownRemainingSeconds);
+            if (ceilSec > 0 && ceilSec != lastCountdownTickSec)
+            {
+                lastCountdownTickSec = ceilSec;
+                FiveSecondTimerAudio.Instance?.PlayCountdownTick(ceilSec);
+            }
         }
 
         private void UpdateLiveParticipantBoards()
@@ -695,6 +714,32 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             {
                 lastObservedPhase = current;
                 inputSource?.ClearBufferedInput();
+
+                if (current == FiveSecondTimerPhase.Playing)
+                {
+                    FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.15f);
+                    FiveSecondTimerAudio.Instance?.PlayCountdownGo();
+                }
+                else
+                {
+                    FiveSecondTimerAudio.Instance?.StopPlayingTickLoop();
+
+                    if (current == FiveSecondTimerPhase.WaitingPlayers || current == FiveSecondTimerPhase.Countdown)
+                        FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.2f);
+
+                    if (current == FiveSecondTimerPhase.ResultReveal)
+                    {
+                        if (IsAllTiedThisRound.Value)
+                            FiveSecondTimerAudio.Instance?.PlayAllTied();
+                        else
+                            FiveSecondTimerAudio.Instance?.PlayResultReveal();
+                    }
+                    else if (current == FiveSecondTimerPhase.Ended)
+                    {
+                        FiveSecondTimerAudio.Instance?.StopDefeatAudio(0.2f);
+                        FiveSecondTimerAudio.Instance?.PlayMatchEnd();
+                    }
+                }
             }
 
             if (current == FiveSecondTimerPhase.Ended && !IsServer && Players != null)

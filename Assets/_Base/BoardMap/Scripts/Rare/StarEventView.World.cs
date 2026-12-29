@@ -125,7 +125,9 @@ namespace HaemulBibim.Board
         void TickWorld(double now)
         {
             if(!world)return;
+            if(sansStage) PositionSans(now);
             if(drops!=null)Rain((float)(now-rainTime));
+            if(meteors!=null) TickMeteors(now);
             if(giant)
             {
                 float t=(float)(now-risenAt);
@@ -195,6 +197,8 @@ namespace HaemulBibim.Board
 
         void ResetWorld()
         {
+            sansStage=null;
+            ReleaseMeteors();
             ReleaseLaser();
             for(int i=scorch.Count-1;i>=0;i--)scorch[i].Restore();
             scorch.Clear();

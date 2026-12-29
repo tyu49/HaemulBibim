@@ -15,9 +15,6 @@ namespace _Member.WSH._01.Scripts.MiniGame
         
         private void Update()
         {
-            if (_arrivePoint == null)
-                return;
-            
             Collider2D arrive = Physics2D.OverlapBox(_arrivePoint.position, _arriveRange, 0,_whatIsPlayer);
             
             if (arrive != null)

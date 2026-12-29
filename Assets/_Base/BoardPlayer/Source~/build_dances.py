@@ -19,7 +19,7 @@ import bpy, math, sys
 import numpy as np
 from mathutils import Matrix, Vector, Quaternion
 
-D = dict(h=(0, 0, -.02), hr=(0, 0, 0), cr=(0, 0, 0), nr=(0, 0, 0), lock=(0,),
+D = dict(h=(0, 0, -.02), hr=(0, 0, 0), cr=(0, 0, 0), nr=(0, 0, 0), lock=(0,), heading=(0,),
          al=(.09, .03, -.28), ar=(.09, .03, -.28), el=(.6, -.6, -.4), er=(.6, -.6, -.4),
          gl=(.2, .2, .105), gr=(.2, .2, .105), wgl=(0,), wgr=(0,),
          fl=(.1, 0, .055), fr=(.1, 0, .055), tl=(0, 12, 0), tr=(0, 12, 0), sl=(0, 0, 0), sr=(0, 0, 0),
@@ -93,7 +93,7 @@ def limb(a, target, l1, l2, pole):
     return e, a + d * L
 
 
-def solve(rig, q):
+def solve(rig, q, ground_raise=0):
     B = rig.data.bones; H = {b.name: b.head_local.copy() for b in B}
     R = {'Root': Matrix.Identity(3)}; Pn = {'Root': Vector()}
     fwd = lambda s, v: Vector((s * v[0], -v[1], v[2]))
@@ -133,8 +133,13 @@ def solve(rig, q):
         Rw = rot((fp, s * fy, s * fl)); Ro = Rw.to_quaternion().slerp((Rs @ rot((fp * u, 0, 0))).to_quaternion(), u).to_matrix()
         R[T], R[C], R[O] = Rt, Rs, Ro; Pn[T], Pn[C], Pn[O] = a, e, w
     M = {}
+    heading = Matrix.Rotation(math.radians(q['heading'][0]), 4, 'Z')
     for b in B:
         rest = b.matrix_local.to_3x3(); M[b.name] = Matrix.Translation(Pn[b.name]) @ (R[b.name] @ rest).to_4x4()
+        if b.name != 'Root' and q['heading'][0]:
+            M[b.name] = heading @ M[b.name]
+        if b.name != 'Root' and ground_raise:
+            M[b.name].translation += Vector((0, 0, ground_raise))
     out = {}
     for b in B:
         if b.name == 'Root': continue
@@ -151,8 +156,9 @@ def bake(rig, name, N, keys, mod=None, lift=None):
         t = f % N
         q = {c: tuple(C[c](t - LAG.get(c, 0))) for c in D}
         if mod: q = mod(q, t)
-        if lift is not None: add(q, 'h', (0, 0, lift[t]))
-        for bn, m in solve(rig, q).items():
+        raise_all = lift is not None and name == 'PlankGroove'
+        if lift is not None and not raise_all: add(q, 'h', (0, 0, lift[t]))
+        for bn, m in solve(rig, q, lift[t] if raise_all else 0).items():
             pb = rig.pose.bones[bn]; r = m.to_quaternion()
             if bn in prev and prev[bn].dot(r) < 0: r.negate()
             prev[bn] = r; pb.rotation_quaternion = r
@@ -430,13 +436,67 @@ def sigma_face():
     return 162, k
 
 
+def plank_groove():
+    """Drop onto the forearms, rock and tuck alternate legs, then hit two kneeling rebounds."""
+    stand = P(h=(0, 0, -.02), hr=(0, 0, 0), cr=(0, 0, 0), nr=(0, 0, 0), heading=0,
+              al=(.13, .025, -.25), ar=(.13, .025, -.25), wgl=0, wgr=0,
+              fl=(.115, .04, .055), fr=(.115, .01, .055), tl=(0, 12, 0), tr=(0, 12, 0),
+              kl=(.25, 1, 0), kr=(.25, 1, 0))
+    brace = P(h=(0, -.095, -.222), hr=(74, 0, 0), cr=(3, 0, 0), nr=(-52, -8, 0), heading=-58,
+              gl=(.112, .337, .067), gr=(.112, .337, .067), wgl=1, wgr=1,
+              el=(.18, 1, -.08), er=(.18, 1, -.08),
+              fl=(.126, -.355, .073), fr=(.126, -.355, .073), tl=(56, 9, 0), tr=(56, 9, 0),
+              kl=(.22, 1, -.5), kr=(.22, 1, -.5))
+    # Six pike beats. Keep the shoulder over the elbow by solving the torso angle
+    # from the hip height, then tuck the knee on alternating accents.
+    def plank_pose(height, side):
+        shoulder_height = .237
+        pitch = math.degrees(math.acos((shoulder_height - height) / .266))
+        forward = .152 - .266 * math.sin(math.radians(pitch))
+        pose = dict(brace, **P(h=(0, forward, height - .357), hr=(pitch, 0, 0), cr=(0, 0, 0),
+                               nr=(-pitch + 9, 10, 0), gl=(.112, .31, .077), gr=(.112, .31, .077),
+                               fl=(.126, -.303, .137), fr=(.126, -.303, .137),
+                               kl=(.9, .22, -.3), kr=(.9, .22, -.3)))
+        if side:
+            pose.update(P(fl=(.18, -.254, .175), tl=(64, 20, -8), kl=(1, .32, -.4)))
+            if side < 0:
+                pose = mir(pose)
+                pose['nr'] = (-pitch + 9, 10, 0)
+        return pose
+
+    low = plank_pose(.148, 0)
+    pulses = [(20, low)]
+    for i, height in enumerate((.337, .352, .322, .353, .345, .367)):
+        beat = 20 + 9 * i
+        peak = plank_pose(height, 1 if i % 2 == 0 else -1)
+        pulses.extend([(beat + 5, peak), (beat + 9, low)])
+    kneel = P(h=(0, -.148, -.205), hr=(18, 0, 0), cr=(8, 0, 0), nr=(-15, 4, 0), heading=-32, wgl=0, wgr=0,
+              al=(.025, .10, -.16), ar=(.025, .10, -.16), el=(.85, -.25, -.46), er=(.85, -.25, -.46),
+              fl=(.125, -.172, .073), fr=(.125, -.172, .073), tl=(170, 0, 0), tr=(170, 0, 0),
+              kl=(.36, .87, -.76), kr=(.36, .87, -.76))
+    rebound = dict(kneel, **P(h=(0, -.014, -.135), hr=(-10, 0, 0), cr=(-4, 5, 0), nr=(21, -5, 6),
+                                al=(.058, .085, -.13), ar=(.058, .085, -.13)))
+    return 132, [
+        (0, stand), (5, dict(stand, **P(h=(0, -.045, -.086), hr=(16, 0, 0), cr=(13, 0, 0)))),
+        (13, dict(brace, **P(h=(0, -.085, -.183), hr=(60, 0, 0), wgl=.75, wgr=.75))),
+        *pulses,
+        (81, dict(brace, **P(h=(0, -.07, -.243), hr=(50, 0, 0), cr=(17, 0, 0),
+                             fl=(.16, -.23, .058), fr=(.16, -.23, .058)))),
+        (88, kneel), (94, rebound), (99, kneel), (105, rebound), (110, kneel),
+        (117, dict(stand, **P(h=(0, .035, -.143), hr=(22, 0, 0), cr=(-10, 0, 0), heading=-14,
+                             fl=(.14, .075, .055), fr=(.13, -.06, .065)))),
+        (126, stand)
+    ]
+
+
 DANCES = dict(TakeTheL=take_the_l, SixSeven=six_seven, Breakdance=breakdance, Twerk=twerk, BadChallenge=bad_challenge,
               HipThrust=hip_thrust, Headspin=headspin, Dolphin=dolphin, KungFuCat=kungfu_cat,
-              SigmaFace=sigma_face)
+              SigmaFace=sigma_face, PlankGroove=plank_groove)
 
 
 # 바닥에 붙어 있어야 하는 구간 (True면 최저점을 정확히 바닥에 맞춘다)
-FLOOR = dict(Breakdance=lambda t: 100 < t < 132, Headspin=lambda t: 26 < t < 122, Dolphin=lambda t: t < 59 or t > 84)
+FLOOR = dict(Breakdance=lambda t: 100 < t < 132, Headspin=lambda t: 26 < t < 122, Dolphin=lambda t: t < 59 or t > 84,
+             PlankGroove=lambda t: 17 <= t <= 111)
 
 
 def build(names=None):
@@ -479,6 +539,10 @@ def export(path, acts):
 
 if __name__ == '__main__':
     argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    acts = build()
+    if argv[:1] == ['--clip']:
+        name, output = argv[1:]
+        export(output, build({name}))
+        sys.exit(0)
+    acts = build(set(DANCES) - {'PlankGroove'})
     export(argv[0] if argv else '//../BoardPlayer_Dances.fbx', acts)
     if len(argv) > 1: bpy.ops.wm.save_as_mainfile(filepath=argv[1])

@@ -229,6 +229,11 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             bool pressedStopNow = (phase == FiveSecondTimerPhase.Playing || phase == FiveSecondTimerPhase.ResultReveal || phase == FiveSecondTimerPhase.Ended)
                 && state.HasSubmitted && !lastSubmittedState;
 
+            if (pressedReadyNow)
+                FiveSecondTimerAudio.Instance?.PlayReadyBuzzer();
+            else if (pressedStopNow)
+                FiveSecondTimerAudio.Instance?.PlayStopBuzzer();
+
             if (pressedReadyNow || pressedStopNow)
                 TriggerBuzzerPunch();
 
