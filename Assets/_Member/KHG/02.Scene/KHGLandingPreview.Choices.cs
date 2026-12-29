@@ -63,6 +63,7 @@ public sealed partial class KHGLandingPreview
     [Rpc(SendTo.SpecifiedInParams, InvokePermission = RpcInvokePermission.Server)]
     void DecisionRpc(int id, string title, string text, string optionsJson, bool fee, double until, RpcParams rpc = default)
     {
+        popupOpenedAt = Time.unscaledTime;
         decisionId = id;
         decisionTitle = title;
         decisionText = text;
@@ -123,51 +124,58 @@ public sealed partial class KHGLandingPreview
     {
         if (string.IsNullOrEmpty(decisionTitle) || !IsSpawned ||
             NetworkManager.ServerTime.Time >= decisionUntil) return false;
-        int optionCount = Math.Min(6, Math.Max(decisionFee ? 2 : 1, decisionOptions.Length));
-        float scale = Mathf.Min(Screen.width / 900f, Screen.height / (490f + optionCount * 45f));
-        float width = 820 * scale;
-        int rows = Math.Min(6, Math.Max(decisionFee ? 2 : 1, decisionOptions.Length));
-        float pictureHeight = 290 * scale;
-        float height = pictureHeight + (150 + rows * 45) * scale;
-        var panel = new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height);
-        var old = GUI.color;
-        GUI.color = new Color32(255, 246, 222, 255);
-        GUI.DrawTexture(panel, Texture2D.whiteTexture);
-        GUI.color = Color.white;
+
         var artwork = DecisionArtwork(decisionTitle);
-        if (artwork) GUI.DrawTexture(new Rect(panel.x, panel.y, width, pictureHeight), artwork, ScaleMode.ScaleToFit);
-        else pictureHeight = 20 * scale;
-        if (!noticeFont) noticeFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Arial" }, 28);
+        int rows = Math.Min(6, Math.Max(decisionFee ? 2 : 1, decisionOptions.Length));
+        float hero = artwork ? 300 : 24;
+        float baseHeight = hero + 132 + rows * 52;
+        float scale = Mathf.Min(1.25f, Mathf.Min(Screen.width / 950f, Screen.height / (baseHeight + 50)));
+        float width = 820 * scale;
+        float pictureHeight = hero * scale;
+        float height = baseHeight * scale;
+        var panel = KHGPopupSkin.PopIn(
+            new Rect((Screen.width - width) / 2, (Screen.height - height) / 2, width, height), popupOpenedAt, scale);
+        var old = GUI.color;
+        GUI.color = Color.white;
+        KHGPopupSkin.Panel(panel, scale);
+        if (artwork)
+            KHGPopupSkin.Illustration(new Rect(panel.x + 22 * scale, panel.y + 18 * scale,
+                width - 44 * scale, pictureHeight - 14 * scale), artwork, scale);
+        if (!noticeFont)
+            noticeFont = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Arial" }, 28);
         var style = new GUIStyle(GUI.skin.label)
         {
             font = noticeFont, fontSize = Math.Max(12, (int)(23 * scale)),
             alignment = TextAnchor.MiddleCenter, wordWrap = true
         };
-        style.normal.textColor = new Color32(73, 47, 31, 255);
-        float y = panel.y + pictureHeight;
-        GUI.Label(new Rect(panel.x + 15 * scale, y, width - 30 * scale, 90 * scale),
-            decisionTitle + "\n" + decisionText, style);
-        y += 90 * scale;
+        style.normal.textColor = new Color32(91, 61, 39, 255);
+        float y = panel.y + pictureHeight + 8 * scale;
+        string text = artwork ? decisionText : decisionTitle + "\n" + decisionText;
+        GUI.Label(new Rect(panel.x + 34 * scale, y, width - 68 * scale, 98 * scale), text, style);
+        y += 102 * scale;
         int reply = -1;
         if (decisionFee)
         {
-            var field = new GUIStyle(GUI.skin.textField) { font = noticeFont, fontSize = style.fontSize };
-            feeText = GUI.TextField(new Rect(panel.x + 25 * scale, y, width - 50 * scale, 36 * scale),
+            var field = new GUIStyle(GUI.skin.textField)
+            {
+                font = noticeFont, fontSize = style.fontSize, alignment = TextAnchor.MiddleCenter
+            };
+            feeText = GUI.TextField(new Rect(panel.x + 30 * scale, y, width - 60 * scale, 40 * scale),
                 feeText, 9, field);
-            y += 42 * scale;
+            y += 49 * scale;
             bool valid = int.TryParse(feeText, out int fee) && fee >= 0 &&
                 fee <= Math.Max(0, status.GetMoney(NetworkManager.LocalClientId));
-            if (FacilityButton(new Rect(panel.x + 25 * scale, y, width - 50 * scale, 40 * scale),
+            if (FacilityButton(new Rect(panel.x + 30 * scale, y, width - 60 * scale, 46 * scale),
                 decisionPending ? "제출 중…" : "변호사비 확정", style, true, valid && !decisionPending)) reply = fee;
         }
         else
         {
-            float viewHeight = Math.Min(6, decisionOptions.Length) * 44 * scale;
-            var viewport = new Rect(panel.x + 25 * scale, y, width - 50 * scale, viewHeight);
-            var content = new Rect(0, 0, viewport.width - 22 * scale, decisionOptions.Length * 44 * scale);
+            float viewHeight = Math.Min(6, decisionOptions.Length) * 52 * scale + 5 * scale;
+            var viewport = new Rect(panel.x + 30 * scale, y, width - 60 * scale, viewHeight);
+            var content = new Rect(0, 0, viewport.width - 22 * scale, decisionOptions.Length * 52 * scale + 5 * scale);
             decisionScroll = GUI.BeginScrollView(viewport, decisionScroll, content);
             for (int i = 0; i < decisionOptions.Length; i++)
-                if (FacilityButton(new Rect(0, i * 44 * scale, content.width, 39 * scale),
+                if (FacilityButton(new Rect(0, i * 52 * scale, content.width, 46 * scale),
                     decisionOptions[i], style, i == 0, !decisionPending)) reply = i;
             GUI.EndScrollView();
         }
@@ -179,6 +187,7 @@ public sealed partial class KHGLandingPreview
         }
         return true;
     }
+
 
     internal static void CalculateCourtSettlement(int firstFee, int secondFee, out int firstDelta, out int secondDelta)
     {
