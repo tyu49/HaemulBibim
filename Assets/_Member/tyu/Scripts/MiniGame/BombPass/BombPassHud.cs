@@ -304,14 +304,15 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void HandleParticipantEliminated(BombPassParticipant participant, int rank)
         {
-            toastMessage = $"{participant.DisplayName} 폭발! ({rank}등)";
-            toastRemaining = 1.4f;
             UpdateParticipantList();
         }
 
         private void HandleMatchFinished(IReadOnlyList<BombPassRankingEntry> rankings)
         {
             toastRemaining = 0f;
+            toastMessage = string.Empty;
+            if (centerBannerRoot != null)
+                centerBannerRoot.SetActive(false);
             ShowResultPanel(rankings);
             UpdateParticipantList();
         }

@@ -36,7 +36,7 @@ namespace HaemulBibim.Board
 
         public EmoteCatalog Catalog => catalog;
 
-        /// <summary>목록을 열 수 있는 상태인지. 로딩과 맵 전환 컷신 중에는 false다.</summary>
+        /// <summary>목록을 열 수 있는 상태인지. 로딩, 맵 전환 컷신, 미니게임 중에는 false다.</summary>
         public bool IsReady
         {
             get
@@ -45,7 +45,8 @@ namespace HaemulBibim.Board
                 if (mapManager == null) return manager.IsSpawned && !manager.IsLoading.Value;
                 // 이 씬의 말은 게임이 시작되고 첫 컷신이 끝나야 나타난다.
                 return mapManager.IsSpawned && !mapManager.IsLoading.Value
-                    && mapManager.Phase.Value != BoardTurnPhase.Waiting && mapManager.Phase.Value != BoardTurnPhase.MapChange;
+                    && mapManager.Phase.Value != BoardTurnPhase.Waiting && mapManager.Phase.Value != BoardTurnPhase.MapChange
+                    && mapManager.Phase.Value != BoardTurnPhase.MiniGame;
             }
         }
 

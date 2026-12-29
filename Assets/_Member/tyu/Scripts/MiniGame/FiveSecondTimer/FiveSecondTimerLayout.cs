@@ -10,10 +10,17 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
     public sealed class FixedSpacingHorizontalLayout : IParticipantLayoutStrategy
     {
         private readonly float spacing;
+        private readonly Vector3 axis;
 
         public FixedSpacingHorizontalLayout(float fixedSpacing)
+            : this(fixedSpacing, Vector3.right)
+        {
+        }
+
+        public FixedSpacingHorizontalLayout(float fixedSpacing, Vector3 horizontalAxis)
         {
             spacing = Mathf.Max(0.5f, fixedSpacing);
+            axis = horizontalAxis.sqrMagnitude > 0.0001f ? horizontalAxis.normalized : Vector3.right;
         }
 
         public Vector3 CalculatePosition(int slotIndex, int activeCount, Vector3 origin)
@@ -22,7 +29,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 return origin;
 
             float centeredOffset = (slotIndex - (activeCount - 1) * 0.5f) * spacing;
-            return new Vector3(origin.x + centeredOffset, origin.y, origin.z);
+            return origin + axis * centeredOffset;
         }
     }
 }

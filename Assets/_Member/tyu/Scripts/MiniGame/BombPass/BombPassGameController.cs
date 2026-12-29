@@ -63,6 +63,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private BombPassMatchRules rules;
         private IBombPassTargetFinder activeTargetFinder;
         private bool subscribedToIsland;
+        private bool isPlayingDeathSequence;
+        private bool pendingMatchFinished;
+        private List<BombPassRankingEntry> pendingFinishedRankings;
 
         private bool IsNetworkMode => networkSync != null && networkSync.IsNetworkActive;
         private bool IsNetworkServer => IsNetworkMode && networkSync.IsServer;
@@ -223,6 +226,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void StartServerNetworkMatch(List<ulong> clientIds, List<string> names, List<PlayerLook> looks)
         {
+            isPlayingDeathSequence = false;
+            pendingMatchFinished = false;
+            pendingFinishedRankings = null;
             playerCount = Mathf.Clamp(clientIds.Count, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
             rules = new BombPassMatchRules(config);
 
@@ -249,6 +255,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void StartLocalMatch(int requestedPlayerCount, IReadOnlyList<string> customNames, IReadOnlyList<PlayerLook> customLooks)
         {
+            isPlayingDeathSequence = false;
+            pendingMatchFinished = false;
+            pendingFinishedRankings = null;
             playerCount = Mathf.Clamp(requestedPlayerCount, BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers);
             rules = new BombPassMatchRules(config);
 
@@ -387,6 +396,12 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void Update()
         {
+            if (isPlayingDeathSequence)
+            {
+                ClearAllInputBuffers();
+                return;
+            }
+
             if (IsNetworkMode)
             {
                 UpdateNetworkMode();
@@ -445,7 +460,15 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             if (tickResult.HasElimination)
             {
-                networkSync.NotifyEliminated(tickResult.EliminatedParticipantId, tickResult.EliminatedRank);
+                BombPassDeathEffectType deathType = PickRandomDeathEffect();
+                isPlayingDeathSequence = true;
+                pendingMatchFinished = tickResult.MatchFinished;
+                pendingFinishedRankings = tickResult.MatchFinished
+                    ? new List<BombPassRankingEntry>(rules.Rankings)
+                    : null;
+
+                networkSync.NotifyEliminated(tickResult.EliminatedParticipantId, tickResult.EliminatedRank, deathType);
+                return;
             }
 
             if (tickResult.MatchFinished)
@@ -496,13 +519,25 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             StateChanged?.Invoke();
         }
 
-        public void ApplyNetworkEliminated(int slotId, int rank)
+        public void ApplyNetworkEliminated(int slotId, int rank, BombPassDeathEffectType deathEffectType)
         {
             BombPassParticipant eliminated = GetParticipant(slotId);
             if (eliminated != null)
             {
-                eliminated.SetEliminated();
+                isPlayingDeathSequence = true;
                 ParticipantEliminated?.Invoke(eliminated, rank);
+                eliminated.SetEliminatedWithEffect(deathEffectType, () =>
+                {
+                    isPlayingDeathSequence = false;
+                    if (IsNetworkServer && pendingMatchFinished && pendingFinishedRankings != null)
+                    {
+                        var finished = pendingFinishedRankings;
+                        pendingMatchFinished = false;
+                        pendingFinishedRankings = null;
+                        networkSync.NotifyMatchFinished(finished);
+                    }
+                    StateChanged?.Invoke();
+                });
             }
             StateChanged?.Invoke();
         }
@@ -530,7 +565,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void FixedUpdate()
         {
-            if (CurrentPhase != BombPassPhase.Playing)
+            if (isPlayingDeathSequence || CurrentPhase != BombPassPhase.Playing)
                 return;
 
             for (int i = 0; i < activeParticipants.Count; i++)
@@ -582,8 +617,17 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 BombPassParticipant eliminated = GetParticipant(tickResult.EliminatedParticipantId);
                 if (eliminated != null)
                 {
-                    eliminated.SetEliminated();
+                    BombPassDeathEffectType deathType = PickRandomDeathEffect();
+                    isPlayingDeathSequence = true;
+                    bool finishAfterDeath = tickResult.MatchFinished;
                     ParticipantEliminated?.Invoke(eliminated, tickResult.EliminatedRank);
+                    eliminated.SetEliminatedWithEffect(deathType, () =>
+                    {
+                        isPlayingDeathSequence = false;
+                        if (finishAfterDeath)
+                            MatchFinished?.Invoke(rules.Rankings);
+                        StateChanged?.Invoke();
+                    });
                 }
             }
 
@@ -593,8 +637,14 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (tickResult.PhaseChanged || tickResult.HasElimination || tickResult.BombHolderChanged)
                 StateChanged?.Invoke();
 
-            if (tickResult.MatchFinished)
+            if (!tickResult.HasElimination && tickResult.MatchFinished)
                 MatchFinished?.Invoke(rules.Rankings);
+        }
+
+        private static BombPassDeathEffectType PickRandomDeathEffect()
+        {
+            int count = Enum.GetValues(typeof(BombPassDeathEffectType)).Length;
+            return (BombPassDeathEffectType)UnityEngine.Random.Range(0, count);
         }
 
         private void ClearAllInputBuffers()
