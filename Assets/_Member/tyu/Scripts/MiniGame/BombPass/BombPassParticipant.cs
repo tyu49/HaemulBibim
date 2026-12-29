@@ -312,7 +312,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             gameObject.SetActive(false);
         }
 
-        public float SetEliminatedWithEffect(BombPassDeathEffectType effectType, Action onCompleted = null)
+        public float SetEliminatedWithEffect(BombPassDeathEffectType effectType, Action onCompleted = null, Transform lastPasserTransform = null)
         {
             IsAlive = false;
             HasBomb = false;
@@ -340,7 +340,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             {
                 gameObject.SetActive(false);
                 onCompleted?.Invoke();
-            });
+            }, lastPasserTransform);
             return duration;
         }
 
@@ -636,10 +636,10 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 if (propertyBlock == null)
                     propertyBlock = new MaterialPropertyBlock();
 
-                Color targetColor = HasBomb ? bombHighlightColor : baseColor;
+                // 폭탄 보유 여부와 무관하게 원래 커스터마이징 색상 유지
                 bodyRenderer.GetPropertyBlock(propertyBlock, 0);
-                propertyBlock.SetColor(BaseColorPropertyId, targetColor);
-                propertyBlock.SetColor(ColorPropertyId, targetColor);
+                propertyBlock.SetColor(BaseColorPropertyId, baseColor);
+                propertyBlock.SetColor(ColorPropertyId, baseColor);
                 bodyRenderer.SetPropertyBlock(propertyBlock, 0);
 
                 if (hasCustomLook && bodyRenderer is SkinnedMeshRenderer smr && smr.sharedMaterials.Length > 1)
@@ -653,7 +653,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             if (bombIndicatorObject != null)
             {
-                bombIndicatorObject.SetActive(IsAlive && HasBomb);
+                bombIndicatorObject.SetActive(false);
             }
 
             if (passRangeRing != null)

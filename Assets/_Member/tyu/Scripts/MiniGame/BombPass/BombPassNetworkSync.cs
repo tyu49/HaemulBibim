@@ -107,12 +107,12 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             BombPassedClientRpc(fromSlot, toSlot, knockbackDir);
         }
 
-        public void NotifyEliminated(int slotId, int rank, BombPassDeathEffectType deathEffectType)
+        public void NotifyEliminated(int slotId, int rank, BombPassDeathEffectType deathEffectType, int lastPasserSlotId = BombPassMatchRules.InvalidParticipantId)
         {
             if (!IsServer)
                 return;
 
-            EliminatedClientRpc(slotId, rank, (int)deathEffectType);
+            EliminatedClientRpc(slotId, rank, (int)deathEffectType, lastPasserSlotId);
         }
 
         public void NotifyMatchFinished(IReadOnlyList<BombPassRankingEntry> rankings)
@@ -275,9 +275,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void EliminatedClientRpc(int slotId, int rank, int deathEffectType)
+        private void EliminatedClientRpc(int slotId, int rank, int deathEffectType, int lastPasserSlotId)
         {
-            controller?.ApplyNetworkEliminated(slotId, rank, (BombPassDeathEffectType)deathEffectType);
+            controller?.ApplyNetworkEliminated(slotId, rank, (BombPassDeathEffectType)deathEffectType, lastPasserSlotId);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
