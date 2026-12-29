@@ -431,7 +431,6 @@ MonoBehaviour:
   specialTest: {fileID: 11400000, guid: 1890cd6826fb432aaee4a840f459567f, type: 2}
   specialCards:
   - {fileID: 11400000, guid: 9736eb869a2b49be8d8b36d699321500, type: 2}
-  - {fileID: 11400000, guid: deea9b7865ca4daa86ddd47f8616c36c, type: 2}
   - {fileID: 11400000, guid: 706002b5bb6f4fc39d91a7751e1430a5, type: 2}
   - {fileID: 11400000, guid: 473eae34ebfb46d5ba72008f64d8e315, type: 2}
   - {fileID: 11400000, guid: 4bf813cbaec34c91a261eeb0a5fa6208, type: 2}
@@ -439,7 +438,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 57e0a7046cb34a30849892d1ef50d1ee, type: 2}
   - {fileID: 11400000, guid: 06f6c1213bfd41e69564b154798dc62d, type: 2}
   - {fileID: 11400000, guid: c2eb94afbd444aeda70a3f10916a7355, type: 2}
-  - {fileID: 11400000, guid: 9e41cbe1a72c400f8a46ed75e6b791fa, type: 2}
   - {fileID: 11400000, guid: bcc18f1237344d8ebaa19fd5b629d319, type: 2}
   - {fileID: 11400000, guid: 50de6addc68949279a9e2f74fd4e46fd, type: 2}
   - {fileID: 11400000, guid: 42f7ac3f5c7e40a9bb41e14dff282cb5, type: 2}

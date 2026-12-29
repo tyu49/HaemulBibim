@@ -18,7 +18,8 @@ namespace HaemulBibim.Board
         Moving,       // 말 이동 연출
         ChooseBranch, // 갈림길 선택 대기
         TurnEnd,      // 도착 후 짧은 여운
-        MapChange     // 다음 맵으로 넘어가는 컷신
+        MapChange,    // 다음 맵으로 넘어가는 컷신
+        LapPause      // 출발 칸에서 직업 선택 또는 월급 처리
     }
 
     public struct BoardTurnPlayer : INetworkSerializable, IEquatable<BoardTurnPlayer>
@@ -274,7 +275,7 @@ namespace HaemulBibim.Board
                     if (expired || AllReported()) AfterMove();
                     break;
                 case BoardTurnPhase.ChooseBranch:
-                    if (expired) Move(rules.RandomOption());
+                    if (expired) Move(CurrentBranchMiddle());
                     break;
                 case BoardTurnPhase.TurnEnd:
                     if (expired)
@@ -286,6 +287,10 @@ namespace HaemulBibim.Board
                         else EndMatch();
                     }
                     break;
+                case BoardTurnPhase.LapPause:
+                    if (expired && (HasPendingInteraction == null || !HasPendingInteraction()))
+                        ResumeAfterLapPause(ActiveClientId.Value, sequence);
+                    break;
                 case BoardTurnPhase.MapChange:
                     if (expired || AllReported()) StartTurn();
                     break;
@@ -294,6 +299,7 @@ namespace HaemulBibim.Board
 
         private void BeginMatch()
         {
+            eliminatedClients.Clear();
             autoStart = false;
             RefreshWaitingPlayers();
 
@@ -333,23 +339,27 @@ namespace HaemulBibim.Board
         }
 
         /// <summary>탈락한 사람의 차례를 건너뛴다. 남은 사람이 없으면 false다.</summary>
+        private readonly HashSet<ulong> eliminatedClients = new HashSet<ulong>();
+        public void EliminateClient(ulong clientId)
+        {
+            if (IsSpawned && IsServer) eliminatedClients.Add(clientId);
+        }
         private bool SkipEliminated()
         {
-            if (gameManager == null || rules.Active == null) return true;
-
-            // 탈락한 사람이 같은 눈을 굴린 경우 한 번은 제자리일 수 있어 한 번 더 넘겨 본다.
+            if (rules.Active == null) return false;
             for (int i = 0; i <= rules.Players.Count; i++)
             {
-                if (gameManager.IsPlayerActive(SlotOf(rules.Active.ClientId))) return true;
+                bool eligible = !eliminatedClients.Contains(rules.Active.ClientId) &&
+                    (gameManager == null || gameManager.IsPlayerActive(SlotOf(rules.Active.ClientId)));
+                if (eligible) return true;
                 rules.NextTurn();
             }
-
             return false;
         }
 
         private void EndMatch()
         {
-            gameManager.GameEnd();
+            if (gameManager != null) gameManager.GameEnd();
             Phase.Value = BoardTurnPhase.Waiting;
         }
 
@@ -385,8 +395,34 @@ namespace HaemulBibim.Board
             if (Phase.Value == BoardTurnPhase.TurnStart || Phase.Value == BoardTurnPhase.WaitForRoll) StartTurn();
         }
 
+        public event Func<ulong, bool> CanRoll;
+        public Func<bool> HasPendingInteraction { get; set; }
+
+        private int CurrentBranchMiddle()
+        {
+            if (rules.Active == null) return 0;
+            var node = maps[MapIndex.Value].Graph[rules.Active.Tile];
+            return node.Next.Count / 2;
+        }
+
         private void Roll()
         {
+            if (HasPendingInteraction != null && HasPendingInteraction())
+            {
+                Deadline.Value = NetworkManager.ServerTime.Time + 0.5;
+                return;
+            }
+            if (CanRoll != null && rules.Active != null)
+            {
+                foreach (Func<ulong, bool> allow in CanRoll.GetInvocationList())
+                {
+                    if (allow(rules.Active.ClientId)) continue;
+                    rules.ForfeitRoll();
+                    IsExtraRoll.Value = false;
+                    Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+                    return;
+                }
+            }
             rules.Roll(out int first, out int second);
             total = first + second;
             Remaining.Value = total;
@@ -404,18 +440,48 @@ namespace HaemulBibim.Board
         private void Move(int option)
         {
             int stepsLeft = rules.Remaining;
-            int[] path = rules.Advance(option);
+            int[] path = rules.Advance(option, PauseAtStart);
             SyncTile(rules.Active);
             EnterPresentation(BoardTurnPhase.Moving, 5f + path.Length * movingTimeoutPerTile);
             PlayMoveRpc(rules.Active.ClientId, path, total, stepsLeft, sequence);
         }
 
+        public bool PauseAtStart { get; set; }
+        public event Action<ulong, int> LapPaused;
+
         private void AfterMove()
         {
             Remaining.Value = rules.Remaining;
+            if (rules.StoppedAtStart && PauseAtStart && LapPaused != null)
+            {
+                Enter(BoardTurnPhase.LapPause, 60f);
+                LapPaused.Invoke(rules.Active.ClientId, sequence);
+                return;
+            }
+            ContinueMovementSegment();
+        }
+
+        private void ContinueMovementSegment()
+        {
+            Remaining.Value = rules.Remaining;
             if (rules.NeedsChoice) Enter(BoardTurnPhase.ChooseBranch, branchLimitSeconds);
+            else if (rules.Remaining > 0) Move(0);
             else if (gameManager == null) Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
             else if (!eventRunning) RunBoardEvent();
+        }
+
+        public bool ResumeAfterLapPause(ulong actor, int pausedSequence)
+        {
+            if (!IsSpawned || !IsServer || Phase.Value != BoardTurnPhase.LapPause ||
+                pausedSequence != sequence || rules.Active == null || rules.Active.ClientId != actor) return false;
+            if (eliminatedClients.Contains(actor))
+            {
+                rules.ForfeitRoll();
+                Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+                return true;
+            }
+            ContinueMovementSegment();
+            return true;
         }
 
         /// <summary>도착한 칸의 이벤트를 요청한다. 이벤트가 결과를 돌려줄 때까지 차례를 넘기지 않는다.</summary>
@@ -428,7 +494,8 @@ namespace HaemulBibim.Board
             {
                 eventRunning = false;
                 // 기다리는 동안 그 사람이 나가서 이미 다음 차례가 됐을 수 있다.
-                if (!IsSpawned || id != sequence || Phase.Value != BoardTurnPhase.Moving) return;
+                if (!IsSpawned || id != sequence ||
+                    (Phase.Value != BoardTurnPhase.Moving && Phase.Value != BoardTurnPhase.LapPause)) return;
 
                 if (result.MoneyDelta != 0) status.AddMoney(actor, result.MoneyDelta);
                 if (gameManager.CurrentPhase == GamePhase.GameOver) Phase.Value = BoardTurnPhase.Waiting;
@@ -462,11 +529,21 @@ namespace HaemulBibim.Board
         {
             if (!IsSpawned || !IsServer || Phase.Value != BoardTurnPhase.TurnEnd ||
                 rules?.Active == null || rules.Active.ClientId != actor) return false;
+            return TryRelocatePlayer(actor, destination);
+        }
+
+        public bool TryRelocatePlayer(ulong actor, int destination)
+        {
+            if (!IsSpawned || !IsServer || Phase.Value != BoardTurnPhase.TurnEnd) return false;
             var graph = maps[MapIndex.Value].Graph;
-            if ((uint)destination >= (uint)graph.Count || destination == rules.Active.Tile ||
+            BoardMoveRules.Player target = null;
+            foreach (var player in rules.Players)
+                if (player.ClientId == actor) target = player;
+            if (target == null) return false;
+            if ((uint)destination >= (uint)graph.Count || destination == target.Tile ||
                 !graph[destination]) return false;
-            rules.Active.Tile = destination;
-            SyncTile(rules.Active);
+            target.Tile = destination;
+            SyncTile(target);
             RelocatePlayerRpc(actor, destination);
             return true;
         }
