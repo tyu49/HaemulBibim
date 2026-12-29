@@ -1956,7 +1956,7 @@ MonoBehaviour:
     nameText: {fileID: 0}
     statusText: {fileID: 0}
   uiAudioSource: {fileID: 346284176}
-  buttonClickClip: {fileID: 0}
+  buttonClickClip: {fileID: 8300000, guid: f6b67e7741936b54981485a0dcec19bc, type: 3}
 --- !u!82 &346284176
 AudioSource:
   m_ObjectHideFlags: 0
@@ -9752,11 +9752,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerAudio
   masterVolume: 0.85
   tickLoopVolume: 0.35
-  sfxSource: {fileID: 0}
+  sfxSource: {fileID: 1971068930}
   tickLoopSource: {fileID: 0}
   guideOpenClip: {fileID: 8300000, guid: c8db79524bdbfb04f8edc7aaedd9de25, type: 3}
   buzzerReadyClip: {fileID: 8300000, guid: 77f903b3dde80cb4eb70a26cdcda0e81, type: 3}
-  buzzerStopClip: {fileID: 8300000, guid: 191a4f903600a164a9e298906211342e, type: 3}
+  buzzerStopClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
   countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
   countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
   tickTockClip: {fileID: 8300000, guid: c3ddf11f1fc0aaa438aabd609473ed5e, type: 3}
@@ -9782,7 +9782,7 @@ AudioSource:
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 0

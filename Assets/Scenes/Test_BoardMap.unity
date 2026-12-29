@@ -5071,6 +5071,10 @@ MonoBehaviour:
   bouncePeakScale: 1.14
   bounceDipScale: 0.93
   bounceSecondPeakScale: 1.06
+  masterVolume: 0.85
+  popupOpenClip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
+  spinTickClip: {fileID: 8300000, guid: 9341ebfb09b983549bc2cc8e467b7a0e, type: 3}
+  winnerBounceClip: {fileID: 8300000, guid: fcfe414c04e71304a89b19b37e3c0f94, type: 3}
 --- !u!1001 &120857977
 PrefabInstance:
   m_ObjectHideFlags: 0

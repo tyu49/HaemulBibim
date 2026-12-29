@@ -6474,9 +6474,9 @@ MonoBehaviour:
   countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
   countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
   matchVictoryClip: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
-  bombTickClip: {fileID: 8300000, guid: c3ddf11f1fc0aaa438aabd609473ed5e, type: 3}
-  slapSwingClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
-  bombPassHitClip: {fileID: 8300000, guid: 191a4f903600a164a9e298906211342e, type: 3}
+  bombTickClip: {fileID: 8300000, guid: 9341ebfb09b983549bc2cc8e467b7a0e, type: 3}
+  slapSwingClip: {fileID: 8300000, guid: 9db50bc31afe0664fa28faafa2fc02c9, type: 3}
+  bombPassHitClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
   bombWarningThreshold: 5
   minTickInterval: 0.16
   maxTickInterval: 0.62
@@ -6484,7 +6484,7 @@ MonoBehaviour:
   rocketChargeClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
   rocketLaunchClip: {fileID: 8300000, guid: 83ef488acd7dc1b4fbeb20610d39ab67, type: 3}
   drillSpinLoopClip: {fileID: 0}
-  drillHopClip: {fileID: 8300000, guid: f7f8ca6aafc7f0b4ba442a7d78205d92, type: 3}
+  drillHopClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
   drillSinkClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
   burnAppearClip: {fileID: 8300000, guid: 19e56514841b54c42816b15820d482cc, type: 3}
   burnLoopClip: {fileID: 0}
