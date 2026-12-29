@@ -113,12 +113,10 @@ public sealed partial class KHGLandingPreview
     void OpenItemBag(ulong actor)
     {
         var bag = Bag(actor);
-        var effects = ItemStateOf(actor);
-        string active = $"보험 {(effects.Insurance ? "ON" : "OFF")} · 방패 {(effects.Shield ? "ON" : "OFF")} · 황금 돼지 {(effects.GoldenPig ? "ON" : "OFF")}";
         var options = new List<string>();
         foreach (var item in bag) options.Add(item.Name);
         options.Add("닫기");
-        OfferDecision(actor, "아이템 가방", $"{bag.Count}/{bagCapacity} · 주사위를 굴리기 전에 사용하세요.\n{active}", options.ToArray(), index => {
+        OfferDecision(actor, "아이템 가방", $"{bag.Count}/{bagCapacity} · 주사위를 굴리기 전에 사용하세요.", options.ToArray(), index => {
             if (!CanUseItems(actor) || index >= bag.Count) return;
             var item = bag[index];
             OfferDecision(actor, item.Name, item.Description, new[] { "사용하기", "가방으로" }, choice => {

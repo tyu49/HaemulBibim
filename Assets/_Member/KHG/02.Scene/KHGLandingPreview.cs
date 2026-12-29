@@ -652,7 +652,6 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
 
     void Update()
     {
-        TickShopTestShortcut();
         TickDecisions();
         TickLanding();
         TickSubwayPicker();
