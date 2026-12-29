@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using HaemulBibim.Board;
 using HaemulBibim.Tyu.Board;
 using Unity.Netcode;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         [Header("일시정지할 보드 매니저 (비워두면 자동 탐색)")]
         [SerializeField] private TyuBoardTurnManager boardTurnManager;
+        [SerializeField] private BoardTurnManager baseBoardTurnManager;
 
         [Header("맵 겹침 방지 오프셋")]
         [SerializeField] private Vector3 stageWorldOffset = new Vector3(0f, 0f, 500f);
@@ -40,6 +42,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private bool serverTransitionInProgress;
         private bool localWipeActive;
         private bool subscribedSceneEvents;
+        private bool baseBoardPaused;
+        private double baseBoardPausedAtServerTime;
 
         private Canvas wipeCanvas;
         private RectTransform wipePanelRect;
@@ -312,6 +316,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             if (boardTurnManager == null)
                 boardTurnManager = FindAnyObjectByType<TyuBoardTurnManager>();
+            if (baseBoardTurnManager == null)
+                baseBoardTurnManager = FindAnyObjectByType<BoardTurnManager>();
         }
 
         private void SetBoardPaused(bool paused)
@@ -319,6 +325,22 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             ResolveBoardTurnManager();
             if (boardTurnManager != null)
                 boardTurnManager.SetPaused(paused);
+
+            if (baseBoardTurnManager != null && baseBoardTurnManager.IsSpawned && baseBoardTurnManager.IsServer && baseBoardPaused != paused)
+            {
+                baseBoardPaused = paused;
+                if (paused)
+                {
+                    baseBoardPausedAtServerTime = NetworkManager.ServerTime.Time;
+                    baseBoardTurnManager.enabled = false;
+                }
+                else
+                {
+                    double pausedDuration = System.Math.Max(0d, NetworkManager.ServerTime.Time - baseBoardPausedAtServerTime);
+                    baseBoardTurnManager.Deadline.Value += pausedDuration;
+                    baseBoardTurnManager.enabled = true;
+                }
+            }
         }
 
         private void ApplyStageOffsetOnce(Scene scene)

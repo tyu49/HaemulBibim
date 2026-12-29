@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_Scholarship
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "장학금"
-  description: 
+  description: "열심히 공부한 덕에 장학금 {amount}을 받았습니다."
   eventImage: {fileID: 21300000, guid: 318f2017312b59c49a5d610729becc89, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 25
+  moneyEventId: 24
   statType: 0

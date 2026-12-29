@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_StatDown_Burnout
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "번아웃"
-  description: 
+  description: "번아웃이 왔습니다."
   eventImage: {fileID: 21300000, guid: 795726116d5390a46a5b8bfcb0c811c4, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
-  amount: 0
+  amount: 2
   statType: 0
+  statTarget: 2
