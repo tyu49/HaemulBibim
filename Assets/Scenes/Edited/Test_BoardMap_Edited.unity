@@ -1892,7 +1892,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: cfe9fca3c66d5524c8648551f00c1cfa, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7b5b18e2aa55c7842bd692f04f8be5d7, type: 2}
     - target: {fileID: 919132149155446097, guid: cfe9fca3c66d5524c8648551f00c1cfa, type: 3}
@@ -7000,7 +7000,16 @@ MonoBehaviour:
   zoomStepRate: 0.14
   dragSpeed: 1
   dragThresholdPixels: 4
+  inertiaDamping: 5
+  maxThrowSpeed: 80
+  stopSpeedThreshold: 0.05
   returnDistance: 8
+  groundLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  rayStartHeight: 100
+  rayMaxDistance: 250
+  groundFollowSpeed: 12
   inactiveColor: {r: 0.18, g: 0.24, b: 0.36, a: 0.92}
   activeColor: {r: 0.2, g: 0.62, b: 0.98, a: 1}
   lockedColor: {r: 0.25, g: 0.25, b: 0.28, a: 0.65}
@@ -14732,7 +14741,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 719a49e7c9d172743b449ff99f2a7164, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: fe3abe92a9b53314da7985ef5fbd5706, type: 2}
     - target: {fileID: 919132149155446097, guid: 719a49e7c9d172743b449ff99f2a7164, type: 3}
@@ -20316,7 +20325,7 @@ PrefabInstance:
     m_TransformParent: {fileID: 2139403854}
     m_Modifications:
     - target: {fileID: 3137142451385470297, guid: a18be35298a269641bb388882739807c, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: 8e747f3a585490f4da170a6972cdf0b4, type: 2}
     - target: {fileID: 3497504706615225484, guid: a18be35298a269641bb388882739807c, type: 3}
@@ -52800,7 +52809,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: 16334a785b4b85a4590b8bb6e33e83bf, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7b5b18e2aa55c7842bd692f04f8be5d7, type: 2}
     - target: {fileID: 919132149155446097, guid: 16334a785b4b85a4590b8bb6e33e83bf, type: 3}
@@ -57049,6 +57058,92 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6856015376038568910, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
   m_PrefabInstance: {fileID: 1268447095}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1270606354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1270606356}
+  - component: {fileID: 1270606355}
+  - component: {fileID: 1270606357}
+  m_Layer: 0
+  m_Name: BombTagAdditiveLoader
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1270606355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270606354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0f7b8b2a1415ad4b9b7a3168d053a96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombTagAdditiveLoader
+  ShowTopMostFoldoutHeaderGroup: 1
+  bombTagSceneName: BombTag
+  bombTagScenePath: Assets/_Member/tyu/BombTag.unity
+  allowToggleUnloadWithF3: 1
+  boardTurnManager: {fileID: 1235010401}
+  stageWorldOffset: {x: 0, y: 0, z: 500}
+  wipeCoverDuration: 0.38
+  wipeHoldDuration: 0.12
+  wipeRevealDuration: 0.38
+  wipeColor: {r: 0, g: 0, b: 0, a: 1}
+--- !u!4 &1270606356
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270606354}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1270606357
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270606354}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
+  GlobalObjectIdHash: 2384605934
+  InScenePlacedSourceGlobalObjectIdHash: 0
+  GhostObject: {fileID: 0}
+  HasGhost: 0
+  HadBridge: 0
+  m_InScenePlacedDisabledByDefault: 0
+  DeferredDespawnTick: 0
+  Ownership: 1
+  AlwaysReplicateAsRoot: 0
+  SynchronizeTransform: 1
+  m_InScenePlaced: 1
+  ActiveSceneSynchronization: 0
+  SceneMigrationSynchronization: 0
+  SpawnWithObservers: 1
+  DontDestroyWithOwner: 0
+  AutoObjectParentSync: 1
+  SyncOwnerTransformWhenParented: 1
+  AllowOwnerToParent: 0
+  NetworkObjectBridge: {fileID: 0}
 --- !u!1001 &1270934077
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -70525,7 +70620,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 6748ffe4cc58c3243856b42a042f5412, type: 2}
     - target: {fileID: 919132149155446097, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
@@ -75521,7 +75616,7 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -7511558181221131132, guid: ee2a35ddcd0cb78428e5cfa85077d16b, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: fe3abe92a9b53314da7985ef5fbd5706, type: 2}
     - target: {fileID: 919132149155446097, guid: ee2a35ddcd0cb78428e5cfa85077d16b, type: 3}
@@ -96072,3 +96167,4 @@ SceneRoots:
   - {fileID: 1017252296}
   - {fileID: 1815504884}
   - {fileID: 991094511}
+  - {fileID: 1270606356}

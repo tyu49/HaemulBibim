@@ -141,7 +141,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (holderId == BombPassMatchRules.InvalidParticipantId)
                 return false;
 
-            if (onlyWhenLocalPlayerHoldsBomb && holderId != localParticipantId)
+            if (onlyWhenLocalPlayerHoldsBomb && holderId != controller.LocalParticipantId)
                 return false;
 
             remainingSeconds = controller.BombRemainingTime;

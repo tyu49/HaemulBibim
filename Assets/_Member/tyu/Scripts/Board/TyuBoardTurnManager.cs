@@ -88,6 +88,28 @@ namespace HaemulBibim.Tyu.Board
         private int total;
         private bool autoStart;
         private double minLoadUntil;
+        private bool isPaused;
+        private double pausedAtServerTime;
+
+        public bool IsPaused => isPaused;
+
+        public void SetPaused(bool paused)
+        {
+            if (!IsSpawned || !IsServer || isPaused == paused)
+                return;
+
+            isPaused = paused;
+            if (paused)
+            {
+                pausedAtServerTime = NetworkManager.ServerTime.Time;
+            }
+            else
+            {
+                double pausedDuration = Math.Max(0d, NetworkManager.ServerTime.Time - pausedAtServerTime);
+                Deadline.Value += pausedDuration;
+                minLoadUntil += pausedDuration;
+            }
+        }
 
         public BoardGraph Graph => graph;
         public bool IsMyTurn => IsSpawned && Phase.Value != TyuBoardTurnPhase.Waiting && ActiveClientId.Value == NetworkManager.LocalClientId;
@@ -222,7 +244,7 @@ namespace HaemulBibim.Tyu.Board
 
         private void Update()
         {
-            if (!IsSpawned || !IsServer) return;
+            if (!IsSpawned || !IsServer || isPaused) return;
 
             bool expired = NetworkManager.ServerTime.Time >= Deadline.Value;
             switch (Phase.Value)
