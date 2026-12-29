@@ -30,16 +30,16 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (rocketButton != null)
                 rocketButton.onClick.AddListener(() => PlayDefeatPreview(FiveSecondTimerDefeatEffectType.RoadRoller));
             if (drillButton != null)
-                drillButton.onClick.AddListener(() => PlayPreview(BombPassDeathEffectType.DrillSink));
+                drillButton.onClick.AddListener(() => PlayDefeatPreview(FiveSecondTimerDefeatEffectType.AngelAscension));
             if (burnGifButton != null)
-                burnGifButton.onClick.AddListener(() => PlayPreview(BombPassDeathEffectType.BurnGif));
+                burnGifButton.onClick.AddListener(() => PlayDefeatPreview(FiveSecondTimerDefeatEffectType.TruckHit));
             if (resetButton != null)
                 resetButton.onClick.AddListener(ResetPreview);
         }
 
         private void Start()
         {
-            SetStatus("5초 타이머 패배 모션  |  1: 블랙홀 흡수  |  2: 로드롤러 낙하  |  3: 회전  |  4: GIF  |  R: 초기화");
+            SetStatus("5초 타이머 패배 모션  |  1: 블랙홀 흡수  |  2: 로드롤러 낙하  |  3: 천사 승천  |  4: 트럭 충돌  |  R: 초기화");
         }
 
         private void Update()
@@ -53,9 +53,9 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             else if (kb.digit2Key.wasPressedThisFrame)
                 PlayDefeatPreview(FiveSecondTimerDefeatEffectType.RoadRoller);
             else if (kb.digit3Key.wasPressedThisFrame)
-                PlayPreview(BombPassDeathEffectType.DrillSink);
+                PlayDefeatPreview(FiveSecondTimerDefeatEffectType.AngelAscension);
             else if (kb.digit4Key.wasPressedThisFrame)
-                PlayPreview(BombPassDeathEffectType.BurnGif);
+                PlayDefeatPreview(FiveSecondTimerDefeatEffectType.TruckHit);
             else if (kb.rKey.wasPressedThisFrame)
                 ResetPreview();
         }
@@ -99,7 +99,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (targetPlayer != null)
                 targetPlayer.StopAndReset();
 
-            SetStatus("초기화 완료  |  1: 블랙홀 흡수  |  2: 로드롤러 낙하  |  3: 회전  |  4: GIF");
+            SetStatus("초기화 완료  |  1: 블랙홀 흡수  |  2: 로드롤러 낙하  |  3: 천사 승천  |  4: 트럭 충돌");
         }
 
         private static string GetDefeatLabel(FiveSecondTimerDefeatEffectType type)
@@ -110,6 +110,12 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                     return "블랙홀 흡수";
                 case FiveSecondTimerDefeatEffectType.RoadRoller:
                     return "로드롤러 낙하";
+                case FiveSecondTimerDefeatEffectType.AngelAscension:
+                    return "천사 승천";
+                case FiveSecondTimerDefeatEffectType.CowerPose:
+                    return "공포 웅크리기 포즈";
+                case FiveSecondTimerDefeatEffectType.TruckHit:
+                    return "트럭 충돌";
                 default:
                     return type.ToString();
             }

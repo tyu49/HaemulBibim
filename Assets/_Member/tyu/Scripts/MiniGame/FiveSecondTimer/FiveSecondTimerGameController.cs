@@ -81,6 +81,9 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         private FiveSecondTimerPhase lastObservedPhase = FiveSecondTimerPhase.Idle;
         private bool layoutInitialized;
         private LobbyNetworkState subscribedLobby;
+        private bool serverEliminationInProgress;
+        private bool serverEliminationDoneForCurrentReveal;
+        private Coroutine serverEliminationRoutine;
 
         public FiveSecondTimerConfig Config => config;
         public FiveSecondTimerPhase CurrentPhase => IsSpawned ? Phase.Value : FiveSecondTimerPhase.Idle;
@@ -254,10 +257,22 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 RefreshNicknamesFromLobby();
             }
 
-            if (IsServer && rules != null)
+            if (IsServer && rules != null && !serverEliminationInProgress)
             {
-                if (rules.EvaluateTime(NetworkManager.ServerTime.Time))
+                // ResultReveal 종료 시점에 탈락자가 있다면 먼저 랜덤 데스모션을 끝까지 재생한 뒤 라운드를 진행
+                double now = NetworkManager.ServerTime.Time;
+                if (rules.Phase == FiveSecondTimerPhase.ResultReveal
+                    && !rules.IsAllTiedThisRound
+                    && !serverEliminationDoneForCurrentReveal
+                    && now >= rules.PhaseEndServerTime
+                    && TryFindRoundLoser(out ulong loserClientId, out int loserSlot))
                 {
+                    StartServerEliminationSequence(loserClientId, loserSlot);
+                }
+                else if (rules.EvaluateTime(now))
+                {
+                    if (rules.Phase != FiveSecondTimerPhase.ResultReveal)
+                        serverEliminationDoneForCurrentReveal = false;
                     SyncServerRulesToNetwork();
                 }
             }
@@ -451,9 +466,111 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (rpcParams.Receive.SenderClientId != NetworkManager.ServerClientId)
                 return;
 
+            StopServerEliminationIfRunning();
+            ResetAllDefeatEffectsRpc();
             rules.ResetToWaiting();
             RegisterAllConnectedClients();
             SyncServerRulesToNetwork();
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void PlayEliminationEffectRpc(ulong targetClientId, byte effectType)
+        {
+            if (participantSlots == null || Players == null)
+                return;
+
+            for (int i = 0; i < Players.Count && i < participantSlots.Length; i++)
+            {
+                if (Players[i].ClientId != targetClientId)
+                    continue;
+
+                FiveSecondTimerParticipantView view = participantSlots[i];
+                if (view != null)
+                    view.PlayDefeatEffect((FiveSecondTimerDefeatEffectType)effectType);
+                break;
+            }
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void ResetAllDefeatEffectsRpc()
+        {
+            if (participantSlots == null)
+                return;
+
+            for (int i = 0; i < participantSlots.Length; i++)
+            {
+                if (participantSlots[i] != null)
+                    participantSlots[i].ResetDefeatEffect();
+            }
+        }
+
+        private bool TryFindRoundLoser(out ulong loserClientId, out int loserSlot)
+        {
+            loserClientId = 0;
+            loserSlot = -1;
+            if (rules == null)
+                return false;
+
+            for (int i = 0; i < rules.Participants.Count; i++)
+            {
+                var p = rules.Participants[i];
+                if (!p.IsEliminated && p.IsRoundLoser)
+                {
+                    loserClientId = p.ClientId;
+                    loserSlot = i;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static readonly FiveSecondTimerDefeatEffectType[] RandomDefeatEffectPool =
+        {
+            FiveSecondTimerDefeatEffectType.BlackHole,
+            FiveSecondTimerDefeatEffectType.RoadRoller,
+            FiveSecondTimerDefeatEffectType.AngelAscension,
+            FiveSecondTimerDefeatEffectType.TruckHit
+        };
+
+        private void StartServerEliminationSequence(ulong loserClientId, int loserSlot)
+        {
+            StopServerEliminationIfRunning();
+            serverEliminationInProgress = true;
+            serverEliminationDoneForCurrentReveal = true;
+
+            // 블랙홀/로드롤러/천사 승천/트럭 충돌 4종 중 랜덤 선택 (플레이어 순서 무관)
+            var chosenEffect = RandomDefeatEffectPool[UnityEngine.Random.Range(0, RandomDefeatEffectPool.Length)];
+            float waitDuration = 4.5f;
+            if (participantSlots != null && loserSlot >= 0 && loserSlot < participantSlots.Length && participantSlots[loserSlot] != null)
+                waitDuration = participantSlots[loserSlot].GetDefeatEffectDuration(chosenEffect);
+
+            PlayEliminationEffectRpc(loserClientId, (byte)chosenEffect);
+            serverEliminationRoutine = StartCoroutine(ServerWaitEliminationRoutine(waitDuration + 0.25f));
+        }
+
+        private System.Collections.IEnumerator ServerWaitEliminationRoutine(float duration)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0.5f, duration));
+            serverEliminationInProgress = false;
+            serverEliminationRoutine = null;
+
+            if (IsSpawned && IsServer && rules != null)
+            {
+                rules.EvaluateTime(NetworkManager.ServerTime.Time);
+                serverEliminationDoneForCurrentReveal = false;
+                SyncServerRulesToNetwork();
+            }
+        }
+
+        private void StopServerEliminationIfRunning()
+        {
+            if (serverEliminationRoutine != null)
+            {
+                StopCoroutine(serverEliminationRoutine);
+                serverEliminationRoutine = null;
+            }
+            serverEliminationInProgress = false;
+            serverEliminationDoneForCurrentReveal = false;
         }
 
         private void ProcessLocalSpaceInput()
@@ -631,21 +748,14 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             FiveSecondTimerPhase phase = CurrentPhase;
             ulong localClientId = NetworkManager != null ? NetworkManager.LocalClientId : ulong.MaxValue;
 
-            int aliveCount = 0;
-            for (int i = 0; i < totalCount; i++)
-            {
-                if (!Players[i].IsEliminated)
-                    aliveCount++;
-            }
-
-            int aliveIndex = 0;
+            // 탈락자가 발생해도 포디움/전광판/간격은 그대로 유지하고 캐릭터만 숨김
             for (int i = 0; i < participantSlots.Length; i++)
             {
                 FiveSecondTimerParticipantView view = participantSlots[i];
                 if (view == null)
                     continue;
 
-                if (i >= totalCount || Players[i].IsEliminated)
+                if (i >= totalCount)
                 {
                     view.gameObject.SetActive(false);
                     continue;
@@ -659,13 +769,12 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 }
 
                 FiveSecondTimerPlayerState playerState = Players[i];
-                Vector3 slotPosition = layoutStrategy.CalculatePosition(aliveIndex, aliveCount, layoutOrigin);
+                Vector3 slotPosition = layoutStrategy.CalculatePosition(i, totalCount, layoutOrigin);
                 view.SetTargetPosition(slotPosition, slotImmediate);
                 view.ApplyVisualState(GetSlotColor(i), phase, playerState, playerState.ClientId == localClientId);
-                aliveIndex++;
             }
 
-            if (aliveCount > 0)
+            if (totalCount > 0)
                 layoutInitialized = true;
         }
 
