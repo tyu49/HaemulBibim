@@ -79,6 +79,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         private IParticipantLayoutStrategy layoutStrategy;
         private IFiveSecondActionInput inputSource;
         private FiveSecondTimerPhase lastObservedPhase = FiveSecondTimerPhase.Idle;
+        private int lastCountdownTickSec = -1;
         private bool layoutInitialized;
         private LobbyNetworkState subscribedLobby;
         private bool serverEliminationInProgress;
@@ -211,6 +212,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             }
 
             inputSource?.ClearBufferedInput();
+            FiveSecondTimerAudio.Instance?.StopPlayingTickLoop();
             HideAllSlots();
             StateChanged?.Invoke();
         }
@@ -279,6 +281,13 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
             ProcessLocalSpaceInput();
             UpdateLiveParticipantBoards();
+            UpdateCountdownAudio();
+        }
+
+        private void UpdateCountdownAudio()
+        {
+            // 초마다 나는 틱 사운드는 사용하지 않음
+            lastCountdownTickSec = -1;
         }
 
         private void UpdateLiveParticipantBoards()
@@ -695,6 +704,25 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             {
                 lastObservedPhase = current;
                 inputSource?.ClearBufferedInput();
+
+                if (current == FiveSecondTimerPhase.Playing)
+                {
+                    FiveSecondTimerAudio.Instance?.PlayCountdownGo();
+                }
+                else
+                {
+                    FiveSecondTimerAudio.Instance?.StopPlayingTickLoop();
+
+                    if (current == FiveSecondTimerPhase.ResultReveal)
+                    {
+                        if (IsAllTiedThisRound.Value)
+                            FiveSecondTimerAudio.Instance?.PlayAllTied();
+                        else
+                            FiveSecondTimerAudio.Instance?.PlayResultReveal();
+                    }
+                    else if (current == FiveSecondTimerPhase.Ended)
+                        FiveSecondTimerAudio.Instance?.PlayMatchEnd();
+                }
             }
 
             if (current == FiveSecondTimerPhase.Ended && !IsServer && Players != null)

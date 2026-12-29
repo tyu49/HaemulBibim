@@ -6326,6 +6326,7 @@ GameObject:
   - component: {fileID: 1991277218}
   - component: {fileID: 1991277221}
   - component: {fileID: 1991277222}
+  - component: {fileID: 1991277223}
   m_Layer: 0
   m_Name: BombPassController
   m_TagString: Untagged
@@ -6449,6 +6450,49 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   controller: {fileID: 1991277218}
   movementSendInterval: 0.05
+--- !u!114 &1991277223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1991277217}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f932fe04db8a694c9df6878d645c226, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassAudioController
+  controller: {fileID: 1991277218}
+  deathEffectPlayers:
+  - {fileID: 1204010326}
+  - {fileID: 30851955}
+  - {fileID: 1099856656}
+  - {fileID: 638957712}
+  masterVolume: 0.9
+  introGuideClip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
+  roundStartClip: {fileID: 8300000, guid: 19e56514841b54c42816b15820d482cc, type: 3}
+  countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
+  countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
+  matchVictoryClip: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
+  bombTickClip: {fileID: 8300000, guid: c3ddf11f1fc0aaa438aabd609473ed5e, type: 3}
+  slapSwingClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
+  bombPassHitClip: {fileID: 8300000, guid: 191a4f903600a164a9e298906211342e, type: 3}
+  bombWarningThreshold: 5
+  minTickInterval: 0.16
+  maxTickInterval: 0.62
+  explosionClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
+  rocketChargeClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
+  rocketLaunchClip: {fileID: 8300000, guid: 83ef488acd7dc1b4fbeb20610d39ab67, type: 3}
+  drillSpinLoopClip: {fileID: 0}
+  drillHopClip: {fileID: 8300000, guid: f7f8ca6aafc7f0b4ba442a7d78205d92, type: 3}
+  drillSinkClip: {fileID: 8300000, guid: 9f0ff7f9474ead24ba8a0f7d99396abe, type: 3}
+  burnAppearClip: {fileID: 8300000, guid: 19e56514841b54c42816b15820d482cc, type: 3}
+  burnLoopClip: {fileID: 0}
+  splitZoomClip: {fileID: 8300000, guid: 1ed220eef94898644ad066bfdd31a80e, type: 3}
+  sweatSplashClip: {fileID: 0}
+  thumbTriggerClip: {fileID: 8300000, guid: f6b67e7741936b54981485a0dcec19bc, type: 3}
+  bodyCrackClip: {fileID: 0}
+  cartoonExplodeClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
 --- !u!1 &1991723090
 GameObject:
   m_ObjectHideFlags: 0

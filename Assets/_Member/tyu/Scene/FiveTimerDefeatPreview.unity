@@ -1508,6 +1508,168 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1618064509}
   m_CullTransparentMesh: 1
+--- !u!1 &1623791340
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1623791343}
+  - component: {fileID: 1623791342}
+  - component: {fileID: 1623791341}
+  m_Layer: 0
+  m_Name: FiveSecondTimerAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1623791341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623791340}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea18da49a8f51224ab3d9eeacfc965e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.FiveSecondTimer.FiveSecondTimerAudio
+  masterVolume: 0.85
+  tickLoopVolume: 0.35
+  sfxSource: {fileID: 0}
+  tickLoopSource: {fileID: 0}
+  guideOpenClip: {fileID: 8300000, guid: c8db79524bdbfb04f8edc7aaedd9de25, type: 3}
+  buzzerReadyClip: {fileID: 8300000, guid: 77f903b3dde80cb4eb70a26cdcda0e81, type: 3}
+  buzzerStopClip: {fileID: 8300000, guid: 191a4f903600a164a9e298906211342e, type: 3}
+  countdownTickClip: {fileID: 8300000, guid: 62f3bf02bc447c743ba3ad326a454b22, type: 3}
+  countdownGoClip: {fileID: 8300000, guid: 7c583315989d7da4ca0d433d99063c1f, type: 3}
+  tickTockClip: {fileID: 8300000, guid: c3ddf11f1fc0aaa438aabd609473ed5e, type: 3}
+  resultRevealClip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
+  allTiedClip: {fileID: 8300000, guid: 6b5c9ff5b0701dc409f8d79fd5db7d5b, type: 3}
+  matchEndClip: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
+  blackHoleClip: {fileID: 8300000, guid: 1ed220eef94898644ad066bfdd31a80e, type: 3}
+  roadRollerFallClip: {fileID: 8300000, guid: 4da46084059bb954ba280a2d8ee211af, type: 3}
+  roadRollerImpactClip: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
+  angelAscendClip: {fileID: 8300000, guid: 311c82f50a78e04438b6c6c79d086105, type: 3}
+  truckWarningClip: {fileID: 8300000, guid: 49b91052c87f68d43b3d9863a47b923a, type: 3}
+  truckImpactClip: {fileID: 8300000, guid: c85bea564b2e1b34bb9d1564ffb521ba, type: 3}
+  truckScreamClip: {fileID: 8300000, guid: 090e9097c7f7a2541bf9a1e4326c30a0, type: 3}
+--- !u!82 &1623791342
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623791340}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1623791343
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1623791340}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1641218992
 GameObject:
   m_ObjectHideFlags: 0
@@ -1750,6 +1912,39 @@ MonoBehaviour:
   burnFrontCameraDistance: 3.2
   burnFrontCameraHeightOffset: 1.25
   burnFrontCameraOrthoSize: 1.45
+  defaultSplitPasserTarget: {fileID: 0}
+  splitZoomTransitionDuration: 0.7
+  splitHoldDuration: 2.6
+  splitSideCameraDistance: 2.4
+  splitSideOrthoSize: 0.65
+  splitSideFaceHeight: 0.92
+  splitSidePitchDegrees: 5
+  splitDividerColor: {r: 1, g: 0.95, b: 0.85, a: 0.95}
+  splitDividerWidth: 8
+  sweatDropColor: {r: 0.32, g: 0.78, b: 1, a: 0.95}
+  sweatSlideDuration: 4.8
+  sweatFallDuration: 0.55
+  sweatZoomOrthoSize: 0.42
+  sweatZoomDistance: 1.85
+  passerArmBoneName: Arm.L
+  passerForearmBoneName: Forearm.L
+  passerHandBoneName: Hand.L
+  passerArmRaiseDuration: 1.8
+  passerArmRaiseAngle: 95
+  passerForearmBendAngle: 90
+  killerQueenZoomDuration: 0.35
+  killerQueenOrthoSize: 0.42
+  killerQueenDistance: 1.65
+  passerHandZoomDuration: 0.28
+  passerHandZoomOrthoSize: 0.22
+  passerThumbPressDuration: 0.14
+  passerThumbPressAngle: -95
+  toonExplosionShader: {fileID: 0}
+  cartoonCloudCount: 15
+  cartoonCloudDuration: 1.15
+  cartoonExplosionScale: 1
+  cartoonCameraShakeDuration: 0.28
+  cartoonCameraShakeIntensity: 0.16
 --- !u!4 &1740285979
 Transform:
   m_ObjectHideFlags: 0
@@ -2226,3 +2421,4 @@ SceneRoots:
   - {fileID: 1740285979}
   - {fileID: 1557742414}
   - {fileID: 1069874149}
+  - {fileID: 1623791343}

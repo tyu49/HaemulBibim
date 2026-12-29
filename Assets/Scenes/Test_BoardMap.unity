@@ -4951,6 +4951,7 @@ GameObject:
   - component: {fileID: 120204876}
   - component: {fileID: 120204875}
   - component: {fileID: 120204877}
+  - component: {fileID: 120204878}
   m_Layer: 0
   m_Name: BombTagAdditiveLoader
   m_TagString: Untagged
@@ -5031,6 +5032,45 @@ MonoBehaviour:
   wipeHoldDuration: 0.12
   wipeRevealDuration: 0.38
   wipeColor: {r: 0, g: 0, b: 0, a: 1}
+  rouletteOverlay: {fileID: 120204878}
+  rouletteEntries:
+  - target: 1
+    displayName: "\uD3ED\uD0C4 \uB3CC\uB9AC\uAE30"
+    thumbnail: {fileID: 21300000, guid: d3f6864b4ed8e9849aeb831b718737d4, type: 3}
+  - target: 2
+    displayName: "5\uCD08 \uD0C0\uC774\uBA38"
+    thumbnail: {fileID: 21300000, guid: 33319582f26701d40aca037fbf610727, type: 3}
+--- !u!114 &120204878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 120204874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af856806c7a5af44788334de59474990, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.Roulette.MiniGameRouletteOverlay
+  labelFont: {fileID: 11400000, guid: dc9785a3793ea8c43ad3bd7df335bef8, type: 2}
+  headerText: "\uBBF8\uB2C8\uAC8C\uC784 \uCD94\uCCA8"
+  backdropColor: {r: 0.04, g: 0.05, b: 0.09, a: 0.76}
+  frameBackgroundColor: {r: 0.11, g: 0.13, b: 0.19, a: 0.98}
+  frameBorderColor: {r: 0.98, g: 0.78, b: 0.28, a: 1}
+  highlightBorderColor: {r: 1, g: 0.86, b: 0.34, a: 1}
+  popupSize: {x: 920, y: 670}
+  cardSize: {x: 760, y: 428}
+  slotGap: 24
+  canvasSortingOrder: 9990
+  popupIntroDuration: 0.22
+  spinDuration: 2.4
+  minSpinSteps: 16
+  maxSpinSteps: 22
+  bounceDuration: 0.75
+  bounceHoldDuration: 0.45
+  bouncePeakScale: 1.14
+  bounceDipScale: 0.93
+  bounceSecondPeakScale: 1.06
 --- !u!1001 &120857977
 PrefabInstance:
   m_ObjectHideFlags: 0

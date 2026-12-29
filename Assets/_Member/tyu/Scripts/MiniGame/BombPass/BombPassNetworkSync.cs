@@ -266,6 +266,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             BombPassParticipant participant = controller != null ? controller.GetParticipant(slotId) : null;
             participant?.TriggerSlap();
+            controller?.NotifySlapSwing(slotId);
         }
 
         [Rpc(SendTo.ClientsAndHost)]

@@ -254,6 +254,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             }
 
             // 2. 블랙홀 생성 (캐릭터 머리 위 월드 기준)
+            FiveSecondTimerAudio.Instance?.PlayBlackHole();
             Vector3 holeWorldPos = modelRoot.TransformPoint(blackHoleLocalOffset);
             GameObject holeRoot = BuildBlackHoleVisual(holeWorldPos, out Transform ringA, out Transform ringB, out Transform halo);
             holeRoot.transform.localScale = Vector3.zero;
@@ -403,6 +404,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 yield return new WaitForSeconds(roadRollerIdleDelay);
 
             // 3. 대각선 방향에서 빠른 속도로 범퍼(앞쪽 드럼)가 아래를 향해 낙하
+            FiveSecondTimerAudio.Instance?.PlayRoadRollerFall();
             CleanupTempFx();
             tempFxRoot = new GameObject("RoadRollerDefeatFX");
 
@@ -458,6 +460,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             SetCharacterRenderersVisible(false);
 
             // 4. 바닥 충돌 먼지 바람 생성 및 화면 진동
+            FiveSecondTimerAudio.Instance?.PlayRoadRollerImpact();
             SpawnRoadRollerDustBurst(tempFxRoot.transform, baseWorld);
 
             float shakeElapsed = 0f;
@@ -533,6 +536,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             tempFxRoot = new GameObject("AngelAscensionFX");
 
             // 2. 위에서 쏟아지는 빛기둥(반투명 메쉬 + 스포트라이트) 생성
+            FiveSecondTimerAudio.Instance?.PlayAngelAscend();
             GameObject beamObj = CreateLightBeamObject(tempFxRoot.transform, baseWorld + Vector3.up * 4.5f, out Material beamMat);
             var spotGo = new GameObject("AngelSpotLight");
             spotGo.transform.SetParent(tempFxRoot.transform, false);
@@ -871,6 +875,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             }
 
             // 3. 트럭이 플레이어 앞에서 가속하며 돌진
+            FiveSecondTimerAudio.Instance?.PlayTruckWarning();
             float appElapsed = 0f;
             float safeApp = Mathf.Max(0.2f, truckApproachDuration);
             while (appElapsed < safeApp)
@@ -899,6 +904,8 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                 truckObj.transform.position = truckHitPos;
 
             // 4. 충돌 순간: 임팩트 먼지 + 화면 진동 + 플레이어 멀리 날려버림 + 트럭 계속 주행
+            FiveSecondTimerAudio.Instance?.PlayTruckImpact();
+            FiveSecondTimerAudio.Instance?.PlayTruckScream();
             SpawnTruckImpactBurst(tempFxRoot.transform, baseWorld + Vector3.up * 0.65f);
 
             Vector3 launchDir = (truckMoveDir * 0.92f + Vector3.up * 0.52f - right * 0.14f).normalized;

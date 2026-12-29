@@ -20,6 +20,25 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         SplitScreenDuel = 4
     }
 
+    public enum BombPassDeathAudioCue
+    {
+        HeadPopExplode,
+        RocketChargeStart,
+        RocketLaunch,
+        RocketFireworkExplode,
+        DrillSpinStart,
+        DrillHop,
+        DrillSink,
+        BurnGifAppear,
+        BurnDissolveStart,
+        SplitZoomIn,
+        SplitSweatSplash,
+        SplitThumbTrigger,
+        SplitBodyCrack,
+        SplitCartoonExplode,
+        DeathSequenceEnded
+    }
+
     [Serializable]
     public struct BombPassConfig
     {

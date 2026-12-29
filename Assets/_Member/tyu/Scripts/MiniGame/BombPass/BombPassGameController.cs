@@ -88,6 +88,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         public IReadOnlyList<BombPassRankingEntry> Rankings => IsNetworkClientOnly ? clientRankings : (rules != null ? rules.Rankings : Array.Empty<BombPassRankingEntry>());
 
         public event Action StateChanged;
+        public event Action IntroGuideShown;
+        public event Action<BombPassParticipant> SlapSwingPerformed;
         public event Action<BombPassParticipant, BombPassParticipant> BombPassed;
         public event Action<BombPassParticipant, int> ParticipantEliminated;
         public event Action<IReadOnlyList<BombPassRankingEntry>> MatchFinished;
@@ -155,6 +157,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (introGuidePopup != null && introGuideDuration > 0f)
             {
                 isShowingIntroGuide = true;
+                IntroGuideShown?.Invoke();
                 introGuidePopup.Show(introGuideDuration, () =>
                 {
                     isShowingIntroGuide = false;
@@ -579,6 +582,13 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             StateChanged?.Invoke();
         }
 
+        public void NotifySlapSwing(int slotId)
+        {
+            BombPassParticipant participant = GetParticipant(slotId);
+            if (participant != null)
+                SlapSwingPerformed?.Invoke(participant);
+        }
+
         public void NotifyNetworkStateChanged()
         {
             StateChanged?.Invoke();
@@ -614,6 +624,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                     continue;
 
                 participant.TriggerSlap();
+                SlapSwingPerformed?.Invoke(participant);
 
                 if (participant != holder || activeTargetFinder == null)
                     continue;
