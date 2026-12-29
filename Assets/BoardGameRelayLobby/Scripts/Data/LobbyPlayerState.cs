@@ -1,4 +1,5 @@
 using System;
+using HaemulBibim.Board;
 using Unity.Collections;
 using Unity.Netcode;
 
@@ -14,6 +15,7 @@ namespace BoardGameRelayLobby
         public FixedString32Bytes PlayerName;
         public bool IsHost;
         public bool IsReady;
+        public PlayerLook Look;
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -21,6 +23,7 @@ namespace BoardGameRelayLobby
             serializer.SerializeValue(ref PlayerName);
             serializer.SerializeValue(ref IsHost);
             serializer.SerializeValue(ref IsReady);
+            serializer.SerializeValue(ref Look);
         }
 
         public bool Equals(LobbyPlayerState other)
@@ -28,7 +31,8 @@ namespace BoardGameRelayLobby
             return ClientId == other.ClientId
                    && PlayerName.Equals(other.PlayerName)
                    && IsHost == other.IsHost
-                   && IsReady == other.IsReady;
+                   && IsReady == other.IsReady
+                   && Look.Equals(other.Look);
         }
 
         public override bool Equals(object obj)
@@ -38,7 +42,7 @@ namespace BoardGameRelayLobby
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(ClientId, PlayerName, IsHost, IsReady);
+            return HashCode.Combine(ClientId, PlayerName, IsHost, IsReady, Look);
         }
     }
 }
