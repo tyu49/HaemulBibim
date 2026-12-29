@@ -13,20 +13,34 @@ namespace _Member.WSH._01.Scripts.MiniGame
 
         [SerializeField] private int _playerCount;
         [SerializeField] private int _currentCount;
-        [SerializeField] private int _xPosition;
+        [field:SerializeField] public int[] CubeCount { get; private set; }
+
+        [field:SerializeField] public int Level { get; private set; }
+        
+        [SerializeField] private float _xPosition;
+        [SerializeField] private float[] _xPositions;
 
         [Header("Colors")]
-        public Color[] colors = new Color[5];
+        public Color[] colors;
         public Material[] orgColors = new Material[5];
 
         private void Awake()
         {
-            SettingColor();
+            SettingCube();
         }
 
-        public void SettingColor()
+        public void SettingCube()
         {
-            for (int i = 0; i < 5; i++)
+            foreach (Transform child in transform)
+            {
+                if(child.TryGetComponent(out Cube cube))
+                    Destroy(child.gameObject);
+            }
+            
+            colors = new Color[CubeCount[Level]];
+            _xPosition = _xPositions[Level];
+            
+            for (int i = 0; i < CubeCount[Level]; i++)
             {
                 int value = Random.Range(0, 5);
                 
@@ -62,6 +76,12 @@ namespace _Member.WSH._01.Scripts.MiniGame
             _currentCount = 0;
             _playerCount = playerCount;
             _grades = new Player[playerCount];
+        }
+
+        public void LevelUp()
+        {
+            Level++;
+            SettingCube();
         }
 
         public void CountDown(Player player)
