@@ -3,16 +3,39 @@ using HaemulBibim.Board;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Visual-only integration for KHG_BoardTest. The turn manager owns movement and turn advancement.
+// Local balances for KHG_BoardTest. No network state is written for money.
 [RequireComponent(typeof(BoardTurnManager)), DisallowMultipleComponent]
 public sealed class KHGLandingPreview : MonoBehaviour
 {
     [SerializeField] BoardEventSO[] randomEvents = Array.Empty<BoardEventSO>();
-    [SerializeField] BoardEventSO specialTest = null;
-    [SerializeField] BoardEventSO[] specialCards = Array.Empty<BoardEventSO>();
     [SerializeField, Min(0.1f)] float displaySeconds = 5f;
     [SerializeField, Range(0.2f, 1f)] float imageScale = 0.75f;
+    [SerializeField] int startingCash = 100;
+    readonly System.Collections.Generic.Dictionary<ulong, Player> localPlayers = new();
+    Text notice;
+    Font noticeFont;
+    int lastEffectSequence = -1;
     BoardTurnManager turns;
+
+    public Player LocalPlayer(ulong clientId)
+    {
+        if (localPlayers.TryGetValue(clientId, out var player) && player) return player;
+        var go = new GameObject($"KHG Player {clientId}");
+        go.transform.SetParent(transform, false);
+        player = go.AddComponent<Player>();
+        player.InitializeMoney(startingCash);
+        KHGMoneyAccount.For(player);
+        localPlayers[clientId] = player;
+        return player;
+    }
+
+    void ClearPlayers()
+    {
+        foreach (var player in localPlayers.Values)
+            if (player) Destroy(player.gameObject);
+        localPlayers.Clear();
+        lastEffectSequence = -1;
+    }
     Image image;
     int destination = -1;
     int sequence;
@@ -45,6 +68,7 @@ public sealed class KHGLandingPreview : MonoBehaviour
 
     void OnPhase(BoardTurnPhase oldPhase, BoardTurnPhase phase)
     {
+        if (phase == BoardTurnPhase.Waiting) ClearPlayers();
         if (phase == BoardTurnPhase.Waiting || phase == BoardTurnPhase.TurnStart)
         {
             ResetPreview();
@@ -63,9 +87,30 @@ public sealed class KHGLandingPreview : MonoBehaviour
         var node = map.Graph[index];
         if (!node || !node.TryGetComponent<BoardTile>(out var tile) || !tile.TileData) return;
         var card = SelectCard(tile, index);
-        if (!card || !card.EventImage) return;
+        if (!card) return;
+        string message = null;
+        if (KHGMoneyAccount.IsMoney(card))
+        {
+            if (lastEffectSequence == sequence) return;
+            lastEffectSequence = sequence;
+            Player actor = LocalPlayer(mover);
+            var account = KHGMoneyAccount.For(actor);
+            account.Resolve(actor, card);
+            message = account.LastMessage;
+        }
+        else if (KHGStats.IsStat(card))
+        {
+            if (lastEffectSequence == sequence) return;
+            lastEffectSequence = sequence;
+            var stats = KHGStats.For(LocalPlayer(mover));
+            int statSeed = unchecked(sequence * 7919 + index * 101 + (int)mover);
+            message = stats.Resolve(card, statSeed);
+            Debug.Log($"[KHG] {mover} / {message}");
+        }
+        if (!card.EventImage) return;
 
         if (!image) BuildOverlay();
+        KHGMoneyNotice.Show(notice, card, message);
         image.sprite = card.EventImage;
         overlay.SetActive(true);
         hideAt = Time.unscaledTimeAsDouble + displaySeconds;
@@ -81,18 +126,9 @@ public sealed class KHGLandingPreview : MonoBehaviour
     {
         // The same movement RPC produces the same preview on all clients.
         int seed = unchecked(sequence * 397 ^ index * 31 ^ (int)mover);
-        switch (tile.TileData.TileType)
-        {
-            case BoardTileType.Event:
-                return Pick(randomEvents, seed);
-            case BoardTileType.Special:
-                return tile.AssignedEvent == specialTest
-                    ? Pick(specialCards, seed) : tile.AssignedEvent;
-            case BoardTileType.Fixed:
-                return tile.AssignedEvent;
-            default:
-                return null;
-        }
+        // Only yellow question tiles draw artwork. Red landmarks have separate rules.
+        if (tile.TileData.TileType != BoardTileType.Event) return null;
+        return Pick(randomEvents, seed);
     }
 
     static BoardEventSO Pick(BoardEventSO[] cards, int seed) =>
@@ -130,10 +166,15 @@ public sealed class KHGLandingPreview : MonoBehaviour
         rect.anchorMin = Vector2.one * inset;
         rect.anchorMax = Vector2.one * (1f - inset);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
+        noticeFont = Font.CreateDynamicFontFromOSFont(
+            new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 32);
+        notice = KHGMoneyNotice.Create(overlay.transform, noticeFont);
     }
 
     void OnDestroy()
     {
+        ClearPlayers();
+        if (noticeFont) Destroy(noticeFont);
         if (overlay) Destroy(overlay);
     }
 }

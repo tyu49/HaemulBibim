@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -8,21 +7,10 @@ namespace HaemulBibim.Board
     /// <summary>보드 맵의 화면 UI. 상태를 읽어 보여주고 버튼 입력을 서버에 의도로 보낸다.</summary>
     public sealed class BoardTurnHud : MonoBehaviour
     {
-        [Serializable]
-        private sealed class PlayerCard
-        {
-            public RectTransform root;
-            public Image background;
-            public Text name;
-            public Text state;
-        }
-
         [SerializeField] private BoardTurnManager manager;
         [SerializeField] private Camera worldCamera;
         [SerializeField] private CanvasGroup group;
 
-        [Header("플레이어")]
-        [SerializeField] private PlayerCard[] cards = new PlayerCard[4];
         [SerializeField] private Text roundText;
 
         [Header("차례 안내")]
@@ -146,23 +134,6 @@ namespace HaemulBibim.Board
             bool waiting = phase == BoardTurnPhase.Waiting;
             if (phase != BoardTurnPhase.WaitForRoll) rollSent = false;
 
-            for (int slot = 0; slot < cards.Length; slot++)
-            {
-                BoardTurnPlayer? found = null;
-                if (online)
-                    foreach (BoardTurnPlayer player in manager.Players)
-                        if (player.Slot == slot) found = player;
-
-                cards[slot].root.gameObject.SetActive(found.HasValue);
-                if (!found.HasValue) continue;
-
-                bool active = !waiting && found.Value.ClientId == manager.ActiveClientId.Value;
-                Color color = BoardTurnView.PlayerColors[slot];
-                cards[slot].background.color = active ? color : Color.Lerp(color, new Color(0.13f, 0.16f, 0.24f), 0.62f);
-                cards[slot].name.text = found.Value.Name.ToString();
-                cards[slot].state.text = found.Value.ClientId == manager.NetworkManager.LocalClientId ? "나" : string.Empty;
-            }
-
             roundText.transform.parent.gameObject.SetActive(online && !waiting);
             roundText.text = !online ? string.Empty
                 : manager.HasNextMap ? $"{manager.RoundInMap} / {manager.RoundsPerMap} 라운드"
@@ -181,24 +152,8 @@ namespace HaemulBibim.Board
             UpdateDice();
             UpdateSteps();
 
-            for (int slot = 0; slot < cards.Length; slot++)
-            {
-                if (!cards[slot].root.gameObject.activeSelf || !manager.IsSpawned) continue;
-                bool active = manager.Phase.Value != BoardTurnPhase.Waiting && SlotIsActive(slot);
-                Vector2 position = cards[slot].root.anchoredPosition;
-                position.x = Mathf.Lerp(position.x, active ? 56f : 24f, 1f - Mathf.Exp(-12f * Time.deltaTime));
-                cards[slot].root.anchoredPosition = position;
-            }
-
             if (rollButton.gameObject.activeSelf)
                 rollButton.transform.localScale = Vector3.one * (1f + 0.045f * Mathf.Sin(Time.time * 5f));
-        }
-
-        private bool SlotIsActive(int slot)
-        {
-            foreach (BoardTurnPlayer player in manager.Players)
-                if (player.Slot == slot) return player.ClientId == manager.ActiveClientId.Value;
-            return false;
         }
 
         private void UpdatePrompt()

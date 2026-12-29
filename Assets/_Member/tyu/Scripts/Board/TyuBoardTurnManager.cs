@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using _Member.tyu.Scripts.GameFlow;
 using BoardGameRelayLobby;
 using Unity.Collections;
 using Unity.Netcode;
@@ -49,6 +50,7 @@ namespace HaemulBibim.Tyu.Board
         public const int MaxPlayers = 4;
 
         [SerializeField] private BoardGraph graph;
+        [SerializeField] private GameManager gameManager;
 
         [Header("시간(초)")]
         [SerializeField] private float turnStartSeconds = 1.5f;
@@ -86,6 +88,28 @@ namespace HaemulBibim.Tyu.Board
         private int total;
         private bool autoStart;
         private double minLoadUntil;
+        private bool isPaused;
+        private double pausedAtServerTime;
+
+        public bool IsPaused => isPaused;
+
+        public void SetPaused(bool paused)
+        {
+            if (!IsSpawned || !IsServer || isPaused == paused)
+                return;
+
+            isPaused = paused;
+            if (paused)
+            {
+                pausedAtServerTime = NetworkManager.ServerTime.Time;
+            }
+            else
+            {
+                double pausedDuration = Math.Max(0d, NetworkManager.ServerTime.Time - pausedAtServerTime);
+                Deadline.Value += pausedDuration;
+                minLoadUntil += pausedDuration;
+            }
+        }
 
         public BoardGraph Graph => graph;
         public bool IsMyTurn => IsSpawned && Phase.Value != TyuBoardTurnPhase.Waiting && ActiveClientId.Value == NetworkManager.LocalClientId;
@@ -220,7 +244,7 @@ namespace HaemulBibim.Tyu.Board
 
         private void Update()
         {
-            if (!IsSpawned || !IsServer) return;
+            if (!IsSpawned || !IsServer || isPaused) return;
 
             bool expired = NetworkManager.ServerTime.Time >= Deadline.Value;
             switch (Phase.Value)
@@ -251,11 +275,64 @@ namespace HaemulBibim.Tyu.Board
                     if (expired)
                     {
                         bool extra = rules.ExtraRoll;
-                        rules.NextTurn();
+                        GameManager gm = ActiveGameManager;
+                        if (gm != null && !gm.HasAnyActivePlayer())
+                        {
+                            gm.GameEnd();
+                            Phase.Value = TyuBoardTurnPhase.Waiting;
+                            break;
+                        }
+
+                        if (!MoveToNextActiveRuleTurn())
+                        {
+                            gm?.GameEnd();
+                            Phase.Value = TyuBoardTurnPhase.Waiting;
+                            break;
+                        }
+
                         StartTurn(extra);
                     }
                     break;
             }
+        }
+
+        private GameManager ActiveGameManager => gameManager != null ? gameManager : GameManager.Instance;
+
+        private int FindSlot(ulong clientId)
+        {
+            for (int i = 0; i < Players.Count; i++)
+            {
+                if (Players[i].ClientId == clientId)
+                    return Players[i].Slot;
+            }
+            return -1;
+        }
+
+        private bool MoveToNextActiveRuleTurn()
+        {
+            GameManager gm = ActiveGameManager;
+            if (gm == null)
+            {
+                rules.NextTurn();
+                return rules.Active != null;
+            }
+
+            if (!gm.HasAnyActivePlayer())
+                return false;
+
+            int maxChecks = Mathf.Max(1, Players.Count);
+            for (int i = 0; i < maxChecks; i++)
+            {
+                rules.NextTurn();
+                if (rules.Active == null)
+                    return false;
+
+                int slot = FindSlot(rules.Active.ClientId);
+                if (slot < 0 || gm.IsPlayerActive(slot))
+                    return true;
+            }
+
+            return false;
         }
 
         private void BeginMatch()
@@ -268,6 +345,7 @@ namespace HaemulBibim.Tyu.Board
             if (ids.Count == 0) return;
 
             rules.Begin(ids);
+            ActiveGameManager?.SyncMatchStarted(ids.Count);
             StartTurn();
         }
 
@@ -283,6 +361,7 @@ namespace HaemulBibim.Tyu.Board
             Round.Value = rules.Round;
             Remaining.Value = 0;
             IsExtraRoll.Value = extraRoll;
+            ActiveGameManager?.SyncTurnStarted(FindSlot(rules.Active.ClientId), rules.Round);
             Enter(TyuBoardTurnPhase.TurnStart, turnStartSeconds);
         }
 
@@ -314,8 +393,33 @@ namespace HaemulBibim.Tyu.Board
         private void AfterMove()
         {
             Remaining.Value = rules.Remaining;
-            if (rules.NeedsChoice) Enter(TyuBoardTurnPhase.ChooseBranch, branchLimitSeconds);
-            else Enter(TyuBoardTurnPhase.TurnEnd, turnEndSeconds);
+            if (rules.NeedsChoice)
+            {
+                Enter(TyuBoardTurnPhase.ChooseBranch, branchLimitSeconds);
+                return;
+            }
+
+            GameManager gm = ActiveGameManager;
+            if (gm != null && rules.Active != null)
+            {
+                int slot = FindSlot(rules.Active.ClientId);
+                gm.BeginBoardEvent(slot, _ =>
+                {
+                    if (!IsSpawned || !IsServer)
+                        return;
+
+                    if (gm.CurrentPhase == GamePhase.GameOver)
+                    {
+                        Phase.Value = TyuBoardTurnPhase.Waiting;
+                        return;
+                    }
+
+                    Enter(TyuBoardTurnPhase.TurnEnd, turnEndSeconds);
+                });
+                return;
+            }
+
+            Enter(TyuBoardTurnPhase.TurnEnd, turnEndSeconds);
         }
 
         private void Enter(TyuBoardTurnPhase phase, float seconds)

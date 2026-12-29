@@ -4,6 +4,8 @@ using BoardGameRelayLobby;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
+using GameManager = _Member.tyu.Scripts.GameFlow.GameManager;
+using GamePhase = _Member.tyu.Scripts.GameFlow.GamePhase;
 
 namespace HaemulBibim.Board
 {
@@ -54,6 +56,12 @@ namespace HaemulBibim.Board
         [Tooltip("처음 시작할 맵 번호. 0이면 첫 맵이다. 테스트할 때 바꿔 쓴다.")]
         [SerializeField, Min(0)] private int startMap;
 
+        [Header("칸 이벤트와 탈락")]
+        [Tooltip("도착한 칸의 이벤트를 요청하고 탈락한 사람을 기억한다. 비워 두면 이벤트 없이 진행한다.")]
+        [SerializeField] private GameManager gameManager;
+        [Tooltip("이벤트로 번 돈과 잃은 돈을 반영할 곳")]
+        [SerializeField] private BoardPlayerStatus status;
+
         [Header("시간(초)")]
         [SerializeField] private float turnStartSeconds = 1.5f;
         [SerializeField] private float rollLimitSeconds = 20f;
@@ -92,7 +100,7 @@ namespace HaemulBibim.Board
         private BoardMoveRules rules;
         private int sequence;
         private int total;
-        private bool autoStart, forceNextMap;
+        private bool autoStart, forceNextMap, eventRunning;
         private double minLoadUntil;
 
         public IReadOnlyList<BoardEraMap> Maps => maps;
@@ -271,9 +279,11 @@ namespace HaemulBibim.Board
                 case BoardTurnPhase.TurnEnd:
                     if (expired)
                     {
+                        BoardMoveRules.Player before = rules.Active;
                         bool extra = rules.ExtraRoll;
                         rules.NextTurn();
-                        StartTurn(extra);
+                        if (SkipEliminated()) StartTurn(extra && rules.Active == before);
+                        else EndMatch();
                     }
                     break;
                 case BoardTurnPhase.MapChange:
@@ -292,6 +302,7 @@ namespace HaemulBibim.Board
             if (ids.Count == 0) return;
 
             rules.Begin(ids);
+            if (gameManager != null) gameManager.SyncMatchStarted(ids.Count);
             MapStartRound.Value = rules.Round;
             Round.Value = rules.Round;
 
@@ -317,7 +328,36 @@ namespace HaemulBibim.Board
             Round.Value = rules.Round;
             Remaining.Value = 0;
             IsExtraRoll.Value = extraRoll;
+            if (gameManager != null) gameManager.SyncTurnStarted(SlotOf(rules.Active.ClientId), rules.Round);
             Enter(BoardTurnPhase.TurnStart, turnStartSeconds);
+        }
+
+        /// <summary>탈락한 사람의 차례를 건너뛴다. 남은 사람이 없으면 false다.</summary>
+        private bool SkipEliminated()
+        {
+            if (gameManager == null || rules.Active == null) return true;
+
+            // 탈락한 사람이 같은 눈을 굴린 경우 한 번은 제자리일 수 있어 한 번 더 넘겨 본다.
+            for (int i = 0; i <= rules.Players.Count; i++)
+            {
+                if (gameManager.IsPlayerActive(SlotOf(rules.Active.ClientId))) return true;
+                rules.NextTurn();
+            }
+
+            return false;
+        }
+
+        private void EndMatch()
+        {
+            gameManager.GameEnd();
+            Phase.Value = BoardTurnPhase.Waiting;
+        }
+
+        private int SlotOf(ulong clientId)
+        {
+            foreach (BoardTurnPlayer player in Players)
+                if (player.ClientId == clientId) return player.Slot;
+            return -1;
         }
 
         private void ChangeMap()
@@ -374,7 +414,26 @@ namespace HaemulBibim.Board
         {
             Remaining.Value = rules.Remaining;
             if (rules.NeedsChoice) Enter(BoardTurnPhase.ChooseBranch, branchLimitSeconds);
-            else Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+            else if (gameManager == null) Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+            else if (!eventRunning) RunBoardEvent();
+        }
+
+        /// <summary>도착한 칸의 이벤트를 요청한다. 이벤트가 결과를 돌려줄 때까지 차례를 넘기지 않는다.</summary>
+        private void RunBoardEvent()
+        {
+            ulong actor = rules.Active.ClientId;
+            int id = sequence;
+            eventRunning = true;
+            gameManager.BeginBoardEvent(SlotOf(actor), result =>
+            {
+                eventRunning = false;
+                // 기다리는 동안 그 사람이 나가서 이미 다음 차례가 됐을 수 있다.
+                if (!IsSpawned || id != sequence || Phase.Value != BoardTurnPhase.Moving) return;
+
+                if (result.MoneyDelta != 0) status.AddMoney(actor, result.MoneyDelta);
+                if (gameManager.CurrentPhase == GamePhase.GameOver) Phase.Value = BoardTurnPhase.Waiting;
+                else Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+            });
         }
 
         private void Enter(BoardTurnPhase phase, float seconds)
@@ -451,7 +510,9 @@ namespace HaemulBibim.Board
 
             if (Phase.Value == BoardTurnPhase.Waiting || !rules.Remove(id)) return;
 
-            if (Phase.Value != BoardTurnPhase.MapChange || rules.Active == null) StartTurn();
+            eventRunning = false;
+            if (!SkipEliminated()) EndMatch();
+            else if (Phase.Value != BoardTurnPhase.MapChange || rules.Active == null) StartTurn();
         }
 
         private void OnPhaseChanged(BoardTurnPhase _, BoardTurnPhase __) => StateChanged?.Invoke();

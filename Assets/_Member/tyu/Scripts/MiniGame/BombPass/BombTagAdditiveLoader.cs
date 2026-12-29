@@ -1,0 +1,579 @@
+using System.Collections;
+using System.Collections.Generic;
+using HaemulBibim.Board;
+using HaemulBibim.Tyu.Board;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace HaemulBibim.Tyu.MiniGame.BombPass
+{
+    [RequireComponent(typeof(NetworkObject))]
+    public sealed class BombTagAdditiveLoader : NetworkBehaviour
+    {
+        [Header("씬 설정")]
+        [SerializeField] private string bombTagSceneName = "BombTag";
+        [SerializeField] private string bombTagScenePath = "Assets/_Member/tyu/BombTag.unity";
+        [SerializeField] private bool allowToggleUnloadWithF3 = true;
+
+        [Header("일시정지할 보드 매니저 (비워두면 자동 탐색)")]
+        [SerializeField] private TyuBoardTurnManager boardTurnManager;
+        [SerializeField] private BoardTurnManager baseBoardTurnManager;
+
+        [Header("맵 겹침 방지 오프셋")]
+        [SerializeField] private Vector3 stageWorldOffset = new Vector3(0f, 0f, 500f);
+
+        [Header("화면 전환 와이프 설정 (왼쪽 → 오른쪽)")]
+        [SerializeField] private float wipeCoverDuration = 0.38f;
+        [SerializeField] private float wipeHoldDuration = 0.12f;
+        [SerializeField] private float wipeRevealDuration = 0.38f;
+        [SerializeField] private Color wipeColor = Color.black;
+
+        private readonly List<Behaviour> disabledBoardBehaviours = new List<Behaviour>();
+        private readonly List<Renderer> disabledBoardRenderers = new List<Renderer>();
+        private readonly List<Collider> disabledBoardColliders = new List<Collider>();
+        private readonly HashSet<string> offsetAppliedScenePaths = new HashSet<string>();
+
+        private Scene boardScene;
+        private Scene loadedBombTagScene;
+        private bool serverTransitionInProgress;
+        private bool localWipeActive;
+        private bool subscribedSceneEvents;
+        private bool baseBoardPaused;
+        private double baseBoardPausedAtServerTime;
+
+        private Canvas wipeCanvas;
+        private RectTransform wipePanelRect;
+        private Image wipeImage;
+
+        public bool IsBombTagLoaded => loadedBombTagScene.IsValid() && loadedBombTagScene.isLoaded;
+        public bool IsTransitioning => serverTransitionInProgress || localWipeActive;
+
+        private void Awake()
+        {
+            boardScene = gameObject.scene;
+            EnsureWipeOverlay();
+            ResolveBoardTurnManager();
+        }
+
+        public override void OnNetworkSpawn()
+        {
+            base.OnNetworkSpawn();
+            ResolveBoardTurnManager();
+            SubscribeNetworkSceneEvents();
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            UnsubscribeNetworkSceneEvents();
+            if (IsServer)
+                SetBoardPaused(false);
+            base.OnNetworkDespawn();
+        }
+
+        private void Update()
+        {
+            if (Keyboard.current == null || !Keyboard.current.f3Key.wasPressedThisFrame)
+                return;
+
+            if (IsSpawned && NetworkManager != null && NetworkManager.IsListening)
+            {
+                RequestToggleBombTagRpc();
+                return;
+            }
+
+            // 네트워크 미사용 단독 테스트 폴백
+            if (localWipeActive)
+                return;
+
+            if (!IsBombTagLoaded)
+                StartCoroutine(LocalLoadBombTagRoutine());
+            else if (allowToggleUnloadWithF3)
+                StartCoroutine(LocalUnloadBombTagRoutine());
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void RequestToggleBombTagRpc(RpcParams rpc = default)
+        {
+            if (!IsServer || serverTransitionInProgress)
+                return;
+
+            Scene existing = FindLoadedBombTagScene();
+            bool shouldOpen = !(existing.IsValid() && existing.isLoaded);
+
+            if (!shouldOpen && !allowToggleUnloadWithF3)
+                return;
+
+            if (shouldOpen)
+                StartCoroutine(ServerOpenBombTagRoutine());
+            else
+                StartCoroutine(ServerCloseBombTagRoutine(existing));
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void BeginWipeCoverRpc(bool opening)
+        {
+            StopCoroutine(nameof(PlayCoverOnlyRoutine));
+            StartCoroutine(PlayCoverOnlyRoutine());
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void CompleteOpenAndRevealRpc()
+        {
+            StartCoroutine(CompleteOpenAndRevealRoutine());
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void CompleteCloseAndRevealRpc()
+        {
+            StartCoroutine(CompleteCloseAndRevealRoutine());
+        }
+
+        private IEnumerator ServerOpenBombTagRoutine()
+        {
+            serverTransitionInProgress = true;
+            SetBoardPaused(true);
+
+            // 1. 모든 참가자에게 왼쪽→오른쪽 검은색 와이프 Cover 시작
+            BeginWipeCoverRpc(true);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, wipeCoverDuration) + 0.05f);
+
+            // 2. 서버가 NGO SceneManager로 모든 클라이언트에 Additive 로드
+            string sceneName = !string.IsNullOrEmpty(bombTagSceneName) ? bombTagSceneName : "BombTag";
+            SceneEventProgressStatus status = NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Additive);
+            if (status != SceneEventProgressStatus.Started)
+            {
+                Debug.LogError($"[BombTagAdditiveLoader] 서버 Additive 로드 실패: {sceneName}, status={status}");
+                SetBoardPaused(false);
+                CompleteCloseAndRevealRpc();
+                serverTransitionInProgress = false;
+            }
+        }
+
+        private IEnumerator ServerCloseBombTagRoutine(Scene target)
+        {
+            serverTransitionInProgress = true;
+
+            // 1. 모든 참가자에게 왼쪽→오른쪽 검은색 와이프 Cover 시작
+            BeginWipeCoverRpc(false);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.05f, wipeCoverDuration) + 0.05f);
+
+            // 2. 서버가 NGO SceneManager로 모든 클라이언트에서 Additive 언로드
+            SceneEventProgressStatus status = NetworkManager.SceneManager.UnloadScene(target);
+            if (status != SceneEventProgressStatus.Started)
+            {
+                Debug.LogError($"[BombTagAdditiveLoader] 서버 Additive 언로드 실패: {target.name}, status={status}");
+                CompleteOpenAndRevealRpc();
+                serverTransitionInProgress = false;
+            }
+        }
+
+        private void HandleNetworkSceneLoadEventCompleted(
+            string sceneName,
+            LoadSceneMode loadSceneMode,
+            List<ulong> clientsCompleted,
+            List<ulong> clientsTimedOut)
+        {
+            if (!IsServer || loadSceneMode != LoadSceneMode.Additive)
+                return;
+
+            if (!IsTargetBombTagSceneName(sceneName))
+                return;
+
+            CompleteOpenAndRevealRpc();
+            serverTransitionInProgress = false;
+        }
+
+        private void HandleNetworkSceneUnloadEventCompleted(
+            string sceneName,
+            LoadSceneMode loadSceneMode,
+            List<ulong> clientsCompleted,
+            List<ulong> clientsTimedOut)
+        {
+            if (!IsServer || !IsTargetBombTagSceneName(sceneName))
+                return;
+
+            CompleteCloseAndRevealRpc();
+            SetBoardPaused(false);
+            serverTransitionInProgress = false;
+        }
+
+        private IEnumerator PlayCoverOnlyRoutine()
+        {
+            localWipeActive = true;
+            EnsureWipeOverlay();
+            yield return AnimateWipeCover(wipeCoverDuration);
+        }
+
+        private IEnumerator CompleteOpenAndRevealRoutine()
+        {
+            EnsureWipeOverlay();
+            loadedBombTagScene = FindLoadedBombTagScene();
+            if (loadedBombTagScene.IsValid() && loadedBombTagScene.isLoaded)
+            {
+                ApplyStageOffsetOnce(loadedBombTagScene);
+                SuppressBoardScene();
+                SceneManager.SetActiveScene(loadedBombTagScene);
+            }
+
+            yield return null;
+            if (wipeHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(wipeHoldDuration);
+
+            yield return AnimateWipeReveal(wipeRevealDuration);
+            localWipeActive = false;
+        }
+
+        private IEnumerator CompleteCloseAndRevealRoutine()
+        {
+            EnsureWipeOverlay();
+            if (loadedBombTagScene.IsValid())
+                offsetAppliedScenePaths.Remove(loadedBombTagScene.path);
+            loadedBombTagScene = default;
+
+            RestoreBoardScene();
+            if (boardScene.IsValid() && boardScene.isLoaded)
+                SceneManager.SetActiveScene(boardScene);
+
+            yield return null;
+            if (wipeHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(wipeHoldDuration);
+
+            yield return AnimateWipeReveal(wipeRevealDuration);
+            localWipeActive = false;
+        }
+
+        private IEnumerator LocalLoadBombTagRoutine()
+        {
+            localWipeActive = true;
+            SetBoardPaused(true);
+            EnsureWipeOverlay();
+            yield return AnimateWipeCover(wipeCoverDuration);
+
+            string targetScene = ResolveSceneToLoad();
+            AsyncOperation loadOp = SceneManager.LoadSceneAsync(targetScene, LoadSceneMode.Additive);
+            if (loadOp == null)
+            {
+                Debug.LogError($"[BombTagAdditiveLoader] '{targetScene}' 씬을 Additive로 로드할 수 없습니다.");
+                SetBoardPaused(false);
+                yield return AnimateWipeReveal(wipeRevealDuration);
+                localWipeActive = false;
+                yield break;
+            }
+
+            while (!loadOp.isDone)
+                yield return null;
+
+            yield return CompleteOpenAndRevealRoutine();
+        }
+
+        private IEnumerator LocalUnloadBombTagRoutine()
+        {
+            localWipeActive = true;
+            EnsureWipeOverlay();
+            yield return AnimateWipeCover(wipeCoverDuration);
+
+            Scene target = loadedBombTagScene;
+            if (target.IsValid() && target.isLoaded)
+            {
+                offsetAppliedScenePaths.Remove(target.path);
+                AsyncOperation unloadOp = SceneManager.UnloadSceneAsync(target);
+                if (unloadOp != null)
+                {
+                    while (!unloadOp.isDone)
+                        yield return null;
+                }
+            }
+
+            yield return CompleteCloseAndRevealRoutine();
+            SetBoardPaused(false);
+        }
+
+        private void SubscribeNetworkSceneEvents()
+        {
+            if (!IsServer || subscribedSceneEvents || NetworkManager == null || NetworkManager.SceneManager == null)
+                return;
+
+            NetworkManager.SceneManager.OnLoadEventCompleted += HandleNetworkSceneLoadEventCompleted;
+            NetworkManager.SceneManager.OnUnloadEventCompleted += HandleNetworkSceneUnloadEventCompleted;
+            subscribedSceneEvents = true;
+        }
+
+        private void UnsubscribeNetworkSceneEvents()
+        {
+            if (!subscribedSceneEvents || NetworkManager == null || NetworkManager.SceneManager == null)
+                return;
+
+            NetworkManager.SceneManager.OnLoadEventCompleted -= HandleNetworkSceneLoadEventCompleted;
+            NetworkManager.SceneManager.OnUnloadEventCompleted -= HandleNetworkSceneUnloadEventCompleted;
+            subscribedSceneEvents = false;
+        }
+
+        private void ResolveBoardTurnManager()
+        {
+            if (boardTurnManager == null)
+                boardTurnManager = FindAnyObjectByType<TyuBoardTurnManager>();
+            if (baseBoardTurnManager == null)
+                baseBoardTurnManager = FindAnyObjectByType<BoardTurnManager>();
+        }
+
+        private void SetBoardPaused(bool paused)
+        {
+            ResolveBoardTurnManager();
+            if (boardTurnManager != null)
+                boardTurnManager.SetPaused(paused);
+
+            if (baseBoardTurnManager != null && baseBoardTurnManager.IsSpawned && baseBoardTurnManager.IsServer && baseBoardPaused != paused)
+            {
+                baseBoardPaused = paused;
+                if (paused)
+                {
+                    baseBoardPausedAtServerTime = NetworkManager.ServerTime.Time;
+                    baseBoardTurnManager.enabled = false;
+                }
+                else
+                {
+                    double pausedDuration = System.Math.Max(0d, NetworkManager.ServerTime.Time - baseBoardPausedAtServerTime);
+                    baseBoardTurnManager.Deadline.Value += pausedDuration;
+                    baseBoardTurnManager.enabled = true;
+                }
+            }
+        }
+
+        private void ApplyStageOffsetOnce(Scene scene)
+        {
+            if (stageWorldOffset.sqrMagnitude <= 0.0001f)
+                return;
+
+            if (!offsetAppliedScenePaths.Add(scene.path))
+                return;
+
+            GameObject[] roots = scene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                GameObject root = roots[i];
+                if (root == null)
+                    continue;
+
+                if (root.GetComponent<Canvas>() != null || root.GetComponent<EventSystem>() != null)
+                    continue;
+
+                root.transform.position += stageWorldOffset;
+            }
+
+            Physics.SyncTransforms();
+        }
+
+        private void EnsureWipeOverlay()
+        {
+            if (wipeCanvas != null && wipePanelRect != null && wipeImage != null)
+                return;
+
+            GameObject canvasObj = new GameObject("TransitionWipeCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            canvasObj.transform.SetParent(transform, false);
+
+            wipeCanvas = canvasObj.GetComponent<Canvas>();
+            wipeCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            wipeCanvas.sortingOrder = 9999;
+
+            CanvasScaler scaler = canvasObj.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject panelObj = new GameObject("WipePanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            panelObj.transform.SetParent(canvasObj.transform, false);
+
+            wipePanelRect = panelObj.GetComponent<RectTransform>();
+            wipePanelRect.anchorMin = new Vector2(0f, 0f);
+            wipePanelRect.anchorMax = new Vector2(0f, 1f);
+            wipePanelRect.pivot = new Vector2(0f, 0.5f);
+            wipePanelRect.offsetMin = Vector2.zero;
+            wipePanelRect.offsetMax = Vector2.zero;
+
+            wipeImage = panelObj.GetComponent<Image>();
+            wipeImage.color = wipeColor;
+            wipeImage.raycastTarget = true;
+
+            wipeCanvas.enabled = false;
+        }
+
+        private IEnumerator AnimateWipeCover(float duration)
+        {
+            wipeCanvas.enabled = true;
+            wipeImage.color = wipeColor;
+
+            float elapsed = 0f;
+            float safeDuration = Mathf.Max(0.05f, duration);
+            while (elapsed < safeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / safeDuration);
+                float eased = EaseInOutCubic(t);
+                wipePanelRect.anchorMin = new Vector2(0f, 0f);
+                wipePanelRect.anchorMax = new Vector2(eased, 1f);
+                wipePanelRect.offsetMin = Vector2.zero;
+                wipePanelRect.offsetMax = Vector2.zero;
+                yield return null;
+            }
+
+            wipePanelRect.anchorMin = new Vector2(0f, 0f);
+            wipePanelRect.anchorMax = new Vector2(1f, 1f);
+            wipePanelRect.offsetMin = Vector2.zero;
+            wipePanelRect.offsetMax = Vector2.zero;
+        }
+
+        private IEnumerator AnimateWipeReveal(float duration)
+        {
+            wipeCanvas.enabled = true;
+            wipeImage.color = wipeColor;
+
+            float elapsed = 0f;
+            float safeDuration = Mathf.Max(0.05f, duration);
+            while (elapsed < safeDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / safeDuration);
+                float eased = EaseInOutCubic(t);
+                wipePanelRect.anchorMin = new Vector2(eased, 0f);
+                wipePanelRect.anchorMax = new Vector2(1f, 1f);
+                wipePanelRect.offsetMin = Vector2.zero;
+                wipePanelRect.offsetMax = Vector2.zero;
+                yield return null;
+            }
+
+            wipePanelRect.anchorMin = new Vector2(1f, 0f);
+            wipePanelRect.anchorMax = new Vector2(1f, 1f);
+            wipePanelRect.offsetMin = Vector2.zero;
+            wipePanelRect.offsetMax = Vector2.zero;
+            wipeCanvas.enabled = false;
+        }
+
+        private static float EaseInOutCubic(float t)
+        {
+            return t < 0.5f
+                ? 4f * t * t * t
+                : 1f - Mathf.Pow(-2f * t + 2f, 3f) * 0.5f;
+        }
+
+        private void SuppressBoardScene()
+        {
+            disabledBoardBehaviours.Clear();
+            disabledBoardRenderers.Clear();
+            disabledBoardColliders.Clear();
+
+            if (!boardScene.IsValid() || !boardScene.isLoaded)
+                return;
+
+            GameObject[] roots = boardScene.GetRootGameObjects();
+            for (int i = 0; i < roots.Length; i++)
+            {
+                GameObject root = roots[i];
+                if (root == null || root == gameObject)
+                    continue;
+
+                foreach (Camera cam in root.GetComponentsInChildren<Camera>(false))
+                    DisableBehaviour(cam);
+
+                foreach (Light light in root.GetComponentsInChildren<Light>(false))
+                    DisableBehaviour(light);
+
+                foreach (AudioListener listener in root.GetComponentsInChildren<AudioListener>(false))
+                    DisableBehaviour(listener);
+
+                foreach (EventSystem es in root.GetComponentsInChildren<EventSystem>(false))
+                    DisableBehaviour(es);
+
+                foreach (Canvas canvas in root.GetComponentsInChildren<Canvas>(false))
+                    DisableBehaviour(canvas);
+
+                foreach (Renderer renderer in root.GetComponentsInChildren<Renderer>(false))
+                {
+                    if (renderer.enabled)
+                    {
+                        renderer.enabled = false;
+                        disabledBoardRenderers.Add(renderer);
+                    }
+                }
+
+                foreach (Collider col in root.GetComponentsInChildren<Collider>(false))
+                {
+                    if (col.enabled)
+                    {
+                        col.enabled = false;
+                        disabledBoardColliders.Add(col);
+                    }
+                }
+            }
+        }
+
+        private void DisableBehaviour(Behaviour behaviour)
+        {
+            if (behaviour != null && behaviour.enabled)
+            {
+                behaviour.enabled = false;
+                disabledBoardBehaviours.Add(behaviour);
+            }
+        }
+
+        private void RestoreBoardScene()
+        {
+            for (int i = 0; i < disabledBoardBehaviours.Count; i++)
+            {
+                if (disabledBoardBehaviours[i] != null)
+                    disabledBoardBehaviours[i].enabled = true;
+            }
+            disabledBoardBehaviours.Clear();
+
+            for (int i = 0; i < disabledBoardRenderers.Count; i++)
+            {
+                if (disabledBoardRenderers[i] != null)
+                    disabledBoardRenderers[i].enabled = true;
+            }
+            disabledBoardRenderers.Clear();
+
+            for (int i = 0; i < disabledBoardColliders.Count; i++)
+            {
+                if (disabledBoardColliders[i] != null)
+                    disabledBoardColliders[i].enabled = true;
+            }
+            disabledBoardColliders.Clear();
+        }
+
+        private bool IsTargetBombTagSceneName(string loadedName)
+        {
+            return string.Equals(loadedName, bombTagSceneName, System.StringComparison.OrdinalIgnoreCase)
+                   || string.Equals(loadedName, bombTagScenePath, System.StringComparison.OrdinalIgnoreCase);
+        }
+
+        private Scene FindLoadedBombTagScene()
+        {
+            if (!string.IsNullOrEmpty(bombTagScenePath))
+            {
+                Scene byPath = SceneManager.GetSceneByPath(bombTagScenePath);
+                if (byPath.IsValid() && byPath.isLoaded)
+                    return byPath;
+            }
+
+            if (!string.IsNullOrEmpty(bombTagSceneName))
+            {
+                Scene byName = SceneManager.GetSceneByName(bombTagSceneName);
+                if (byName.IsValid() && byName.isLoaded)
+                    return byName;
+            }
+
+            return default;
+        }
+
+        private string ResolveSceneToLoad()
+        {
+            if (!string.IsNullOrEmpty(bombTagScenePath) && SceneUtility.GetBuildIndexByScenePath(bombTagScenePath) >= 0)
+                return bombTagScenePath;
+
+            return bombTagSceneName;
+        }
+    }
+}

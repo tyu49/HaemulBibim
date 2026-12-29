@@ -1,30 +1,24 @@
 public static class MoneyFormatter
 {
-    private const long Jo = 1_000_000_000_000L;
-    private const long Eok = 100_000_000L;
-    private const long Man = 10_000L;
+    private const long Jo = 100_000_000L; // 1 = 1만 기준 1조
+    private const long Eok = 10_000L;     // 1 = 1만 기준 1억
 
-    public static string Format(long amount, bool includeWonSuffix = true)
+    public static string Format(long amount)
     {
-        string suffix = includeWonSuffix ? "원" : string.Empty;
-
         if (amount == 0)
-            return "0" + suffix;
+            return "0";
 
         bool isNegative = amount < 0;
         long abs = isNegative ? -amount : amount;
         string sign = isNegative ? "-" : string.Empty;
 
         if (abs >= Jo)
-            return sign + FormatWithUnit(abs, Jo, "조") + suffix;
+            return sign + FormatWithUnit(abs, Jo, "조");
 
         if (abs >= Eok)
-            return sign + FormatWithUnit(abs, Eok, "억") + suffix;
+            return sign + FormatWithUnit(abs, Eok, "억");
 
-        if (abs >= Man)
-            return sign + FormatWithUnit(abs, Man, "만") + suffix;
-
-        return sign + abs + suffix;
+        return sign + abs + "만";
     }
 
     private static string FormatWithUnit(long abs, long unit, string unitLabel)

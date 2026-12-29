@@ -39,19 +39,14 @@ public class BoardEventManager : MonoBehaviour
         switch (eventData.EventType.EventType)
         {
             case BoardEventType.SpendMoney:
-                SpendMoney(player, eventData);
-                break;
-
             case BoardEventType.EarnMoney:
-                EarnMoney(player, eventData);
+                if (player is Player actor && KHGMoneyAccount.IsMoney(eventData))
+                    KHGMoneyAccount.For(actor).Resolve(actor, eventData);
                 break;
 
             case BoardEventType.StatUp:
-                StatUp(player, eventData);
-                break;
-
             case BoardEventType.StatDown:
-                StatDown(player, eventData);
+                Debug.Log(KHGStats.For(player).Resolve(eventData, UnityEngine.Random.Range(0, int.MaxValue)));
                 break;
 
             case BoardEventType.Special:
@@ -65,84 +60,6 @@ public class BoardEventManager : MonoBehaviour
 
         // 추후 이벤트 UI의 확인 버튼에서 호출
         finish();
-    }
-
-    // 돈 소비
-    private void SpendMoney(IPlayer player, BoardEventSO eventData)
-    {
-        if (player.MyWallet == null)
-        {
-            Debug.LogWarning("Wallet이 초기화되지 않았습니다.");
-            return;
-        }
-
-        player.MyWallet.UseMoney(eventData.Amount);
-
-        Debug.Log($"돈 소비 요청 : {eventData.Amount}원");
-    }
-
-    // 돈 획득
-    private void EarnMoney(IPlayer player, BoardEventSO eventData)
-    {
-        if (player.MyWallet == null)
-        {
-            Debug.LogWarning("Wallet이 초기화되지 않았습니다.");
-            return;
-        }
-
-        player.MyWallet.IncreaseMoney(eventData.Amount);
-
-        Debug.Log($"돈 획득 요청 : {eventData.Amount}원");
-    }
-
-    // 스탯 증가
-    private void StatUp(IPlayer player, BoardEventSO eventData)
-    {
-        IStatOwner statOwner = player.MyStatHolder;
-
-        if (statOwner == null || statOwner.Stats == null)
-        {
-            Debug.LogWarning("스탯이 초기화되지 않았습니다.");
-            return;
-        }
-
-        if (!statOwner.Stats.ContainsKey(eventData.StatType))
-        {
-            Debug.LogWarning("해당 스탯이 존재하지 않습니다.");
-            return;
-        }
-
-        statOwner.IncreaseStat(
-            eventData.StatType,
-            eventData.Amount
-        );
-
-        Debug.Log($"{eventData.StatType} +{eventData.Amount}");
-    }
-
-    // 스탯 감소
-    private void StatDown(IPlayer player, BoardEventSO eventData)
-    {
-        IStatOwner statOwner = player.MyStatHolder;
-
-        if (statOwner == null || statOwner.Stats == null)
-        {
-            Debug.LogWarning("스탯이 초기화되지 않았습니다.");
-            return;
-        }
-
-        if (!statOwner.Stats.ContainsKey(eventData.StatType))
-        {
-            Debug.LogWarning("해당 스탯이 존재하지 않습니다.");
-            return;
-        }
-
-        statOwner.DecreaseStat(
-            eventData.StatType,
-            eventData.Amount
-        );
-
-        Debug.Log($"{eventData.StatType} -{eventData.Amount}");
     }
 
     // 특수 이벤트

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_SpendMoney_Funeral
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "장례금"
-  description: 
+  description: "장례식에 다녀와 조의금 {amount}을 냈습니다."
   eventImage: {fileID: 21300000, guid: f889971bf7667f24896243ffac56556f, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 0
+  amount: 8
+  moneyEventId: 4
   statType: 0

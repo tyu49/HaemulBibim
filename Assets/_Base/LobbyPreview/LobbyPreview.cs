@@ -30,6 +30,7 @@ namespace HaemulBibim.Board
         private readonly List<string> names = new(4);
         private readonly List<bool> readyStates = new(4);
         private readonly List<bool> hostStates = new(4);
+        private readonly List<PlayerLook> looks = new(4); // 미리보기에서는 비어 있고 자리 색을 쓴다.
 
         private void Awake()
         {
@@ -46,11 +47,14 @@ namespace HaemulBibim.Board
         public void SetPlayers(
             IReadOnlyList<string> displayNames,
             IReadOnlyList<bool> isReadyList,
-            IReadOnlyList<bool> isHostList)
+            IReadOnlyList<bool> isHostList,
+            IReadOnlyList<PlayerLook> lookList = null)
         {
             names.Clear();
             readyStates.Clear();
             hostStates.Clear();
+            looks.Clear();
+            if (lookList != null) looks.AddRange(lookList);
 
             if (displayNames != null)
             {
@@ -64,6 +68,16 @@ namespace HaemulBibim.Board
             }
 
             RefreshSeats();
+        }
+
+        /// <summary>그 자리의 캐릭터가 뽀잉 튀어 올라 한 바퀴 돈다. 준비 취소는 반대 방향이다.</summary>
+        public void PlayReadySpin(int seatIndex, bool ready)
+        {
+            if (seatIndex < 0 || seatIndex >= seatsByArrival.Length) return;
+            Animator avatar = seatsByArrival[seatIndex].avatar;
+            if (avatar == null || !avatar.isActiveAndEnabled) return;
+            if (!avatar.TryGetComponent(out ReadySpin spin)) spin = avatar.gameObject.AddComponent<ReadySpin>();
+            spin.Play(ready);
         }
 
         public void AddPreviewPlayer()
@@ -80,6 +94,7 @@ namespace HaemulBibim.Board
             names.Clear();
             readyStates.Clear();
             hostStates.Clear();
+            looks.Clear();
             RefreshSeats();
         }
 
@@ -138,14 +153,14 @@ namespace HaemulBibim.Board
                     }
                 }
 
-                if (occupied && !wasActive)
+                if (!occupied) continue;
+
+                if (!wasActive) seat.avatar.Play(seat.pose, 0, 0f);
+                if (seat.avatar.TryGetComponent(out BoardPlayerMotion motion))
                 {
-                    seat.avatar.Play(seat.pose, 0, 0f);
-                    var motion = seat.avatar.GetComponent<BoardPlayerMotion>();
-                    if (motion != null)
-                    {
-                        motion.SetColors(seat.color, new Color(.015f, .019f, .027f));
-                    }
+                    // 앞사람이 나가면 자리가 당겨지므로 매번 다시 입힌다.
+                    if (i < looks.Count) PlayerLookView.Apply(motion, looks[i]);
+                    else if (!wasActive) motion.SetColors(seat.color, new Color(.015f, .019f, .027f));
                 }
             }
 

@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: Event_EarnMoney_PublicGrant
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "민생 지원금"
-  description: 
+  description: "민생 지원금 {amount}이 들어왔습니다."
   eventImage: {fileID: 21300000, guid: 25185e57ee410ac4b993e1f6c64d65b4, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
-  amount: 0
+  amount: 10
+  moneyEventId: 21
   statType: 0
