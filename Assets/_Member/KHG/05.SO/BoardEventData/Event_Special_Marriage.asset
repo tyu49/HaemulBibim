@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Event_Special_Marriage
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "결혼"
-  description: 
+  description: "가족과 함께하는 날입니다."
   eventImage: {fileID: 21300000, guid: 02f3ac9c77ddc6e4181af8e4466e02f9, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
