@@ -119,6 +119,20 @@ namespace HorseRace.Racing
 
 		public HorseLapRunner CurrentLeader { get; private set; }
 
+		/// <summary>
+		/// 방향키로 돌리기 전의 선두 카메라 시점. 차와 비행기가 나타날 자리를 정하는 데 쓴다.
+		/// 실제 카메라는 화면 비율과 조작에 따라 컴퓨터마다 달라서 승부에 쓰면 안 된다.
+		/// </summary>
+		internal Pose GetRaceView()
+		{
+			int index = Mathf.Max(0, _currentIndex);
+			Transform horse = _horseCameras[index].horse.MovementRoot;
+			Vector3 position = horse.position + horse.rotation * _cameraSettings[index].initialOffset;
+			return new Pose(position, Quaternion.LookRotation(horse.position + Vector3.up * 1.2f - position));
+		}
+
+		internal float RaceViewFieldOfView => _cameraSettings[Mathf.Max(0, _currentIndex)].initialFieldOfView;
+
 		private void OnEnable()
 		{
 			_currentIndex = -1;

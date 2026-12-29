@@ -86,7 +86,7 @@ namespace HorseRace.Racing
 					}
 					return;
 				}
-				float num = Mathf.Min(Time.unscaledDeltaTime, _remaining);
+				float num = Mathf.Min(RaceClock.UnscaledDeltaTime, _remaining);
 				_remaining -= num;
 				_stoppedElapsed += num;
 				_runner.AdvanceDuringTimeStop(num);

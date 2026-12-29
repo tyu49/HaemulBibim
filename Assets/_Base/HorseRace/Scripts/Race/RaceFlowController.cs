@@ -183,6 +183,7 @@ namespace HorseRace.Racing
 				if (horseEntry != null && !(horseEntry.runner == null))
 				{
 					horseEntry.runner.StartOnPlay = false;
+					horseEntry.runner.RaceNumber = horseEntry.number;
 					horseEntry.runner.ContinueAfterFinish = true;
 				}
 			}
@@ -251,6 +252,7 @@ namespace HorseRace.Racing
 
 		private void Update()
 		{
+			RaceClock.Tick();
 			Keyboard current = Keyboard.current;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 			// 다음 경주를 샌즈전으로 만드는 테스트 키. 배포판에서는 베팅에 유리해지므로 뺀다.
@@ -275,7 +277,10 @@ namespace HorseRace.Racing
 		}
 
 		/// <summary>대기 중이면 3, 2, 1, GO! 카운트다운을 시작한다.</summary>
-		public bool TryStartRace()
+		public bool TryStartRace() => TryStartRace(UnityEngine.Random.Range(1, int.MaxValue));
+
+		/// <summary>같은 시드로 부르면 어느 컴퓨터에서나 같은 경주가 된다.</summary>
+		public bool TryStartRace(int seed)
 		{
 			if (State != RaceState.Waiting)
 			{
@@ -287,6 +292,7 @@ namespace HorseRace.Racing
 				return false;
 			}
 			State = RaceState.Countdown;
+			RaceClock.Begin(seed);
 			StartCoroutine(Countdown());
 			return true;
 		}
@@ -399,6 +405,7 @@ namespace HorseRace.Racing
 			}
 			Mode = ((roundMode != RoundMode.Minigame || CanStartSansRound()) ? roundMode : RoundMode.Normal);
 			_carChargeSpawnCount = 0;
+			RaceClock.ResetTime();
 			State = RaceState.Racing;
 			if (_horses != null)
 			{
@@ -466,7 +473,7 @@ namespace HorseRace.Racing
 				return RoundMode.Normal;
 			}
 			float num = _minigameChancePercent * 0.01f;
-			if (num <= 0f || (num < 1f && UnityEngine.Random.value >= num))
+			if (num <= 0f || (num < 1f && RaceClock.Value(RaceClock.FlowStream) >= num))
 			{
 				return RoundMode.Normal;
 			}
@@ -718,8 +725,12 @@ namespace HorseRace.Racing
 			}
 		}
 
+		/// <summary>승부가 난 뒤 고정 프레임을 풀고 원래 프레임으로 돌아간다.</summary>
+		public void ReleaseClock() => RaceClock.End();
+
 		private void OnDisable()
 		{
+			RaceClock.End();
 			RestoreSansShortcut();
 			_bgm?.Stop();
 			if (_finishLine != null)

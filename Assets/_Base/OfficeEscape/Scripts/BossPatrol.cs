@@ -1,0 +1,436 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HaemulBibim.OfficeEscape
+{
+    /// <summary>
+    /// 상사가 네발로 사무실을 돈다. 확 기어갔다가 멈춰서 주변을 살피고, 버튼이 눌리면 그 자리로 돌진한다.
+    /// 플레이어가 눈에 띄면 쫓아가고 몸에 닿으면 덮친다. 벽 뒤로 숨으면 마지막으로 본 곳까지 가서 살핀 뒤 포기한다.
+    /// 지금은 각자의 화면에서만 돈다. 멀티로 바꿀 때는 서버 한 곳에서만 돌리고 위치와 상태를 보내면 된다.
+    /// </summary>
+    [DisallowMultipleComponent, RequireComponent(typeof(Animator), typeof(Rigidbody), typeof(CapsuleCollider))]
+    public sealed class BossPatrol : MonoBehaviour
+    {
+        private enum State { Dash, Look, Alert, Pounce }
+
+        private static readonly int Crawl = Animator.StringToHash("BossCrawl");
+        private static readonly int LookAround = Animator.StringToHash("BossCrawlLook");
+        private static readonly int Alert = Animator.StringToHash("BossCrawlAlert");
+        private static readonly int Pounce = Animator.StringToHash("BossPounce");
+        private static readonly int CrawlRate = Animator.StringToHash("CrawlRate");
+
+        // 기기 한 바퀴(14프레임, 30fps) 동안 크기 1인 모델이 나아가는 거리. build_boss.py가 출력한다.
+        private const float StridePerCycle = 0.5556f;
+        private const float CycleSeconds = 14f / 30f;
+        private const float MaxCyclesPerSecond = 9f;    // 이보다 빠르면 다리가 도는 것이 보이지 않는다
+        private const float CornerRadius = 0.32f;
+        private const int CornerSteps = 6;
+        private const float ButtonGap = 0.15f;          // 버튼 앞에 서는 자리에서 이만큼 물러나 멈춘다
+
+        private const float EyeHeight = 0.5f;           // 이 높이로 벽에 가렸는지 본다. 가장 낮은 칸막이보다 낮다
+        private const float BodyRadius = 0.28f;
+        private const float ReplanSeconds = 0.12f;
+        // BossPounce 동작에서 몸이 닿는 순간과 내리치는 순간(초), 그때 뿜는 파티클 수
+        private static readonly (float time, int count)[] Slams = { (0.33f, 90), (0.55f, 28), (0.75f, 28), (0.95f, 28) };
+
+        [SerializeField] private OfficePatrolMap map;
+        [SerializeField, Tooltip("머리에 붙은 불빛. 이것이 향한 쪽을 본다.")] private Transform gaze;
+
+        [Header("속도 (1초에 가는 거리)")]
+        [SerializeField, Min(0.1f), Tooltip("평소에 기어다니는 속도")] private float patrolSpeed = 6f;
+        [SerializeField, Min(0.1f), Tooltip("버튼이 눌렸을 때 돌진하는 속도")] private float chargeSpeed = 10f;
+        [SerializeField, Min(30f), Tooltip("1초에 도는 각도")] private float turnSpeed = 1600f;
+
+        [Header("멈추는 때")]
+        [SerializeField, Tooltip("한 번에 기어가는 거리의 최소와 최대")] private Vector2 dashDistance = new(3f, 7.5f);
+        [SerializeField, Min(0f), Tooltip("멈춰서 주변을 살피는 시간(초)")] private float lookSeconds = 1.6f;
+        [SerializeField, Min(0f), Tooltip("버튼에 도착해 살피는 시간(초)")] private float investigateSeconds = 2.4f;
+        [SerializeField, Min(0f), Tooltip("버튼 소리를 듣고 벌떡 일어서는 시간(초). 플레이어가 도망칠 틈이다.")] private float alertSeconds = 0.6f;
+
+        [Header("발견과 추격")]
+        [SerializeField, Min(0f), Tooltip("볼 수 있는 거리")] private float sightDistance = 6f;
+        [SerializeField, Range(1f, 360f), Tooltip("볼 수 있는 각도. Gaze 불빛보다 조금 넓다.")] private float sightAngle = 64f;
+        [SerializeField, Min(0.1f), Tooltip("쫓아가는 속도")] private float chaseSpeed = 4.6f;
+        [SerializeField, Min(0f), Tooltip("이 시간(초) 동안 벽에 가려 못 보면 놓친다.")] private float loseSeconds = 0.7f;
+        [SerializeField, Min(0f), Tooltip("발견하고 벌떡 일어서는 시간(초). 이만큼 먼저 도망칠 수 있다.")] private float noticeSeconds = 0.4f;
+        [SerializeField, Min(1f), Tooltip("덮치고 다시 움직이기까지의 시간(초)")] private float pounceSeconds = 1.4f;
+
+        // 지금 가는 길의 꺾이는 점. node가 0 이상이면 그 번호의 칸이다.
+        private readonly List<(Vector3 point, int node)> corners = new();
+        // 꺾이는 점을 둥글게 다듬은 길. corner는 어느 꺾이는 점에서 나왔는지다.
+        private readonly List<(Vector3 point, float length, int corner)> path = new();
+        private Animator animator;
+        private State state;
+        private float travelled;
+        private float waitUntil;
+        private int segment;
+        private int routeIndex;
+        private bool charging;
+        private bool strayed;           // 순찰 길에서 벗어났는가
+        private OfficePlayer target;    // 쫓거나 덮치는 중인 플레이어
+        private float replanAt;
+        private float seenAt;
+        private float pounceStart;
+        private int slam;
+        private Vector3 pounceFrom;
+        private Vector3 facing;
+        private static readonly RaycastHit[] Hits = new RaycastHit[16];
+
+        /// <summary>덮친 몸이 바닥을 칠 때마다 세기(0~1)를 알린다.</summary>
+        public event Action<float> Slammed;
+
+        public bool IsLookingAround => state == State.Look;
+        public bool IsCharging => charging;
+        public bool IsChasing => target && state != State.Pounce;
+
+        private void Awake()
+        {
+            animator = GetComponent<Animator>();
+            animator.applyRootMotion = false;
+        }
+
+        private void OnEnable()
+        {
+            if (map) map.ButtonPressed += ChargeTo;
+        }
+
+        private void OnDisable()
+        {
+            if (map) map.ButtonPressed -= ChargeTo;
+        }
+
+        private void Start()
+        {
+            if (!map || map.route.Length < 2)
+            {
+                Debug.LogError("BossPatrol에 순찰할 OfficePatrolMap이 연결되지 않았습니다.", this);
+                enabled = false;
+                return;
+            }
+
+            corners.Add((World(map.nodes[map.route[0]].position), map.route[0]));
+            Smooth();
+            transform.position = path[0].point;
+            facing = transform.forward;
+            Patrol();
+        }
+
+        private void Update()
+        {
+            if (state != State.Pounce) Watch();
+
+            if (state == State.Dash) Move();
+            else if (state == State.Pounce) Maul();
+            else if (Time.time >= waitUntil)
+            {
+                if (state == State.Alert) Dash();
+                else Patrol();
+            }
+
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(facing), turnSpeed * Time.deltaTime);
+        }
+
+        /// <summary>station번 버튼으로 돌진한다. 어디서 무엇을 하고 있었든 바로 방향을 튼다.</summary>
+        private void ChargeTo(int station)
+        {
+            if (!isActiveAndEnabled || path.Count == 0 || target) return;    // 사람을 쫓는 중에는 버튼 소리에 돌아보지 않는다
+            Transform spot = map.stations[station];
+            HeadTo(map.NearestNode(map.transform.InverseTransformPoint(spot.position)));
+            strayed = true;
+            AddCorner(spot.position - spot.forward * ButtonGap, -1);
+            Smooth();
+            charging = true;
+            RearUp(spot.position, alertSeconds);
+        }
+
+        private void RearUp(Vector3 toward, float seconds)
+        {
+            state = State.Alert;
+            waitUntil = Time.time + seconds;
+            facing = FlatDirection(toward - transform.position);
+            animator.CrossFadeInFixedTime(Alert, 0.04f, 0, 0f);
+        }
+
+        // ---------- 발견, 추격, 덮치기 ----------
+
+        /// <summary>쫓는 중이면 길을 다시 잡고, 아니면 눈에 띄는 플레이어를 찾는다.</summary>
+        private void Watch()
+        {
+            if (target)
+            {
+                // 이미 쫓는 사람은 고개를 돌리지 않아도 벽에 가리지만 않으면 놓치지 않는다.
+                if (Blocked(target.transform.position, 0f))
+                {
+                    if (state != State.Dash || Time.time - seenAt < loseSeconds) return;
+                    target = null;
+                    LookAbout(lookSeconds);
+                    return;
+                }
+                seenAt = Time.time;
+                if (state != State.Dash || seenAt < replanAt) return;
+                replanAt = Time.time + ReplanSeconds;
+                PlanTo(target.transform.position);
+                return;
+            }
+
+            float best = sightDistance;
+            Vector3 look = FlatDirection(gaze.forward);
+            foreach (OfficePlayer player in map.Players)
+            {
+                if (player.IsDown) continue;
+                Vector3 to = player.transform.position - transform.position;
+                to.y = 0f;
+                if (to.magnitude >= best || Vector3.Angle(look, to) > sightAngle * 0.5f || Blocked(player.transform.position, 0f)) continue;
+                best = to.magnitude;
+                target = player;
+            }
+            if (!target) return;
+            charging = false;
+            strayed = true;
+            replanAt = 0f;
+            seenAt = Time.time;
+            PlanTo(target.transform.position);
+            RearUp(target.transform.position, noticeSeconds);
+        }
+
+        private void PlanTo(Vector3 goal)
+        {
+            goal.y = transform.position.y;
+            if (!Blocked(goal, BodyRadius))
+            {
+                corners.Clear();
+                corners.Add((transform.position, -1));
+            }
+            else HeadTo(map.NearestNode(map.transform.InverseTransformPoint(goal)));
+            AddCorner(goal, -1);
+            Smooth();
+        }
+
+        /// <summary>여기서 goal까지 굵기 radius로 곧게 갈 때 벽이나 가구에 막히는가. 플레이어는 막지 않는다.</summary>
+        private bool Blocked(Vector3 goal, float radius)
+        {
+            Vector3 from = transform.position + Vector3.up * EyeHeight, way = goal - transform.position;
+            way.y = 0f;
+            int count = radius > 0f
+                ? Physics.SphereCastNonAlloc(from, radius, way.normalized, Hits, way.magnitude, ~0, QueryTriggerInteraction.Ignore)
+                : Physics.RaycastNonAlloc(from, way.normalized, Hits, way.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!Hits[i].collider.GetComponentInParent<OfficePlayer>()) return true;
+            return false;
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (state == State.Pounce || !enabled) return;
+            var player = other.GetComponentInParent<OfficePlayer>();
+            // 얇은 칸막이 너머로 닿은 것은 잡은 것이 아니다.
+            if (!player || player.IsDown || Blocked(player.transform.position, 0f)) return;
+            target = player;
+            charging = false;
+            strayed = true;
+            state = State.Pounce;
+            pounceStart = Time.time;
+            slam = 0;
+            pounceFrom = transform.position;
+            facing = FlatDirection(player.transform.position - transform.position);
+            animator.CrossFadeInFixedTime(Pounce, 0.03f, 0, 0f);
+            player.KnockDown(transform.position);
+        }
+
+        private void Maul()
+        {
+            float time = Time.time - pounceStart;
+            Vector3 onto = target.transform.position;
+            onto.y = pounceFrom.y;
+            transform.position = Vector3.Lerp(pounceFrom, onto, Mathf.InverseLerp(0.07f, Slams[0].time, time));
+            for (; slam < Slams.Length && time >= Slams[slam].time; slam++)
+            {
+                target.Splash(Slams[slam].count);
+                Slammed?.Invoke(slam == 0 ? 1f : 0.35f);
+            }
+            if (time < pounceSeconds) return;
+
+            target = null;
+            corners.Clear();
+            corners.Add((transform.position, -1));
+            Smooth();
+            LookAbout(lookSeconds);
+        }
+
+        private void LookAbout(float seconds)
+        {
+            state = State.Look;
+            waitUntil = Time.time + seconds;
+            animator.CrossFadeInFixedTime(LookAround, 0.06f, 0, 0f);
+        }
+
+        // ---------- 순찰 ----------
+
+        private void Patrol()
+        {
+            charging = false;
+            if (strayed) routeIndex = NearestOnRoute();
+            strayed = false;
+            HeadTo(map.route[routeIndex]);
+            float goal = UnityEngine.Random.Range(dashDistance.x, dashDistance.y);
+            for (float length = 0f; length < goal;)
+            {
+                int from = map.route[routeIndex];
+                routeIndex = (routeIndex + 1) % (map.route.Length - 1);
+                int to = map.route[routeIndex];
+                Vector3 gate = map.GateBetween(from, to);
+                AddCorner(World(gate), -1);
+                AddCorner(World(map.nodes[to].position), to);
+                length += Vector3.Distance(map.nodes[from].position, gate) + Vector3.Distance(gate, map.nodes[to].position);
+                if (Array.IndexOf(map.lookStops, routeIndex) >= 0) break;
+            }
+            Smooth();
+            Dash();
+        }
+
+        private void Dash()
+        {
+            state = State.Dash;
+            float cycles = Mathf.Min(MaxCyclesPerSecond, Speed / (StridePerCycle * transform.lossyScale.y));
+            animator.SetFloat(CrawlRate, cycles * CycleSeconds);
+            animator.CrossFadeInFixedTime(Crawl, 0.05f, 0, 0f);
+        }
+
+        private float Speed => target ? chaseSpeed : charging ? chargeSpeed : patrolSpeed;
+
+        private void Move()
+        {
+            travelled += Speed * Time.deltaTime;
+            while (segment < path.Count - 2 && path[segment + 1].length < travelled) segment++;
+            if (path.Count > 1)
+            {
+                var (from, start, _) = path[segment];
+                var (to, end, _) = path[segment + 1];
+                transform.position = Vector3.Lerp(from, to, Mathf.InverseLerp(start, end, travelled));
+                facing = FlatDirection(to - from);
+            }
+            if (travelled < path[^1].length) return;
+
+            target = null;      // 마지막으로 본 곳까지 왔다. 둘러보다가 눈에 띄면 다시 쫓는다
+            LookAbout(charging ? investigateSeconds : lookSeconds);
+        }
+
+        // ---------- 길 찾기 ----------
+
+        /// <summary>지금 자리에서 target번 칸까지 가장 짧은 길을 corners에 새로 담는다.</summary>
+        private void HeadTo(int target)
+        {
+            int[] next = map.PathsTo(target, out float[] distance);
+            int behind = path[segment].corner, ahead = path[Mathf.Min(segment + 1, path.Count - 1)].corner;
+            float forward = Reach(ahead, 1, distance, out int forwardEnd), back = Reach(behind, -1, distance, out int backEnd);
+            if (float.IsInfinity(forward) && float.IsInfinity(back))
+            {
+                // 쫓느라 칸 사이 길을 벗어나 있었다. 곧게 갈 수 있는 가장 가까운 칸부터 잇는다.
+                int entry = EntryNode();
+                corners.Clear();
+                AddCorner(transform.position, -1);
+                AddCorner(World(map.nodes[entry].position), entry);
+                Follow(entry, target, next);
+                return;
+            }
+            int step = forward <= back ? 1 : -1;
+            int first = step > 0 ? ahead : behind, last = step > 0 ? forwardEnd : backEnd;
+
+            var old = new List<(Vector3 point, int node)>(corners);
+            corners.Clear();
+            AddCorner(transform.position, -1);
+            for (int i = first; i != last + step; i += step) AddCorner(old[i].point, old[i].node);
+            Follow(old[last].node, target, next);
+        }
+
+        private void Follow(int node, int target, int[] next)
+        {
+            for (; node != target; node = next[node])
+            {
+                AddCorner(World(map.GateBetween(node, next[node])), -1);
+                AddCorner(World(map.nodes[next[node]].position), next[node]);
+            }
+        }
+
+        private int EntryNode()
+        {
+            int best = -1;
+            float nearest = float.PositiveInfinity;
+            for (int i = 0; i < map.nodes.Length; i++)
+            {
+                Vector3 point = World(map.nodes[i].position);
+                float length = Vector3.Distance(point, transform.position);
+                if (length >= nearest || length > 3f || Blocked(point, BodyRadius * 0.8f)) continue;
+                nearest = length;
+                best = i;
+            }
+            return best >= 0 ? best : map.NearestNode(map.transform.InverseTransformPoint(transform.position));
+        }
+
+        private int NearestOnRoute()
+        {
+            map.PathsTo(EntryNode(), out float[] distance);
+            int best = 0;
+            for (int i = 1; i < map.route.Length - 1; i++)
+                if (distance[map.route[i]] < distance[map.route[best]]) best = i;
+            return best;
+        }
+
+        // first번 꺾이는 점부터 step 방향으로 처음 만나는 칸을 거쳐 목적지까지 가는 거리
+        private float Reach(int first, int step, float[] distance, out int end)
+        {
+            float length = Vector3.Distance(transform.position, corners[first].point);
+            for (end = first; end >= 0 && end < corners.Count; end += step)
+            {
+                if (end != first) length += Vector3.Distance(corners[end - step].point, corners[end].point);
+                if (corners[end].node >= 0) return length + distance[corners[end].node];
+            }
+            return float.PositiveInfinity;
+        }
+
+        private void AddCorner(Vector3 point, int node)
+        {
+            if (corners.Count > 0 && Vector3.Distance(corners[^1].point, point) < 0.001f)
+            {
+                if (node >= 0) corners[^1] = (corners[^1].point, node);
+                return;
+            }
+            corners.Add((point, node));
+        }
+
+        private void Smooth()
+        {
+            path.Clear();
+            travelled = 0f;
+            segment = 0;
+            Append(corners[0].point, 0);
+            for (int i = 1; i < corners.Count - 1; i++)
+            {
+                Vector3 point = corners[i].point, back = corners[i - 1].point - point, ahead = corners[i + 1].point - point;
+                Vector3 enter = point + back.normalized * Mathf.Min(CornerRadius, back.magnitude * 0.48f);
+                Vector3 leave = point + ahead.normalized * Mathf.Min(CornerRadius, ahead.magnitude * 0.48f);
+                for (int k = 0; k <= CornerSteps; k++)
+                {
+                    float t = k / (float)CornerSteps;
+                    Append(Vector3.Lerp(Vector3.Lerp(enter, point, t), Vector3.Lerp(point, leave, t), t), i);
+                }
+            }
+            if (corners.Count > 1) Append(corners[^1].point, corners.Count - 1);
+        }
+
+        private void Append(Vector3 point, int corner)
+        {
+            float step = path.Count == 0 ? 0f : Vector3.Distance(path[^1].point, point);
+            path.Add((point, path.Count == 0 ? 0f : path[^1].length + step, corner));
+        }
+
+        private Vector3 World(Vector3 local) => map.transform.TransformPoint(local);
+
+        private Vector3 FlatDirection(Vector3 direction)
+        {
+            direction.y = 0f;
+            return direction.sqrMagnitude < 0.000001f ? facing : direction.normalized;
+        }
+    }
+}

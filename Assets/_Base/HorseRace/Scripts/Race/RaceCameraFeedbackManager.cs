@@ -56,7 +56,7 @@ namespace HorseRace.Racing
 			{
 				RaceTimePause.Acquire(this);
 				_hitStopActive = true;
-				_hitStopEndsAt = Math.Max(_hitStopEndsAt, Time.realtimeSinceStartupAsDouble + (double)duration);
+				_hitStopEndsAt = Math.Max(_hitStopEndsAt, RaceClock.RealNow + (double)duration);
 			}
 		}
 
@@ -64,7 +64,7 @@ namespace HorseRace.Racing
 		{
 			if (isActiveAndEnabled && !(duration <= 0f) && !(degrees <= 0f))
 			{
-				_shakeStartedAt = Time.realtimeSinceStartupAsDouble;
+				_shakeStartedAt = RaceClock.RealNow;
 				_shakeDuration = duration;
 				_shakeDegrees = degrees;
 			}
@@ -72,7 +72,7 @@ namespace HorseRace.Racing
 
 		private void Update()
 		{
-			if (_hitStopActive && Time.realtimeSinceStartupAsDouble >= _hitStopEndsAt)
+			if (_hitStopActive && RaceClock.RealNow >= _hitStopEndsAt)
 			{
 				EndHitStop();
 			}
@@ -82,7 +82,7 @@ namespace HorseRace.Racing
 		{
 			if (!(brain != _brain) && !(brain.ControlledObject != gameObject))
 			{
-				float num = (float)(Time.realtimeSinceStartupAsDouble - _shakeStartedAt);
+				float num = (float)(RaceClock.RealNow - _shakeStartedAt);
 				if (num >= _shakeDuration || (brain.State.BlendHint & CameraState.BlendHints.NoOrientation) != 0)
 				{
 					ClearShakeOffset();

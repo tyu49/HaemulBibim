@@ -16,7 +16,7 @@ namespace HorseRace
 {
     /// <summary>
     /// 경마장 미니게임의 진행. 답 적기 → 답 공개 → 화면으로 줌인 → 경주 → 관람석으로 돌아와 결과 발표.
-    /// 보드게임과 연결할 때는 fillTestPlayers를 끄고 BeginBetting, SubmitBet, Finished만 쓰면 된다.
+    /// 씬을 바로 실행하면 봇과 함께 혼자 해 볼 수 있고, 보드게임에서는 BoardHorseRace가 GoOnline으로 진행을 맡는다.
     /// </summary>
     public sealed class HorseRaceGame : MonoBehaviour
     {
@@ -45,8 +45,13 @@ namespace HorseRace
         [SerializeField] private HorseRaceSeat[] seats;
         [SerializeField] private float seatSpacing = 3.2f;
 
+        [Header("입장 컷신")]
+        [SerializeField] private HorseRaceIntro intro;
+
         [Header("UI")]
         [SerializeField] private HorseRaceBetPanel betPanel;
+        [Tooltip("온라인 베팅의 남은 시간. 마지막 10초에만 보인다.")]
+        [SerializeField] private TextMeshProUGUI betTimer;
         [SerializeField] private RawImage fullScreenFeed;
         [SerializeField] private GameObject resultPanel;
         [SerializeField] private TextMeshProUGUI resultTitle;
@@ -59,6 +64,8 @@ namespace HorseRace
         [SerializeField] private float afterReveal = 1.8f;
         [SerializeField] private float zoomDuration = 2.2f;
         [SerializeField] private float winnerShotDuration = 5f;
+        [Tooltip("온라인에서 결과를 보여 준 뒤 보드로 돌아가기까지")]
+        [SerializeField] private float resultDuration = 4.5f;
 
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
 
@@ -67,9 +74,17 @@ namespace HorseRace
         private Pose arenaView;
         private bool isBetting;
         private bool canRestart;
+        private bool isOnline;
+        private bool hasOfficialResult;
+        private float betSeconds;
+        private HorseRaceBet officialWinner;
 
         /// <summary>경주가 끝나고 결과가 정해지면 한 번 알린다.</summary>
         public event Action<HorseRaceResult> Finished;
+        /// <summary>온라인에서 내 답을 냈다. 확정은 방장이 한다.</summary>
+        public event Action<HorseRaceBet> LocalBetSubmitted;
+        /// <summary>온라인에서 결과 화면까지 다 보여 줬다.</summary>
+        public event Action ResultShown;
 
         private void Awake()
         {
@@ -86,6 +101,7 @@ namespace HorseRace
             arenaView = new Pose(arenaCamera.transform.position, arenaCamera.transform.rotation);
             resultPanel.SetActive(false);
             betPanel.Close();
+            betTimer.text = string.Empty;
             ShowArena();
             SetFeedAlpha(0f);
         }
@@ -104,12 +120,41 @@ namespace HorseRace
             Destroy(feed);
         }
 
-        /// <summary>자리를 채우고 베팅을 시작한다. 자리 번호는 넘긴 순서다.</summary>
-        public void BeginBetting(IReadOnlyList<HorseRacePlayer> newPlayers)
+        // ---------- 온라인 (BoardHorseRace가 부른다) ----------
+
+        /// <summary>답 확정과 결과를 방장에게 맡긴다. 씬이 열리자마자, Start 전에 부른다.</summary>
+        public void GoOnline()
+        {
+            isOnline = true;
+            fillTestPlayers = false;
+            restartWithSpace = false;
+        }
+
+        public void ShowSubmitted(int seat) => seats[seat].ShowSubmitted();
+
+        /// <summary>모두의 답이 정해졌다. 시드가 같으면 모두 같은 경주를 본다. 못 낸 사람은 None이다.</summary>
+        public void StartRace(IReadOnlyList<HorseRaceBet> bets, int seed)
+        {
+            for (int i = 0; i < players.Count; i++) players[i].Bet = bets[i];
+            isBetting = false;
+            StartCoroutine(RevealAndRace(seed));
+        }
+
+        /// <summary>방장이 정한 우승자와 돈. 혹시 이 컴퓨터의 경주가 다르게 끝났어도 이 결과를 보여 준다.</summary>
+        public void SetOfficialResult(HorseRaceBet winner, IReadOnlyList<int> rewards)
+        {
+            officialWinner = winner;
+            for (int i = 0; i < players.Count; i++) players[i].Reward = rewards[i];
+            hasOfficialResult = true;
+        }
+
+        /// <summary>자리를 채우고 입장 컷신을 보여 준 뒤 베팅을 시작한다. 자리 번호는 넘긴 순서다. 제한 시간이 0이면 끝없이 기다린다.</summary>
+        public void BeginBetting(IReadOnlyList<HorseRacePlayer> newPlayers, float betTimeLimit = 0f)
         {
             if (newPlayers.Count == 0 || newPlayers.Count > seats.Length)
                 throw new ArgumentException($"1~{seats.Length}명만 앉을 수 있습니다.", nameof(newPlayers));
 
+            betSeconds = betTimeLimit;
             players.Clear();
             players.AddRange(newPlayers);
             for (int i = 0; i < seats.Length; i++)
@@ -124,8 +169,40 @@ namespace HorseRace
                 seats[i].Sit(players[i]);
             }
 
+            StartCoroutine(PlayIntro());
+        }
+
+        private IEnumerator PlayIntro()
+        {
+            yield return intro.Play(arenaCamera, arena.transform, seats[0].transform);
             isBetting = true;
-            if (players.Any(player => player.IsLocal)) betPanel.Open();
+            if (players.Any(player => player.IsLocal))
+            {
+                betPanel.Open();
+                if (betSeconds > 0f) StartCoroutine(CountDownBet());
+            }
+            if (!isOnline)
+                for (int i = 1; i < players.Count; i++) StartCoroutine(AnswerAsBot(i));
+        }
+
+        private IEnumerator CountDownBet()
+        {
+            bool submitted = false;
+            LocalBetSubmitted += OnSubmitted;
+            for (float left = betSeconds; left > 0f && isBetting && !submitted; left -= Time.deltaTime)
+            {
+                betTimer.text = left <= 10f ? Mathf.CeilToInt(left).ToString() : string.Empty;
+                yield return null;
+            }
+            LocalBetSubmitted -= OnSubmitted;
+            betTimer.text = string.Empty;
+            if (submitted || !isBetting) yield break;
+
+            // 못 낸 사람은 기권이다.
+            betPanel.Close();
+            LocalBetSubmitted?.Invoke(HorseRaceBet.None);
+
+            void OnSubmitted(HorseRaceBet _) => submitted = true;
         }
 
         /// <summary>한 자리의 답을 확정한다. 모두 내면 경주로 넘어간다. 이미 냈거나 후보가 아니면 false</summary>
@@ -139,14 +216,18 @@ namespace HorseRace
             if (players.All(player => player.Bet != HorseRaceBet.None))
             {
                 isBetting = false;
-                StartCoroutine(RevealAndRace());
+                StartCoroutine(RevealAndRace(Random.Range(1, int.MaxValue)));
             }
             return true;
         }
 
-        private void OnLocalSubmitted(HorseRaceBet bet) => SubmitBet(players.FindIndex(player => player.IsLocal), bet);
+        private void OnLocalSubmitted(HorseRaceBet bet)
+        {
+            if (isOnline) LocalBetSubmitted?.Invoke(bet);
+            else SubmitBet(players.FindIndex(player => player.IsLocal), bet);
+        }
 
-        private IEnumerator RevealAndRace()
+        private IEnumerator RevealAndRace(int seed)
         {
             yield return new WaitForSeconds(beforeReveal);
             betPanel.Close();
@@ -156,7 +237,7 @@ namespace HorseRace
             yield return Zoom(0f, 1f, Ease.InOutCubic).ToYieldInstruction();
             ShowRace();
             SetFeedAlpha(0f);
-            race.TryStartRace();
+            race.TryStartRace(seed);
         }
 
         private void OnRaceFinished(HorseRaceBet winner) => StartCoroutine(ShowResult(new HorseRaceResult(winner, players)));
@@ -165,19 +246,30 @@ namespace HorseRace
         {
             Finished?.Invoke(result);
             yield return new WaitForSeconds(winnerShotDuration);
+            if (isOnline)
+            {
+                while (!hasOfficialResult) yield return null;
+                result = new HorseRaceResult(officialWinner, players);
+            }
+            race.ReleaseClock();
 
             SetFeedAlpha(1f);
             ShowArena();
-            for (int i = 0; i < players.Count; i++) seats[i].ShowResult(result.IsCorrect(players[i]));
+            for (int i = 0; i < players.Count; i++) seats[i].ShowResult(result.IsCorrect(players[i]), players[i].Reward);
             yield return Zoom(1f, 0f, Ease.InOutCubic).ToYieldInstruction();
 
             string[] winners = players.Where(result.IsCorrect).Select(player => player.Name).ToArray();
             resultTitle.text = result.Winner == HorseRaceBet.None ? "우승자 없음" : $"우승: {HorseRaceBets.GetLabel(result.Winner)}";
             resultDetail.text = winners.Length == 0 ? "아무도 못 맞혔어요!" : $"적중: {string.Join(", ", winners)}";
+            int myReward = players.Where(player => player.IsLocal).Sum(player => player.Reward);
+            if (myReward != 0) resultDetail.text += myReward > 0 ? $"   <color=#8CFF80>내 돈 +{myReward}만</color>" : $"   <color=#FF9E8C>내 돈 {myReward}만</color>";
             restartHint.SetActive(restartWithSpace);
             resultPanel.SetActive(true);
             Tween.Scale(resultPanel.transform, 0.6f, 1f, 0.35f, Ease.OutBack);
             canRestart = restartWithSpace;
+
+            yield return new WaitForSeconds(resultDuration);
+            ResultShown?.Invoke();
         }
 
         private void Update()
@@ -246,7 +338,6 @@ namespace HorseRace
                     IsLocal = i == 0,
                     Look = i == 0 ? PlayerLook.LoadMine() : new PlayerLook { Body = (byte)i, Accessory = (byte)(i + 1) }
                 });
-                if (i > 0) StartCoroutine(AnswerAsBot(i));
             }
             return result;
         }

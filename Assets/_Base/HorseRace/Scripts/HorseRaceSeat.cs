@@ -26,6 +26,10 @@ namespace HorseRace
         [SerializeField] private Color correctColor = new(0.25f, 0.8f, 0.35f);
         [SerializeField] private Color wrongColor = new(0.85f, 0.22f, 0.2f);
 
+        [Header("받거나 잃은 돈")]
+        [SerializeField] private Color gainColor = new(0.55f, 1f, 0.5f);
+        [SerializeField] private Color lossColor = new(1f, 0.62f, 0.55f);
+
         [Header("효과음")]
         [SerializeField] private GameEventChannelSO soundChannel;
         [SerializeField] private SoundClipSO submitSound;
@@ -45,6 +49,7 @@ namespace HorseRace
             // 악세서리도 관람석 레이어로 맞춰야 경주 카메라에 찍히지 않는다.
             foreach (Transform part in avatar.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = gameObject.layer;
             nameLabel.text = player.Name;
+            nameLabel.color = Color.white;
             coverLabel.text = "작성 중";
             answerLabel.text = string.Empty;
             board.localRotation = Quaternion.identity;
@@ -61,14 +66,20 @@ namespace HorseRace
 
         public void Reveal(HorseRaceBet bet, float delay)
         {
-            answerLabel.text = HorseRaceBets.GetLabel(bet);
+            answerLabel.text = bet == HorseRaceBet.None ? "기권" : HorseRaceBets.GetLabel(bet);
             Tween.LocalRotation(board, Quaternion.Euler(0f, 180f, 0f), 0.55f, Ease.OutBack, startDelay: delay);
             if (delay > 0f) Tween.Delay(this, delay, seat => seat.Play(seat.flipSound));
             else Play(flipSound);
         }
 
-        public void ShowResult(bool isCorrect)
+        public void ShowResult(bool isCorrect, int reward)
         {
+            if (reward != 0)
+            {
+                nameLabel.text = $"{reward:+0;-0}만";
+                nameLabel.color = isCorrect ? gainColor : lossColor;
+                Tween.PunchScale(nameLabel.transform, Vector3.one * 0.5f, 0.45f, 6f);
+            }
             board.localRotation = Quaternion.Euler(0f, 180f, 0f);
             SetFrame(isCorrect ? correctColor : wrongColor);
             animator.CrossFadeInFixedTime(isCorrect ? "VictoryRide" : "Collapse", FadeDuration);

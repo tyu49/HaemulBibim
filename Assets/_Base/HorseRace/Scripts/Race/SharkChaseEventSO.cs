@@ -73,7 +73,7 @@ namespace HorseRace.Racing
 		{
 			float num = Mathf.Max(0.1f, Mathf.Min(_biteInterval.x, _biteInterval.y));
 			float maxInclusive = Mathf.Max(num, Mathf.Max(_biteInterval.x, _biteInterval.y));
-			return Random.Range(num, maxInclusive);
+			return RaceClock.Range(RaceClock.SharkStream, num, maxInclusive);
 		}
 
 		internal SharkChaseActor Spawn(Transform parent, IReadOnlyList<HorseEffectModule> horses)

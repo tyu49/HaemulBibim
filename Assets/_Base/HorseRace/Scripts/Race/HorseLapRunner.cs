@@ -174,6 +174,9 @@ namespace HorseRace.Racing
 
 		public bool IsRunning { get; private set; }
 
+		/// <summary>말 번호. 난수를 말마다 따로 뽑는 데 쓴다.</summary>
+		internal int RaceNumber { get; set; }
+
 		public bool HasFinished { get; private set; }
 
 		public bool IsEliminated { get; private set; }
@@ -692,7 +695,7 @@ namespace HorseRace.Racing
 				float num = Mathf.Max(0f, _moveSpeed);
 				float num2 = Mathf.Max(0f, _speedVariation);
 				_transitionStartSpeed = _currentMoveSpeed;
-				_targetMoveSpeed = UnityEngine.Random.Range(Mathf.Max(0f, num - num2), num + num2);
+				_targetMoveSpeed = RaceClock.Range(RaceNumber, Mathf.Max(0f, num - num2), num + num2);
 				_transitionElapsed = 0f;
 				_speedChangeTimer = GetSpeedChangeInterval();
 			}
@@ -711,7 +714,7 @@ namespace HorseRace.Racing
 		{
 			float num = Mathf.Max(0.01f, Mathf.Min(_speedChangeInterval.x, _speedChangeInterval.y));
 			float maxInclusive = Mathf.Max(num, Mathf.Max(_speedChangeInterval.x, _speedChangeInterval.y));
-			return UnityEngine.Random.Range(num, maxInclusive);
+			return RaceClock.Range(RaceNumber, num, maxInclusive);
 		}
 
 		private void PlayAnimationState(AnimParamSO state)

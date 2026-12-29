@@ -30,7 +30,7 @@ namespace HorseRace.Racing
 		internal void BeginRound()
 		{
 			RemoveShark();
-			_roundStartedAt = Time.time;
+			_roundStartedAt = RaceClock.Now;
 			_sharkSpawned = false;
 		}
 
@@ -62,7 +62,7 @@ namespace HorseRace.Racing
 
 		private HorseLapRunner FindSharkSpawnTarget(SharkChaseEventSO shark)
 		{
-			if (_sharkSpawned || !(Time.time - _roundStartedAt <= shark.SpawnWindow))
+			if (_sharkSpawned || !(RaceClock.Now - _roundStartedAt <= shark.SpawnWindow))
 			{
 				return null;
 			}

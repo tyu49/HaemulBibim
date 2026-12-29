@@ -57,6 +57,8 @@ namespace HaemulBibim.Board
 
         private void Awake()
         {
+            manager.StarView = gameObject.AddComponent<StarEventView>();
+            manager.StarView.Bind(manager, pawns, followCamera, hud);
             for (int i = 0; i < seats.Length; i++)
             {
                 seats[i] = new GameObject($"Seat_{i + 1}").transform;
