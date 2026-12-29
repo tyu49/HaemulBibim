@@ -18,7 +18,8 @@ namespace HaemulBibim.Board
         Moving,       // 말 이동 연출
         ChooseBranch, // 갈림길 선택 대기
         TurnEnd,      // 도착 후 짧은 여운
-        MapChange     // 다음 맵으로 넘어가는 컷신
+        MapChange,    // 다음 맵으로 넘어가는 컷신
+        MiniGame      // 도착한 칸의 미니게임. 끝날 때까지 차례를 넘기지 않는다
     }
 
     public struct BoardTurnPlayer : INetworkSerializable, IEquatable<BoardTurnPlayer>
@@ -45,7 +46,7 @@ namespace HaemulBibim.Board
     /// 연출이 있는 단계에서는 모든 플레이어의 완료 보고(또는 제한 시간)를 기다린다.
     /// </summary>
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class BoardTurnManager : NetworkBehaviour
+    public sealed partial class BoardTurnManager : NetworkBehaviour
     {
         public const int MaxPlayers = 4;
 
@@ -95,6 +96,11 @@ namespace HaemulBibim.Board
         public event Action<ulong, int[], int, int, int> MoveStarted;
         public event Action<int, int> MapChangeStarted;
 
+        /// <summary>도착한 사람과 칸을 받아, 미니게임을 시작했으면 true를 돌려준다. 끝나면 finish를 한 번 부른다.</summary>
+        public delegate bool LandingHandler(ulong actor, BoardPathNode tile, Action finish);
+        /// <summary>칸에 멈춰 섰을 때 서버에서만 부른다. 처음으로 true를 돌려준 쪽이 그 칸을 맡는다.</summary>
+        public readonly List<LandingHandler> LandingHandlers = new List<LandingHandler>();
+
         private readonly HashSet<ulong> reported = new HashSet<ulong>();
         private readonly HashSet<ulong> loadedClients = new HashSet<ulong>();
         private BoardMoveRules rules;
@@ -121,6 +127,7 @@ namespace HaemulBibim.Board
 
         public override void OnNetworkSpawn()
         {
+            if (IsServer) LandingHandlers.Add(OfferStarCards);
             Phase.OnValueChanged += OnPhaseChanged;
             ActiveClientId.OnValueChanged += OnActiveChanged;
             Round.OnValueChanged += OnNumberChanged;
@@ -158,6 +165,8 @@ namespace HaemulBibim.Board
 
         public override void OnNetworkDespawn()
         {
+            LandingHandlers.Remove(OfferStarCards);
+            ResetStarEvents();
             Phase.OnValueChanged -= OnPhaseChanged;
             ActiveClientId.OnValueChanged -= OnActiveChanged;
             Round.OnValueChanged -= OnNumberChanged;
@@ -250,6 +259,7 @@ namespace HaemulBibim.Board
         private void Update()
         {
             if (!IsSpawned || !IsServer) return;
+            TickStarEvents();
 
             bool expired = NetworkManager.ServerTime.Time >= Deadline.Value;
             switch (Phase.Value)
@@ -362,6 +372,7 @@ namespace HaemulBibim.Board
 
         private void ChangeMap()
         {
+            ResetStarEvents();
             forceNextMap = false;
             int map = MapIndex.Value + 1;
             BoardGraph graph = maps[map].Graph;
@@ -414,9 +425,33 @@ namespace HaemulBibim.Board
         {
             Remaining.Value = rules.Remaining;
             if (rules.NeedsChoice) Enter(BoardTurnPhase.ChooseBranch, branchLimitSeconds);
+            else if (!eventRunning && StartMiniGame()) return;
             else if (gameManager == null) Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
             else if (!eventRunning) RunBoardEvent();
         }
+
+        private bool StartMiniGame()
+        {
+            BoardPathNode tile = maps[MapIndex.Value].Graph[rules.Active.Tile];
+            int id = sequence;
+            foreach (LandingHandler handler in LandingHandlers)
+            {
+                if (!handler(rules.Active.ClientId, tile, () =>
+                    {
+                        // 하는 동안 누가 나가서 이미 다음 차례가 됐을 수 있다.
+                        if (IsSpawned && id == sequence && Phase.Value == BoardTurnPhase.MiniGame)
+                            Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
+                    })) continue;
+
+                Enter(BoardTurnPhase.MiniGame, 0f);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>탈락하지 않고 아직 돌고 있는 사람인지.</summary>
+        public bool IsPlaying(BoardTurnPlayer player) => gameManager == null || gameManager.IsPlayerActive(player.Slot);
 
         /// <summary>도착한 칸의 이벤트를 요청한다. 이벤트가 결과를 돌려줄 때까지 차례를 넘기지 않는다.</summary>
         private void RunBoardEvent()
@@ -455,6 +490,48 @@ namespace HaemulBibim.Board
                 if (!reported.Contains(player.ClientId)) return false;
             return true;
         }
+
+        public event Action<ulong, int> PlayerRelocated;
+
+#if UNITY_EDITOR
+        public bool CanWarpInEditor => Application.isPlaying && IsSpawned && IsHost &&
+            (Phase.Value == BoardTurnPhase.TurnStart || Phase.Value == BoardTurnPhase.WaitForRoll) &&
+            !eventRunning && rules?.Active != null && rules.Remaining == 0 &&
+            rules.Active.ClientId == ActiveClientId.Value;
+
+        public bool TryWarpInEditor(BoardPathNode node, bool triggerLanding)
+        {
+            if (!CanWarpInEditor || !node) return false;
+            var graph = maps[MapIndex.Value].Graph;
+            int index = 0;
+            while (index < graph.Count && graph[index] != node) index++;
+            if (index == graph.Count) return false;
+
+            rules.Active.Tile = index;
+            SyncTile(rules.Active);
+            RelocatePlayerRpc(rules.Active.ClientId, index);
+            // No travel animation to acknowledge. The next server tick runs the normal AfterMove path.
+            if (triggerLanding) EnterPresentation(BoardTurnPhase.Moving, 0f);
+            else if (Phase.Value == BoardTurnPhase.WaitForRoll) Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
+            return true;
+        }
+#endif
+
+        public bool TryRelocateActivePlayer(ulong actor, int destination)
+        {
+            if (!IsSpawned || !IsServer || Phase.Value != BoardTurnPhase.TurnEnd ||
+                rules?.Active == null || rules.Active.ClientId != actor) return false;
+            var graph = maps[MapIndex.Value].Graph;
+            if ((uint)destination >= (uint)graph.Count || destination == rules.Active.Tile ||
+                !graph[destination]) return false;
+            rules.Active.Tile = destination;
+            SyncTile(rules.Active);
+            RelocatePlayerRpc(actor, destination);
+            return true;
+        }
+
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        private void RelocatePlayerRpc(ulong actor, int destination) => PlayerRelocated?.Invoke(actor, destination);
 
         private void SyncTile(BoardMoveRules.Player player)
         {

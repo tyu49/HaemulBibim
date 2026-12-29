@@ -11,6 +11,14 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         Finished
     }
 
+    public enum BombPassDeathEffectType
+    {
+        HeadPop = 0,
+        RocketLaunch = 1,
+        DrillSink = 2,
+        BurnGif = 3
+    }
+
     [Serializable]
     public struct BombPassConfig
     {
