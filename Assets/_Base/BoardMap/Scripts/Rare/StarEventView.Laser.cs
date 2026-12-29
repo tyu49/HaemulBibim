@@ -53,6 +53,7 @@ namespace HaemulBibim.Board
             }
             if(laser) Destroy(laser);
             laser=new GameObject("Giant | heat ray");
+            PlayEventSound(assets.bearLaser);
             laser.transform.SetParent(world.transform,false);
             hitAt=when+StarTiming.Travel;
             struck=false;
@@ -77,6 +78,7 @@ namespace HaemulBibim.Board
             if(!struck && impactAge>=0)
             {
                 struck=true;
+                PlayEventSound(assets.bearBlast);
                 Ignite(hitParts,hitBounds,hitAt);
                 follow.Shake(.58f);
                 CreateBlast();

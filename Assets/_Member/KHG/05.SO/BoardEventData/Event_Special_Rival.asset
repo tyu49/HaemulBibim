@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "라이벌 등장"
   description: "라이벌이 도전장을 내밀었습니다.\n1대1 미니게임 · 승리 시 현금 +1만 원"
-  eventImage: {fileID: 21300000, guid: 43e07e4c29224dd46a701b03c841fec9, type: 3}
+  eventImage: {fileID: 21300000, guid: 4972733f2c625a3fae2ae1fe4170abce, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
   statType: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "소송"
   description: "법원의 판결이 나왔습니다.\n변호사비가 높은 쪽이 승소 · 상대 변호사비의 20% 획득"
-  eventImage: {fileID: 21300000, guid: d845dc37d5cc9fe4096ca1b50bb45775, type: 3}
+  eventImage: {fileID: 21300000, guid: ce6122bc07b35177b3cccd9a5d80898f, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 20
   statType: 0

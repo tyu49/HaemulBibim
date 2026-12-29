@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "해고"
   description: "직장을 떠나게 됐습니다.\n직업 상실 · 승진 횟수 0회 / 다음 개인 턴에 재취업"
-  eventImage: {fileID: 21300000, guid: 833bb484222649149951565b9a46f408, type: 3}
+  eventImage: {fileID: 21300000, guid: ad69786e83035abe97aec373b4d46ab8, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 0
   statType: 0

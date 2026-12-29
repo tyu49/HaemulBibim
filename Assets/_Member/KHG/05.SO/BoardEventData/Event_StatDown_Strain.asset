@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "무리한 운동"
   description: "무리해서 운동했습니다."
-  eventImage: {fileID: 21300000, guid: 4e83799ccf81d10419cf99385fe6b5ea, type: 3}
+  eventImage: {fileID: 21300000, guid: 5d15ecaade4e503284ec79d1a36199cf, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 1
   statType: 1

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "경제 불황"
   description: "경기가 나빠졌습니다.\n다음 정기 급여 -6만 원 (1회, 지급액 최저 0원)"
-  eventImage: {fileID: 21300000, guid: 4a2fe4ac2e436b74a8623dd07befbed4, type: 3}
+  eventImage: {fileID: 21300000, guid: 44f35b0938f65d4eab1ee26586df5a7d, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 6
   statType: 0

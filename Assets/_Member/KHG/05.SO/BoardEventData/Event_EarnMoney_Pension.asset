@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "연금수령"
   description: "이번 달 연금 {amount}이 들어왔습니다."
-  eventImage: {fileID: 21300000, guid: 54601b1cbda1d9945868cc06a5836cec, type: 3}
+  eventImage: {fileID: 21300000, guid: a768f5879cdc5fd2a4cae81aca055b70, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 15
   moneyEventId: 31

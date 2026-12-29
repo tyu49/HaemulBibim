@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "성과급"
   description: "이번 달 실적이 좋아 성과급 {amount}을 받았습니다."
-  eventImage: {fileID: 21300000, guid: 962288fb1113ad245b820e74eac4c0e3, type: 3}
+  eventImage: {fileID: 21300000, guid: 3fdc612fc3bb55ac9485a91849dd8abd, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 30
   moneyEventId: 27

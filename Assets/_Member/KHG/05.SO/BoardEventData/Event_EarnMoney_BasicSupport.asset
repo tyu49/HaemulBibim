@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "기초 생활 수급자"
   description: "기초생활수급자로 선정돼 생계비 {amount}을 받았습니다."
-  eventImage: {fileID: 21300000, guid: 4cc66bb60d74f224baec0caa0cea2944, type: 3}
+  eventImage: {fileID: 21300000, guid: 0a0e2bc5b4a655a588df1cdb486959e8, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 16
   moneyEventId: 20

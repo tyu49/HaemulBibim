@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "손목 터널 증후군"
   description: "손목 터널 증후군이 생겼습니다."
-  eventImage: {fileID: 21300000, guid: 7b2c62fd614e70844abaa14e237eb691, type: 3}
+  eventImage: {fileID: 21300000, guid: ded46c56e4a1586a83716c44e51e58d1, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 1
   statType: 1

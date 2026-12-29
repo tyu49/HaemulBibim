@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "인간관계 갈등"
   description: "친구와 다퉜습니다."
-  eventImage: {fileID: 21300000, guid: 42c5775f7dc29ce449692b63fc967f06, type: 3}
+  eventImage: {fileID: 21300000, guid: 1ca74a294c7657a7bf7dd8977c944ad9, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 1
   statType: 2

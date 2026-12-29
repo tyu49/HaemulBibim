@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "식습관 불량"
   description: "끼니마다 햄버거만 먹었습니다."
-  eventImage: {fileID: 21300000, guid: 6bb9c904f04043743a75fc3d5dbadfdf, type: 3}
+  eventImage: {fileID: 21300000, guid: b2e7b64a210d53879bbba9afbf5a9a29, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 0

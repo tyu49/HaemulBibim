@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "휴대폰 파손"
   description: "휴대폰 액정이 깨져 수리비 {amount}을 냈습니다."
-  eventImage: {fileID: 21300000, guid: c3fbfcf4e54e331418120b1e8c2cc6ea, type: 3}
+  eventImage: {fileID: 21300000, guid: f7bdb76d68775b4ba4ef5ef181d27d0b, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
   amount: 15
   moneyEventId: 14

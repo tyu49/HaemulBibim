@@ -9,6 +9,8 @@ namespace HaemulBibim.Board
         public GameObject sansRig;
         public ParticleSystem meteorDust;
         public AudioClip meteorImpact;
+        public AudioClip cardFlip, danceMusic, voltageMusic, voltageBurst;
+        public AudioClip bearLaser, bearBlast, tacoRain;
         public Shader meteorBurst;
         public Shader facets;
     }

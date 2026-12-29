@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "기억력 감퇴"
   description: "자꾸 깜빡깜빡합니다."
-  eventImage: {fileID: 21300000, guid: 88e4dee2e1093c54098d6ea2f140ca5a, type: 3}
+  eventImage: {fileID: 21300000, guid: e2ae9b2300695b54a749836edd53cd61, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 2

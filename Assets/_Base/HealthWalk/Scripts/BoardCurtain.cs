@@ -27,7 +27,7 @@ namespace HaemulBibim.HealthWalk
             foreach (Behaviour behaviour in paused) Hide(behaviour);
             foreach (GameObject root in board.GetRootGameObjects())
             {
-                if (root == keep) continue;
+                if (root == keep || root.TryGetComponent<HaemulBibim.Board.BoardSettingsMenu>(out _)) continue;
                 foreach (Behaviour behaviour in root.GetComponentsInChildren<Behaviour>())
                     if (behaviour is Camera or Light or AudioListener or EventSystem or Canvas or Volume or Terrain) Hide(behaviour);
                 foreach (Renderer found in root.GetComponentsInChildren<Renderer>())

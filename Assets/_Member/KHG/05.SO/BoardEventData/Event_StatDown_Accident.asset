@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "교통사고"
   description: "교통사고가 났습니다."
-  eventImage: {fileID: 21300000, guid: 64b6954a3927e124598c5be47ab69400, type: 3}
+  eventImage: {fileID: 21300000, guid: f15530ba18d45772867118debd32d288, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 0

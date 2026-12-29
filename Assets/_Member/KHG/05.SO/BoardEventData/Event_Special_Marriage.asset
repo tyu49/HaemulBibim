@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "결혼"
   description: "가족과 함께하는 날입니다.\n첫 결혼 시 현금 +1만 원 / 기혼자는 건강 +2"
-  eventImage: {fileID: 21300000, guid: 02f3ac9c77ddc6e4181af8e4466e02f9, type: 3}
+  eventImage: {fileID: 21300000, guid: 4b870bd26e1f5b0bbcfa50f858e48152, type: 3}
   eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
   amount: 1
   statType: 0

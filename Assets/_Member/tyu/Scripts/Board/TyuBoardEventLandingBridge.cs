@@ -6,12 +6,14 @@ using UnityEngine;
 
 namespace HaemulBibim.Tyu.Board
 {
-    [RequireComponent(typeof(BoardTurnManager), typeof(BoardPlayerStatus)), DisallowMultipleComponent]
-    public sealed class TyuBoardEventLandingBridge : NetworkBehaviour
+    [RequireComponent(typeof(BoardTurnManager)), DisallowMultipleComponent]
+    public sealed partial class TyuBoardEventLandingBridge : NetworkBehaviour
     {
         [SerializeField] private BoardEventSO[] randomEvents = Array.Empty<BoardEventSO>();
         [SerializeField] private BoardEventPopupPanel popupPanel;
         [SerializeField, Min(0.1f)] private float displaySeconds = 5f;
+        [Tooltip("고정 건물은 보드의 기존 착지 핸들러에 맡기고 ?칸만 처리합니다.")]
+        [SerializeField] private bool randomTilesOnly;
 
         [Header("은행 대출 UI")]
         [SerializeField] private BoardBankLoanPopupPanel bankLoanPopup;
@@ -31,7 +33,7 @@ namespace HaemulBibim.Tyu.Board
         public override void OnNetworkSpawn()
         {
             turns = GetComponent<BoardTurnManager>();
-            status = GetComponent<BoardPlayerStatus>();
+            status = turns.Status ? turns.Status : GetComponent<BoardPlayerStatus>();
             if (popupPanel != null)
                 popupPanel.Closed += OnPopupClosed;
             if (bankLoanPopup != null)
@@ -40,13 +42,20 @@ namespace HaemulBibim.Tyu.Board
                 bankLoanPopup.Cancelled += OnBankLoanCancelled;
             }
             if (IsServer)
+            {
                 turns.Phase.OnValueChanged += OnPhase;
+                if (status && status.UseCareers) turns.PathAdvanced += TrackPath;
+            }
         }
 
         public override void OnNetworkDespawn()
         {
             if (turns)
+            {
                 turns.Phase.OnValueChanged -= OnPhase;
+                turns.PathAdvanced -= TrackPath;
+            }
+            ResetCareers();
             if (popupPanel != null)
                 popupPanel.Closed -= OnPopupClosed;
             if (bankLoanPopup != null)
@@ -76,11 +85,20 @@ namespace HaemulBibim.Tyu.Board
         // 최종 착지 시에만 TurnEnd로 진입한다. 갈림길에서는 ChooseBranch에 머문다.
         private void OnPhase(BoardTurnPhase previous, BoardTurnPhase phase)
         {
-            if (!IsServer || !IsSpawned || !status.IsSpawned || phase != BoardTurnPhase.TurnEnd ||
-                previous != BoardTurnPhase.Moving || randomEvents.Length == 0)
-                return;
-
+            if (!IsServer || !IsSpawned || !status || !status.IsSpawned) return;
             ulong actor = turns.ActiveClientId.Value;
+            if (status.UseCareers)
+            {
+                OnCareerPhase(actor, previous, phase);
+                return;
+            }
+            if (phase == BoardTurnPhase.TurnEnd && previous == BoardTurnPhase.Moving)
+                ResolveLanding(actor);
+        }
+
+        private void ResolveLanding(ulong actor)
+        {
+            if (randomEvents.Length == 0) return;
             int index = -1;
             foreach (var player in turns.Players)
             {
@@ -103,7 +121,7 @@ namespace HaemulBibim.Tyu.Board
             if (!node || !node.TryGetComponent<BoardTile>(out var tile) || !tile.TileData)
                 return;
 
-            if (tile.TileData.TileType == BoardTileType.Special)
+            if (!randomTilesOnly && tile.TileData.TileType == BoardTileType.Special)
             {
                 OpenFacility(actor, node.name, mapIndex, index);
                 return;
@@ -117,10 +135,12 @@ namespace HaemulBibim.Tyu.Board
             if (!card || !card.EventImage)
                 return;
 
-            bool personal = KHGStats.IsStat(card);
+            bool personal = KHGStats.IsStat(card) || status.UseCareers && IsCareerCard(card);
             string message = card.Description;
             int moneyDelta = 0;
-            if (KHGMoneyAccount.IsMoney(card))
+            if (status.UseCareers && IsCareerCard(card))
+                message = ResolveCareerCard(actor, card);
+            else if (KHGMoneyAccount.IsMoney(card))
                 message = ApplyMoney(actor, card, out moneyDelta);
             else if (personal)
                 message = ApplyStats(actor, card);
@@ -154,6 +174,7 @@ namespace HaemulBibim.Tyu.Board
             delta = KHGMoneyAccount.Calculate(id, card.Amount, status.GetMoney(actor),
                 account.debt, account.workState, account.salary);
 
+            if (status.UseCareers) delta = LifeOf(actor).Reward(delta);
             if (id == 9 && account.debt == 0)
             {
                 delta = 0;
@@ -163,7 +184,11 @@ namespace HaemulBibim.Tyu.Board
             if (id == 9)
                 account.debt += delta;
             if (delta != 0)
+            {
+                int balance = status.GetMoney(actor);
                 status.AddMoney(actor, delta);
+                delta = status.GetMoney(actor) - balance;
+            }
 
             string template = id == 22 && account.workState == KHGMoneyAccount.WorkState.Retired
                 ? "은퇴 후 연금으로 {amount}을 받았습니다."
@@ -181,6 +206,12 @@ namespace HaemulBibim.Tyu.Board
                     initial[type] = KHGStats.Initial;
                 statsByPlayer[actor] = stats = new KHGStats(initial);
             }
+            // 물약과 교재로 오른 수치도 같은 직업 조건에 반영한다.
+            if (status.UseCareers)
+            {
+                PlayerStats current = status.StatsOf(actor);
+                foreach (var type in StatTypes) stats.Stats[type] = current[type];
+            }
             return stats;
         }
 
@@ -188,7 +219,10 @@ namespace HaemulBibim.Tyu.Board
         {
             var stats = GetStats(actor);
             var before = new Dictionary<StatType, int>(stats.Stats);
-            string message = stats.Resolve(card, UnityEngine.Random.Range(0, int.MaxValue));
+            bool gain = card.EventType.EventType == BoardEventType.StatUp;
+            int amount = gain && status.UseCareers ? LifeOf(actor).Reward(card.Amount) : card.Amount;
+            string message = stats.Apply(card.Description, card.StatType, card.StatTarget, amount, gain,
+                UnityEngine.Random.Range(0, int.MaxValue));
             foreach (var type in StatTypes)
             {
                 int delta = stats.Stats[type] - before[type];
@@ -338,7 +372,7 @@ namespace HaemulBibim.Tyu.Board
         private void SubmitBankLoanRpc(int id, bool execute, byte modeByte, int requestedAmount, RpcParams rpc = default)
         {
             ulong actor = rpc.Receive.SenderClientId;
-            if (!IsServer || id != offerId || actor != facilityActor ||
+            if (randomTilesOnly || !IsServer || id != offerId || actor != facilityActor ||
                 actor != turns.ActiveClientId.Value || turns.Phase.Value != BoardTurnPhase.TurnEnd ||
                 NetworkManager.ServerTime.Time >= facilityUntil)
                 return;
@@ -386,7 +420,7 @@ namespace HaemulBibim.Tyu.Board
         private void ChooseFacilityRpc(int id, bool accept, int destination, RpcParams rpc = default)
         {
             ulong actor = rpc.Receive.SenderClientId;
-            if (!IsServer || id != offerId || actor != facilityActor ||
+            if (randomTilesOnly || !IsServer || id != offerId || actor != facilityActor ||
                 actor != turns.ActiveClientId.Value || turns.Phase.Value != BoardTurnPhase.TurnEnd ||
                 NetworkManager.ServerTime.Time >= facilityUntil)
                 return;
@@ -550,6 +584,7 @@ namespace HaemulBibim.Tyu.Board
 
         private void Update()
         {
+            if (careerPanel != null && IsSpawned) careerPanel.Tick(NetworkManager.ServerTime.Time);
             if (hideAt > 0 && (!IsSpawned || NetworkManager.ServerTime.Time >= hideAt))
             {
                 hideAt = 0;

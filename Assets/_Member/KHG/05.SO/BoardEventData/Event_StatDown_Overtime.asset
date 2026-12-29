@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "야근"
   description: "밤늦게까지 일했습니다."
-  eventImage: {fileID: 21300000, guid: ba2b652f3e46c4045a1790c0e0e408c7, type: 3}
+  eventImage: {fileID: 21300000, guid: 5cb7e74817715442ba253a85fa68a191, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 0

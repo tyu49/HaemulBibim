@@ -66,6 +66,55 @@ namespace HaemulBibim.Board
             for (int i = 0; i < statValues.Length; i++) statValues[i].text = stats[(StatType)i].ToString();
         }
 
+        private Text careerLabel, details;
+
+        internal void SetCareer(BoardPlayerStatus.PublicPlayer player, bool isMe)
+        {
+            if (!careerLabel)
+            {
+                var badge = new GameObject("Career", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                var r = badge.rectTransform;
+                r.SetParent(body, false);
+                r.anchorMin = r.anchorMax = moneyRoot.anchorMin;
+                r.sizeDelta = new Vector2(224, 48);
+                var pos = moneyRoot.anchoredPosition;
+                r.anchoredPosition = pos + Vector2.up * (Mathf.Sign(pos.y) * 60);
+                badge.sprite = moneyRoot.GetComponent<Image>().sprite;
+                badge.type = Image.Type.Sliced;
+                badge.color = new Color32(47, 31, 48, 250);
+                badge.raycastTarget = false;
+                careerLabel = CareerText(r, new Vector2(208, 44), 25);
+            }
+            var job = KHGCareerCatalog.FindJob(player.Job);
+            bool retired = player.Job == KHGCareerCatalog.Career.Retired;
+            careerLabel.text = job?.Name ?? (retired ? "은퇴" : "무직");
+            if (!isMe) return;
+            if (!details)
+            {
+                statPopup.sizeDelta = new Vector2(290, 392);
+                details = CareerText(statPopup, new Vector2(270, 90), 24);
+                details.rectTransform.anchorMin = details.rectTransform.anchorMax = new Vector2(.5f, 0);
+                details.rectTransform.anchoredPosition = new Vector2(0, 57);
+            }
+            string pay = retired ? "연금" : "월급";
+            details.text = player.Job == KHGCareerCatalog.Career.None
+                ? $"완주 {player.Laps}바퀴\n완주 시 직업 선택"
+                : $"{pay} {player.Salary}만 원\n완주 {player.Laps}바퀴  ·  승진 {player.Promotions}회";
+        }
+
+        private Text CareerText(RectTransform parent, Vector2 size, int fontSize)
+        {
+            var label = new GameObject("CareerText", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            label.rectTransform.SetParent(parent, false);
+            label.rectTransform.sizeDelta = size;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.font = nameText.font;
+            label.fontSize = fontSize;
+            label.raycastTarget = false;
+            label.color = new Color32(255, 214, 85, 255);
+            return label;
+        }
+
         private void ShowMoney(int amount)
         {
             moneyShown = amount;

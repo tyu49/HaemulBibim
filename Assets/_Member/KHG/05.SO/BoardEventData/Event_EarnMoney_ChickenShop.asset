@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "치킨집 알바"
   description: "치킨집에서 아르바이트를 하고 {amount}을 벌었습니다."
-  eventImage: {fileID: 21300000, guid: e8d5f8f39625ca240b0bc2d4916595fe, type: 3}
+  eventImage: {fileID: 21300000, guid: 95bc357ab00051c9bc076bedea7e1470, type: 3}
   eventType: {fileID: 11400000, guid: a6e2e2aa16ca72b40b654eb0722660fa, type: 2}
   amount: 12
   moneyEventId: 19

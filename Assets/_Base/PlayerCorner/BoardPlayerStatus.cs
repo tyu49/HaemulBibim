@@ -13,18 +13,24 @@ namespace HaemulBibim.Board
     [RequireComponent(typeof(NetworkObject))]
     public sealed class BoardPlayerStatus : NetworkBehaviour
     {
-        private struct Money : INetworkSerializable, IEquatable<Money>
+        internal struct PublicPlayer : INetworkSerializable, IEquatable<PublicPlayer>
         {
             public ulong ClientId;
-            public int Amount;
+            public int Amount, Salary, Laps, Promotions;
+            public KHGCareerCatalog.Career Job;
 
             public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
             {
                 serializer.SerializeValue(ref ClientId);
                 serializer.SerializeValue(ref Amount);
+                serializer.SerializeValue(ref Job);
+                serializer.SerializeValue(ref Salary);
+                serializer.SerializeValue(ref Laps);
+                serializer.SerializeValue(ref Promotions);
             }
 
-            public bool Equals(Money other) => ClientId == other.ClientId && Amount == other.Amount;
+            public bool Equals(PublicPlayer other) => ClientId == other.ClientId && Amount == other.Amount &&
+                Job == other.Job && Salary == other.Salary && Laps == other.Laps && Promotions == other.Promotions;
         }
 
         [Tooltip("시작할 때 가진 돈. 1이 1만이다 (MoneyFormatter와 같은 단위).")]
@@ -32,10 +38,15 @@ namespace HaemulBibim.Board
         [Tooltip("시작할 때 스탯 네 가지의 값")]
         [SerializeField] private int startStat;
 
-        private readonly Dictionary<ulong, PlayerStats> serverStats = new Dictionary<ulong, PlayerStats>();
-        private NetworkList<Money> money;
+        [SerializeField] private bool useCareers;
+        public bool UseCareers => useCareers;
+        internal enum Selection : byte { None, Job, Stat }
+        internal readonly NetworkVariable<Selection> Selecting = new();
 
-        /// <summary>누군가의 돈이나 내 스탯이 바뀌었다.</summary>
+        private readonly Dictionary<ulong, PlayerStats> serverStats = new Dictionary<ulong, PlayerStats>();
+        private NetworkList<PublicPlayer> profiles;
+
+        /// <summary>돈, 직업 또는 내 스탯이 바뀌었다.</summary>
         public event Action Changed;
 
         /// <summary>내 스탯. 다른 사람의 스탯은 알 수 없다.</summary>
@@ -43,33 +54,33 @@ namespace HaemulBibim.Board
 
         private void Awake()
         {
-            money = new NetworkList<Money>();
+            profiles = new NetworkList<PublicPlayer>();
             MyStats = StartStats;
         }
 
         public override void OnDestroy()
         {
-            money?.Dispose();
+            profiles?.Dispose();
             base.OnDestroy();
         }
 
         public override void OnNetworkSpawn()
         {
-            money.OnListChanged += OnMoneyChanged;
+            profiles.OnListChanged += OnProfileChanged;
             RequestMyStatsRpc();
             Changed?.Invoke();
         }
 
         public override void OnNetworkDespawn()
         {
-            money.OnListChanged -= OnMoneyChanged;
+            profiles.OnListChanged -= OnProfileChanged;
             serverStats.Clear();
         }
 
         public int GetMoney(ulong clientId)
         {
             int index = IndexOf(clientId);
-            return index < 0 ? startMoney : money[index].Amount;
+            return index < 0 ? startMoney : profiles[index].Amount;
         }
 
         // ---------- 서버 전용 ----------
@@ -93,10 +104,34 @@ namespace HaemulBibim.Board
         public void SetMoney(ulong clientId, int amount)
         {
             if (!CheckServer()) return;
-            var entry = new Money { ClientId = clientId, Amount = amount };
+            var entry = ProfileOf(clientId);
+            entry.Amount = amount;
+            Store(entry);
+        }
+
+        internal PublicPlayer ProfileOf(ulong id)
+        {
+            int index = IndexOf(id);
+            return index < 0 ? new PublicPlayer { ClientId = id, Amount = startMoney } : profiles[index];
+        }
+
+        internal void SetCareer(ulong id, KHGCareerCatalog.Career job, int salary, int laps, int promotions)
+        {
+            if (!CheckServer() || !useCareers) return;
+            var entry = ProfileOf(id);
+            entry.Job = job;
+            entry.Salary = salary;
+            entry.Laps = laps;
+            entry.Promotions = promotions;
+            Store(entry);
+        }
+
+        private void Store(PublicPlayer entry)
+        {
+            ulong clientId = entry.ClientId;
             int index = IndexOf(clientId);
-            if (index < 0) money.Add(entry);
-            else money[index] = entry;
+            if (index < 0) profiles.Add(entry);
+            else profiles[index] = entry;
         }
 
         public void AddStat(ulong clientId, StatType type, int amount)
@@ -108,7 +143,7 @@ namespace HaemulBibim.Board
         {
             if (!CheckServer()) return;
             PlayerStats stats = StatsOf(clientId);
-            stats[type] = value;
+            stats[type] = useCareers ? Mathf.Clamp(value, 0, KHGStats.Maximum) : value;
             serverStats[clientId] = stats;
             SendStats(clientId);
         }
@@ -139,16 +174,16 @@ namespace HaemulBibim.Board
         private PlayerStats StartStats => new PlayerStats
             { Health = startStat, Strength = startStat, Intelligence = startStat, Luck = startStat };
 
-        private PlayerStats StatsOf(ulong clientId) =>
+        internal PlayerStats StatsOf(ulong clientId) =>
             serverStats.TryGetValue(clientId, out PlayerStats stats) ? stats : StartStats;
 
         private int IndexOf(ulong clientId)
         {
-            for (int i = 0; i < money.Count; i++)
-                if (money[i].ClientId == clientId) return i;
+            for (int i = 0; i < profiles.Count; i++)
+                if (profiles[i].ClientId == clientId) return i;
             return -1;
         }
 
-        private void OnMoneyChanged(NetworkListEvent<Money> _) => Changed?.Invoke();
+        private void OnProfileChanged(NetworkListEvent<PublicPlayer> _) => Changed?.Invoke();
     }
 }

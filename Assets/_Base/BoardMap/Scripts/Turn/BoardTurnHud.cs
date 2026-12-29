@@ -144,7 +144,7 @@ namespace HaemulBibim.Board
 
         private void Update()
         {
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
+            if (!BoardSettingsMenu.IsOpen && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
 
             group.alpha = Mathf.MoveTowards(group.alpha, cinematic ? 0f : 1f, Time.deltaTime * 3f);
             UpdatePrompt();
@@ -165,6 +165,14 @@ namespace HaemulBibim.Board
                 bool mine = manager.IsMyTurn;
                 switch (manager.Phase.Value)
                 {
+                    case BoardTurnPhase.TurnStart:
+                    case BoardTurnPhase.TurnEnd:
+                        if (!mine && manager.Status && manager.Status.Selecting.Value != BoardPlayerStatus.Selection.None)
+                        {
+                            string subject = manager.Status.Selecting.Value == BoardPlayerStatus.Selection.Job ? "직업" : "스탯";
+                            message = $"{subject} 선택 중   {Mathf.Max(0, seconds - 2)}초";
+                        }
+                        break;
                     case BoardTurnPhase.Waiting:
                         message = manager.IsServer ? $"{manager.Players.Count}명 접속 중" : "방장이 시작하기를 기다리는 중";
                         break;

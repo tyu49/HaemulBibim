@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
   eventName: "운동 부족"
   description: "운동을 한동안 쉬었습니다."
-  eventImage: {fileID: 21300000, guid: 7c6fa9de9d44d834c827f458f7ea2199, type: 3}
+  eventImage: {fileID: 21300000, guid: 5e7dd1962ef9567ab7d285ddb71b4b6c, type: 3}
   eventType: {fileID: 11400000, guid: b7ca731c88194326b792e7eb4b27802e, type: 2}
   amount: 2
   statType: 1
