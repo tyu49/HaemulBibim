@@ -17,11 +17,30 @@ public sealed partial class KHGLandingPreview
         return state;
     }
 
-    // Team movement code may register these server-side hooks without changing this catalogue.
-    // Return false when the current roll cannot be changed; the item is retained.
-    public Func<ulong, bool> RerollItemHandler { get; set; }
-    public Func<ulong, ulong, bool> HalfMoveItemHandler { get; set; }
 
+    // Called by the server after dice animation; wait one frame for MiniGame phase to be entered.
+    bool ReviewItemRoll(ulong actor, int first, int second, Action<bool> finish)
+    {
+        if (!IsServer || !IsSpawned) return false;
+        var item = Bag(actor).Find(candidate => candidate.Id == "03");
+        if (item == null) return false;
+        StartCoroutine(ShowRerollChoice(actor, first, second, item, finish));
+        return true;
+    }
+
+    System.Collections.IEnumerator ShowRerollChoice(ulong actor, int first, int second, ShopItem item, Action<bool> finish)
+    {
+        yield return null;
+        if (!IsSpawned || !IsServer || turns.ActiveClientId.Value != actor || turns.Phase.Value != BoardTurnPhase.MiniGame)
+            yield break;
+        OfferDecision(actor, item.Name, $"주사위 {first} + {second} = {first + second}\n다시 굴리면 새 결과로 이동합니다. 바나나 효과는 최종 결과에 적용됩니다.",
+            new[] { "다시 굴리기 · 아이템 1개 사용", "현재 결과로 이동 · 아이템 보관" }, choice =>
+            {
+                if (!IsSpawned || turns.ActiveClientId.Value != actor || turns.Phase.Value != BoardTurnPhase.MiniGame) return;
+                bool reroll = choice == 0 && Bag(actor).Remove(item);
+                finish(reroll);
+            }, 1);
+    }
     void EnsureItemCatalog()
     {
         if (shopItems.Length > 0) { if (clubGifts.Length == 0) clubGifts = shopItems; return; }
@@ -32,11 +51,11 @@ public sealed partial class KHGLandingPreview
         int[] prices = { 20, 12, 12, 10, 15, 10, 5, 5, 5, 20, 15, 10 };
         string[] descriptions = { "상대 현금의 20%를 가져옵니다. 1만 원 미만은 버립니다.",
             "상대가 다음에 받을 수입을 25% 감소시킵니다. 1만 원 미만은 버립니다.",
-            "주사위를 다시 굴립니다. 이동 기능 연결 대기 중입니다.",
+            "주사위 결과를 본 뒤 재굴림을 선택할 수 있습니다. 재굴림을 선택할 때만 소모됩니다.",
             "당첨 50% · 꽝 50%. 당첨 시 5만~30만 원을 받습니다.",
             "사용 후 다음 재산 감소를 1회 막습니다. 구매·대출 상환 등 자발적 지출은 제외합니다.",
             "사용 후 다음 돈 수입 이벤트 보상을 2배로 받습니다.", "근력 +3", "건강 +3", "지력 +3",
-            "상대의 다음 이동 거리를 절반으로 줄입니다. 이동 기능 연결 대기 중입니다.",
+            "상대의 다음 주사위 이동 거리를 절반으로 줄입니다. 홀수는 버림, 최소 1칸. 중복 적용 불가.",
             "사용 후 상대의 아이템 공격을 1회 막습니다.",
             "1대1 미니게임 연결 대기 중입니다. 승리 +30만 원 / 패배 -5만 원." };
         shopItems = new ShopItem[names.Length];
@@ -134,7 +153,7 @@ public sealed partial class KHGLandingPreview
         string text;
         bool attack = item.Id == "01" || item.Id == "02" || item.Id == "10";
         // Pending effects must not consume a shield or the attacking item.
-        if (item.Id == "10" && HalfMoveItemHandler == null || item.Id == "03" && RerollItemHandler == null || item.Id == "12")
+        if (item.Id == "12")
         { ShowInformation(actor, item.Name, "관련 기능 연결 대기 중입니다. 아이템은 소모되지 않았습니다."); return; }
         if (attack && other.Shield)
         {
@@ -155,8 +174,8 @@ public sealed partial class KHGLandingPreview
                 if (other.PayCut) { ShowInformation(actor, item.Name, "상대에게 이미 감봉 효과가 있습니다. 아이템을 보관합니다."); return; }
                 other.PayCut = true; text = "상대의 다음 수입이 25% 감소합니다."; break;
             case "03":
-                if (!RerollItemHandler(actor)) return;
-                text = "주사위를 다시 굴립니다."; break;
+                ShowInformation(actor, item.Name, "주사위를 굴리면 결과를 본 뒤 재굴림 여부를 선택할 수 있습니다.\n지금은 아이템을 소모하지 않습니다.");
+                return;
             case "04":
                 int payout = LotteryPayout(UnityEngine.Random.Range(0, 100), UnityEngine.Random.Range(5, 31));
                 int actual = ReceiveItemIncome(actor, payout);
@@ -171,7 +190,8 @@ public sealed partial class KHGLandingPreview
             case "08": text = ChangeStat(actor, StatType.Health, 3); break;
             case "09": text = ChangeStat(actor, StatType.Intelligence, 3); break;
             case "10":
-                if (!HalfMoveItemHandler(actor, target)) return;
+                if (!turns.TryApplyNextMoveHalf(actor, target))
+                { ShowInformation(actor, item.Name, "이미 이동 감소 효과가 있거나 지금은 적용할 수 없습니다. 아이템을 보관합니다."); return; }
                 text = "상대의 다음 이동 거리가 절반이 됩니다."; break;
             case "11":
                 if (own.Shield) { ShowInformation(actor, item.Name, "이미 방패 효과가 있습니다. 아이템을 보관합니다."); return; }

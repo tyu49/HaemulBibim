@@ -74,6 +74,12 @@ namespace HaemulBibim.Board
             ExtraRoll = first == second;
         }
 
+        /// <summary>Apply once after the final dice result is accepted, before choosing a branch or advancing.</summary>
+        public void HalveRemaining()
+        {
+            if (Remaining > 0) Remaining = Math.Max(1, Remaining / 2);
+        }
+
         public bool IsValidOption(int option)
         {
             return NeedsChoice && option >= 0 && option < next[Active.Tile].Length;

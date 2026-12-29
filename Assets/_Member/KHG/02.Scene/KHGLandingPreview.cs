@@ -35,6 +35,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             turns.Phase.OnValueChanged += OnPhase;
             turns.MoveStarted += TrackPath;
             turns.LandingHandlers.Add(HandleLanding);
+            turns.RollReviewHandlers.Add(ReviewItemRoll);
         }
     }
 
@@ -46,6 +47,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
             turns.Phase.OnValueChanged -= OnPhase;
             turns.MoveStarted -= TrackPath;
             turns.LandingHandlers.Remove(HandleLanding);
+            turns.RollReviewHandlers.Remove(ReviewItemRoll);
         }
         landingFinished = null;
         landingContinuationRunning = false;
@@ -650,6 +652,7 @@ public sealed partial class KHGLandingPreview : NetworkBehaviour
 
     void Update()
     {
+        TickShopTestShortcut();
         TickDecisions();
         TickLanding();
         TickSubwayPicker();
