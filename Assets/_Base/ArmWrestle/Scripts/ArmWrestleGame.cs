@@ -14,7 +14,7 @@ namespace HaemulBibim.ArmWrestle
     /// <summary>
     /// 팔씨름의 화면과 입력. 판정은 ArmWrestleMatch가 하고 여기는 받은 대로 보여 준다.
     /// 씬을 바로 실행하면 봇과 겨루고, 보드게임에서는 BoardArmWrestle이 GoOnline으로 진행을 맡는다.
-    /// 0번과 1번이 선수이고 나머지는 링 뒤에서 구경한다.
+    /// 자리 0과 1이 선수이고 나머지는 링 뒤에서 구경한다. 경기마다 Bout으로 자리를 바꿔 앉는다.
     /// </summary>
     public sealed class ArmWrestleGame : MonoBehaviour, IArmStage
     {
@@ -23,7 +23,7 @@ namespace HaemulBibim.ArmWrestle
         [Header("혼자 테스트")]
         [SerializeField] private bool fillTestPlayers = true;
         [SerializeField, Range(2, 4)] private int testPlayerCount = 4;
-        [Tooltip("켜면 내가 구경하고 봇끼리 겨룬다.")]
+        [Tooltip("켜면 첫 경기를 구경하고 다음 경기에 나간다.")]
         [SerializeField] private bool testAsSpectator;
         [Tooltip("봇이 1초에 누르는 횟수")]
         [SerializeField] private Vector2 botClicks = new(5f, 7.5f);
@@ -51,13 +51,16 @@ namespace HaemulBibim.ArmWrestle
         [SerializeField] private AudioSource effects;
         [SerializeField] private AudioClip pushSound, openSound, weakSound, goodSound, perfectSound, slamSound, countSound, goSound, cheerSound, victoryMusic;
 
-        private readonly List<ArmWrestlePlayer> players = new();
-        private ArmWrestleMatch match;
+        // people은 처음 정한 참가자 순서, players는 지금 앉은 자리 순서
+        private readonly List<ArmWrestlePlayer> people = new(), players = new();
+        private ArmTournament tournament;
+        private Pose[] seatHomes;
+        private AudioClip battleMusic;
         private Pose home, wanted, smooth;
         private float homeFov, wantedFov, follow = 5f, shake, crowdVolume;
         private float lean, shownLean, strain, openedAt, speed;
         private int seed, localSeat = -1, opening;
-        private bool cameraFree, isOnline, isGripping, isLive, isArcOpen, needsRelease, canRestart;
+        private bool cameraFree, isOnline, isGripping, isLive, isArcOpen, needsRelease, canRestart, isFinal;
 
         public event Action IntroFinished;
         public event Action Clicked;
@@ -68,19 +71,22 @@ namespace HaemulBibim.ArmWrestle
 
         public int EmoteCount => emotes.Catalog.Count;
         private bool IsFighter => localSeat is 0 or 1;
+        private int LocalPerson => people.FindIndex(person => person.IsLocal);
 
         private void Awake()
         {
             home = wanted = smooth = new Pose(view.transform.position, view.transform.rotation);
             homeFov = wantedFov = view.fieldOfView;
             crowdVolume = crowd.volume;
+            battleMusic = music.clip;
+            seatHomes = seats.Select(seat => new Pose(seat.transform.position, seat.transform.rotation)).ToArray();
             crown.gameObject.SetActive(false);
             emotes.Picked += RequestEmote;
         }
 
         private void Start()
         {
-            if (fillTestPlayers && players.Count == 0) Begin(CreateTestPlayers(), Random.Range(1, int.MaxValue));
+            if (fillTestPlayers && people.Count == 0) Begin(CreateTestPlayers());
         }
 
         private void OnDestroy() => Cursor.lockState = CursorLockMode.None;
@@ -92,23 +98,36 @@ namespace HaemulBibim.ArmWrestle
             fillTestPlayers = false;
         }
 
-        public void Begin(IReadOnlyList<ArmWrestlePlayer> newPlayers, int timingSeed)
+        public void Begin(IReadOnlyList<ArmWrestlePlayer> newPlayers)
         {
             if (newPlayers.Count < 2 || newPlayers.Count > seats.Length)
                 throw new ArgumentException($"2~{seats.Length}명만 할 수 있습니다.", nameof(newPlayers));
-            seed = timingSeed;
+            people.Clear();
+            people.AddRange(newPlayers);
+            SitDown(Enumerable.Range(0, people.Count));
+            StartCoroutine(PlayIntro());
+        }
+
+        private void SitDown(IEnumerable<int> order)
+        {
             players.Clear();
-            players.AddRange(newPlayers);
+            players.AddRange(order.Select(person => people[person]));
             localSeat = players.FindIndex(player => player.IsLocal);
             for (int i = 0; i < seats.Length; i++)
             {
-                if (i < players.Count) seats[i].Setup(players[i], view.transform);
-                else seats[i].gameObject.SetActive(false);
+                if (i >= players.Count)
+                {
+                    seats[i].gameObject.SetActive(false);
+                    continue;
+                }
+                seats[i].transform.SetPositionAndRotation(seatHomes[i].position, seatHomes[i].rotation);
+                seats[i].Setup(players[i], view.transform);
             }
             seats[0].HideName();
             seats[1].HideName();
+            lean = shownLean = 0f;
+            strain = 0.15f;
             isGripping = true;
-            StartCoroutine(PlayIntro());
         }
 
         private IEnumerator PlayIntro()
@@ -116,26 +135,61 @@ namespace HaemulBibim.ArmWrestle
             crowd.Play();
             yield return intro.Play(view, transform, seats[0].transform);
             cameraFree = true;
-            hud.ShowPlayers(players[0], seats[0].BodyColor, players[1], seats[1].BodyColor);
-            emotes.CanOpen = localSeat >= 2;
             IntroFinished?.Invoke();
             if (isOnline) yield break;
 
-            match = new ArmWrestleMatch(this, seed);
-            for (int i = 0; i < players.Count; i++)
-                if (!players[i].IsLocal) StartCoroutine(i < 2 ? FightAsBot(i) : WatchAsBot(i));
-            yield return match.Run();
+            tournament = new ArmTournament(this, people.Count, people.Count);
+            for (int i = 0; i < people.Count; i++)
+            {
+                if (people[i].IsLocal) continue;
+                StartCoroutine(FightAsBot(i));
+                StartCoroutine(WatchAsBot(i));
+            }
+            yield return tournament.Run();
         }
 
         // ---------- 진행 (IArmStage) ----------
+
+        /// <summary>자리를 바꿔 앉고 두 선수의 얼굴을 차례로 비춘다.</summary>
+        public void Bout(int[] order, int timingSeed, bool final)
+        {
+            seed = timingSeed;
+            isFinal = final;
+            SitDown(order);
+            emotes.CanOpen = localSeat >= 2;
+            hud.SetWins(0, 0);
+            hud.ShowPlayers(players[0], seats[0].BodyColor, players[1], seats[1].BodyColor);
+            crown.gameObject.SetActive(false);
+            music.Stop();
+            music.clip = battleMusic;
+            StartCoroutine(FaceOff());
+        }
+
+        private IEnumerator FaceOff()
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                Transform fighter = seats[i].transform;
+                Vector3 face = fighter.position + Vector3.up * 0.72f;
+                Vector3 position = face + fighter.forward * 0.8f + fighter.right * (i == 0 ? 1.35f : -1.35f);
+                var close = new Pose(position, Quaternion.LookRotation(face - position) * Quaternion.Euler(0f, 0f, i == 0 ? 5f : -5f));
+                hud.Flash(i == 0 ? 1f : 0.5f);
+                effects.PlayOneShot(slamSound, 0.7f);
+                CutTo(close, 42f);
+                LookFrom(close, 34f, 2.5f);
+                yield return new WaitForSeconds(0.75f);
+            }
+        }
 
         public void Ready(int set)
         {
             lean = 0f;
             strain = 0.15f;
             hud.ShowControls(IsFighter);
+            // 결승은 첫 판의 셋을 세는 동안 왕관이 탁자 위에 걸린다.
+            crown.gameObject.SetActive(isFinal && set == 0);
             if (!music.isPlaying) music.Play();
-            music.pitch = 1f + 0.06f * set;
+            music.pitch = 1f + 0.06f * (isFinal ? set + 1 : set);
             CutTo(home, homeFov);
         }
 
@@ -149,6 +203,7 @@ namespace HaemulBibim.ArmWrestle
         public void Go()
         {
             isLive = true;
+            crown.gameObject.SetActive(false);
             // 창 모드에서 연타하다가 다른 창을 누르지 않게 한다.
             if (IsFighter) Cursor.lockState = CursorLockMode.Confined;
             hud.ShowNumber(0);
@@ -196,8 +251,7 @@ namespace HaemulBibim.ArmWrestle
             hud.HideTop();
             seats[winner].Celebrate(winnerSpot.position);
             seats[1 - winner].Die(loserSpot.position);
-            crown.gameObject.SetActive(true);
-            crown.position = winnerSpot.position;
+            crown.gameObject.SetActive(isFinal);
             music.Stop();
             music.pitch = 1f;
             music.clip = victoryMusic;
@@ -207,7 +261,7 @@ namespace HaemulBibim.ArmWrestle
             var front = new Pose(position, Quaternion.LookRotation(middle + Vector3.up * 0.62f - position));
             CutTo(new Pose(front.position + Vector3.back * 0.5f, front.rotation), 46f);
             LookFrom(front, 40f, 1.5f);
-            StartCoroutine(FinishResult());
+            if (isFinal) StartCoroutine(FinishResult());
         }
 
         private IEnumerator FinishResult()
@@ -270,7 +324,7 @@ namespace HaemulBibim.ArmWrestle
             seats[localSeat].Bulge(0.25f);
             Shake(0.12f);
             if (isOnline) Clicked?.Invoke();
-            else match.Click(localSeat);
+            else tournament.Click(LocalPerson);
         }
 
         private void OpenArc()
@@ -282,7 +336,7 @@ namespace HaemulBibim.ArmWrestle
             hud.OpenArc();
             effects.PlayOneShot(openSound, 0.5f);
             if (isOnline) Opened?.Invoke(opening);
-            else match.Open(localSeat, opening);
+            else tournament.Open(LocalPerson, opening);
             opening++;
         }
 
@@ -295,7 +349,7 @@ namespace HaemulBibim.ArmWrestle
             hud.StrikeArc(grade);
             ShowStrike(localSeat, grade);
             if (isOnline) Struck?.Invoke(seconds);
-            else match.Strike(localSeat, seconds);
+            else tournament.Strike(LocalPerson, seconds);
         }
 
         private void CloseArc()
@@ -366,8 +420,11 @@ namespace HaemulBibim.ArmWrestle
                     seats[i].Grip(clasp, brace, i == 0 ? shownLean : -shownLean, strain);
                 }
             }
-            else if (crown.gameObject.activeSelf)
-                crown.SetPositionAndRotation(winnerSpot.position + Vector3.up * (1.27f + 0.05f * Mathf.Sin(Time.time * 4f)), Quaternion.Euler(0f, Time.time * 90f, 0f));
+            if (crown.gameObject.activeSelf)
+            {
+                Vector3 place = isGripping ? table.position + Vector3.up * 0.62f : winnerSpot.position + Vector3.up * 1.27f;
+                crown.SetPositionAndRotation(place + Vector3.up * (0.05f * Mathf.Sin(Time.time * 4f)), Quaternion.Euler(0f, Time.time * 90f, 0f));
+            }
             if (cameraFree) MoveCamera();
         }
 
@@ -422,30 +479,31 @@ namespace HaemulBibim.ArmWrestle
             }).ToList();
         }
 
-        private IEnumerator FightAsBot(int seat)
+        private IEnumerator FightAsBot(int person)
         {
             int openings = 0;
             float nextStrike = 0f;
-            while (match.Winner < 0)
+            while (tournament.Champion < 0)
             {
                 yield return new WaitForSeconds(1f / Random.Range(botClicks.x, botClicks.y));
-                if (!isLive) continue;
-                match.Click(seat);
+                if (!isLive || tournament.SeatOf(person) > 1) continue;
+                tournament.Click(person);
                 if (Time.time < nextStrike) continue;
                 nextStrike = Time.time + Random.Range(1.6f, 3.2f);
-                match.Open(seat, openings++);
+                tournament.Open(person, openings++);
                 float wait = Random.Range(0.3f, 0.9f);
                 yield return new WaitForSeconds(wait);
-                match.Strike(seat, wait);
+                tournament.Strike(person, wait);
             }
         }
 
-        private IEnumerator WatchAsBot(int seat)
+        // 선수로 앉아 있는 동안에는 PlayEmote가 무시한다.
+        private IEnumerator WatchAsBot(int person)
         {
             while (true)
             {
                 yield return new WaitForSeconds(Random.Range(1f, 5f));
-                PlayEmote(seat, (byte)Random.Range(0, EmoteCount));
+                PlayEmote(tournament.SeatOf(person), (byte)Random.Range(0, EmoteCount));
             }
         }
     }

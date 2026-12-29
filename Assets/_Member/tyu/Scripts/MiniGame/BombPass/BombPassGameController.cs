@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace HaemulBibim.Tyu.MiniGame.BombPass
 {
-    public sealed class BombPassGameController : MonoBehaviour
+    public sealed class BombPassGameController : MonoBehaviour, ISceneMiniGame
     {
         [Header("인원 및 규칙")]
         [SerializeField, Range(BombPassMatchRules.MinPlayers, BombPassMatchRules.MaxPlayers)]
@@ -68,9 +68,11 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private bool isShowingIntroGuide;
         private bool isPlayingDeathSequence;
         private bool pendingMatchFinished;
+        private bool isMatchOver;
         private int lastBombPasserId = BombPassMatchRules.InvalidParticipantId;
         private List<BombPassRankingEntry> pendingFinishedRankings;
 
+        public bool IsOnline => IsNetworkMode;
         private bool IsNetworkMode => networkSync != null && networkSync.IsNetworkActive;
         private bool IsNetworkServer => IsNetworkMode && networkSync.IsServer;
         private bool IsNetworkClientOnly => IsNetworkMode && !networkSync.IsServer;
@@ -577,6 +579,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             clientRankings.Clear();
             for (int i = 0; i < rankings.Count; i++)
                 clientRankings.Add(rankings[i]);
+            isMatchOver = true;
 
             MatchFinished?.Invoke(rankings);
             StateChanged?.Invoke();
@@ -609,6 +612,21 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             {
                 activeParticipants[i].TickMovement(Time.fixedDeltaTime);
             }
+        }
+
+        public bool TryGetRanks(out ulong[] clientIds, out int[] ranks)
+        {
+            clientIds = null;
+            ranks = null;
+            if (!isMatchOver) return false;
+            clientIds = new ulong[clientRankings.Count];
+            ranks = new int[clientRankings.Count];
+            for (int i = 0; i < ranks.Length; i++)
+            {
+                clientIds[i] = networkSync.ClientOf(clientRankings[i].ParticipantId);
+                ranks[i] = clientRankings[i].Rank;
+            }
+            return true;
         }
 
         private void ProcessLocalBombPassInput()

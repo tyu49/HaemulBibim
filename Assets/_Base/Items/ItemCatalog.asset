@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f1e6e1f7a4b35748b0d1a09a8aa9c6a, type: 3}
+  m_Name: ItemCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.ItemCatalog
+  items:
+  - name: "\uC18C\uB9E4\uCE58\uAE30 \uC7A5\uAC11"
+    effect: "\uC0C1\uB300\uAC00 \uAC00\uC9C4 \uB3C8\uC758 20%\uB97C \uBE8F\uB294\uB2E4"
+    price: 20
+    icon: {fileID: 21300000, guid: d8b14b095c3b7e64fbe34a33c9c5efda, type: 3}
+    targeted: 1
+    automatic: 0
+  - name: "\uAC10\uBD09 \uD1B5\uC9C0\uC11C"
+    effect: "\uC0C1\uB300\uC758 \uB2E4\uC74C \uC218\uC785\uC774 25% \uC904\uC5B4\uB4E0\uB2E4"
+    price: 12
+    icon: {fileID: 21300000, guid: 7e3db6e9f66dc574db94067e63df3af9, type: 3}
+    targeted: 1
+    automatic: 0
+  - name: "\uD55C \uBC88 \uB354"
+    effect: "\uC8FC\uC0AC\uC704\uB97C \uAD74\uB9B0 \uB4A4 \uB2E4\uC2DC \uAD74\uB9B0\uB2E4"
+    price: 12
+    icon: {fileID: 21300000, guid: 8b8d06baaf6aae748babb7ba8e6dd45e, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uBCF5\uAD8C"
+    effect: "5\uB9CC~30\uB9CC\uC744 \uBC1B\uB294\uB2E4"
+    price: 10
+    icon: {fileID: 21300000, guid: a334a4732f8856b42858a00d2f532794, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uBCF4\uD5D8\uC99D"
+    effect: "\uB3C8\uC744 \uC783\uC744 \uB54C \uD55C \uBC88 \uB9C9\uC544 \uC900\uB2E4"
+    price: 15
+    icon: {fileID: 21300000, guid: 69b937ee5be000c4dad1b062f7d21c99, type: 3}
+    targeted: 0
+    automatic: 1
+  - name: "\uD669\uAE08 \uB3FC\uC9C0"
+    effect: "\uB2E4\uC74C \uC218\uC785\uC774 2\uBC30\uAC00 \uB41C\uB2E4"
+    price: 10
+    icon: {fileID: 21300000, guid: 3e6b4cb30951fe942a192a517f44da00, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uB2E8\uBC31\uC9C8 \uBCF4\uCDA9\uC81C"
+    effect: "\uADFC\uB825 +3"
+    price: 5
+    icon: {fileID: 21300000, guid: 0dee021ff2a396c45b1be956f140f98c, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uC601\uC591\uC81C"
+    effect: "\uAC74\uAC15 +3"
+    price: 5
+    icon: {fileID: 21300000, guid: ccfeca593add0db4281346b04bee3560, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uC804\uACF5 \uC11C\uC801"
+    effect: "\uC9C0\uB2A5 +3"
+    price: 5
+    icon: {fileID: 21300000, guid: 708b3699c8648a342b0962b975f05d1a, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uBC14\uB098\uB098 \uAECD\uC9C8"
+    effect: "\uC0C1\uB300\uC758 \uB2E4\uC74C \uC774\uB3D9\uC774 \uC808\uBC18\uC774 \uB41C\uB2E4"
+    price: 20
+    icon: {fileID: 21300000, guid: dea1612d78423d445999cae4536a8507, type: 3}
+    targeted: 1
+    automatic: 0
+  - name: "\uBC29\uD328"
+    effect: "\uC0C1\uB300\uC758 \uC544\uC774\uD15C\uC744 \uD55C \uBC88 \uB9C9\uC544 \uC900\uB2E4"
+    price: 15
+    icon: {fileID: 21300000, guid: b22130d78ffde3e4d960e34fe4c64b15, type: 3}
+    targeted: 0
+    automatic: 1
+  - name: "\uB3C4\uC804\uC7A5"
+    effect: "\uC0C1\uB300\uC640 1\uB3001! \uC774\uAE30\uBA74 +30\uB9CC, \uC9C0\uBA74 -5\uB9CC"
+    price: 10
+    icon: {fileID: 21300000, guid: 1032c0e04b8f87d4aa0504d12acdf7e7, type: 3}
+    targeted: 1
+    automatic: 0
+  sellPercent: 50

@@ -56,6 +56,11 @@ namespace HaemulBibim.Board
         private ulong LocalClientId => mapManager != null ? mapManager.NetworkManager.LocalClientId : manager.NetworkManager.LocalClientId;
         private Color[] Colors => mapManager != null ? BoardTurnView.PlayerColors : TyuBoardTurnView.PlayerColors;
 
+        /// <summary>그 자리 플레이어의 얼굴 화면</summary>
+        public Texture PortraitOf(int slot) => textures[slot];
+        /// <summary>그 자리의 돈 표시. 모서리가 커지고 작아질 때 같이 움직인다.</summary>
+        public RectTransform MoneyOf(int slot) => corners[slot].MoneyRoot;
+
         private void Awake()
         {
             portraitLayer = LayerMask.NameToLayer(PortraitLayer);

@@ -1,12 +1,28 @@
 # 칼퇴근 대작전
 
-부장님을 피해 버튼을 눌러 퇴근 게이지를 먼저 채우는 이벤트다. `OfficeEscape.unity`를 열고 Play하면 혼자서 사무실을 돌아다니며 버튼을 눌러 볼 수 있다.
+부장님을 피해 버튼을 눌러 퇴근 게이지를 먼저 채우는 2~4인 미니게임이다. `OfficeEscape.unity`를 열고 Play하면 봇 셋과 해 볼 수 있다. 결과가 나온 뒤 Space를 누르면 다시 한다.
 
 - 조작: WASD로 이동, 버튼 앞에서 Space로 누르기
+- 버튼을 5번 누르면 게이지가 차고 문으로 뛰어나가 퇴근한다. 한 번 눌린 버튼은 6초 동안 모두에게 꺼진다.
 - 버튼을 누르면 부장님이 벌떡 일어선 뒤 그 버튼으로 돌진한다.
-- 부장님 눈에 띄면 쫓아오고, 몸에 닿으면 덮친다. 잡힌 플레이어는 그 자리에 계속 쓰러져 있다. 다시 해 보려면 Play를 껐다 켠다.
+- 부장님 눈에 띄면 쫓아오고, 몸에 닿으면 덮친다. 잡힌 플레이어는 그 자리에 계속 쓰러져 있다.
+- 한 명만 남거나 90초가 지나면 끝난다.
+- 순위: 먼저 퇴근한 사람, 시간이 끝났을 때 게이지가 많은 사람(같으면 먼저 채운 사람), 나중에 잡힌 사람 순이다.
 
-퇴근 게이지, 네트워크 동기화, 보드게임과의 연결은 아직 없다. Build Settings에도 넣지 않았다.
+버튼 횟수, 꺼지는 시간, 제한 시간은 `OfficeEscapeMatch` 위쪽의 상수다.
+
+부장님 값은 봇끼리 여러 판을 돌려 맞췄다. 4명이면 30~70초, 2명이면 10~25초쯤 걸리고 대부분 게이지로 승부가 난다. 부장님을 더 빠르게 하면 누구도 게이지를 채우기 전에 모두 잡혀서 끝난다.
+
+## 코드 구조
+
+| 스크립트 | 맡은 일 |
+|---|---|
+| `OfficeEscapeMatch` | 게이지, 퇴근, 붙잡힘, 순위 규칙. 온라인에서는 방장만 돌린다 |
+| `OfficeEscapeGame` | 인트로, 입력, 소리, 결과 화면. 씬을 바로 실행하면 `OfficeBot`과 한다 |
+| `OfficeEscapeHud` | 위쪽 게이지 카드와 아래쪽 남은 시간 |
+| `BoardOfficeEscape` | `Test_BoardMap`에 있는 다리. 룰렛이 `IBoardMiniGame.Play`로 부르면 씬을 열고, 끝나면 등수를 돌려준다 |
+
+각자의 컴퓨터는 자기 캐릭터의 위치(1초에 20번)와 손이 닿은 버튼만 보낸다. 부장님, 게이지, 붙잡힘, 순위는 방장이 정하고 모두에게 알린다. 방장이 보기에 버튼에서 멀리 있거나 버튼이 꺼져 있으면 눌러도 인정하지 않는다.
 
 ## 부장님 (`Prefabs/Boss.prefab`)
 
@@ -18,7 +34,7 @@
 | `BossCrawlLook` | 엎드린 채 주변 살피기 |
 | `BossCrawlAlert` | 버튼 소리에 벌떡 일어섰다 엎드리기 |
 | `BossPounce` | 몸을 펴고 날아 덮친 뒤 두 손으로 내리치기 |
-| `BossSpot` | 서서 삿대질하기. 아직 아무 데서도 부르지 않는다 |
+| `BossSpot` | 서서 삿대질하기. 결과 화면에서 1등 옆에 서서 한다 |
 
 `BossPatrol` 인스펙터에서 바꿀 수 있는 값:
 
@@ -29,20 +45,20 @@
 | `Dash Distance` | 3 ~ 7.5 | 한 번에 기어가는 거리 |
 | `Look Seconds` | 1.6 | 멈춰서 살피는 시간 |
 | `Investigate Seconds` | 2.4 | 버튼에 도착해 살피는 시간 |
-| `Sight Distance`, `Sight Angle` | 6, 64도 | 볼 수 있는 거리와 각도 |
-| `Chase Speed` | 4.6 | 쫓아가는 속도 |
-| `Lose Seconds` | 0.7 | 이 시간 동안 못 보면 놓친다 |
-| `Notice Seconds` | 0.4 | 발견하고 쫓기 전에 일어서는 시간 |
+| `Sight Distance`, `Sight Angle` | 4.8, 64도 | 볼 수 있는 거리와 각도 |
+| `Chase Speed` | 3.7 | 쫓아가는 속도 |
+| `Lose Seconds` | 0.5 | 이 시간 동안 못 보면 놓친다 |
+| `Notice Seconds` | 0.7 | 발견하고 쫓기 전에 일어서는 시간 |
 | `Pounce Seconds` | 1.4 | 덮치고 다시 움직이기까지의 시간 |
 | `Alert Seconds` | 0.6 | 돌진하기 전에 일어서는 시간. 플레이어가 도망칠 틈이다 |
 
-각자의 화면에서만 돈다. 멀티로 바꿀 때는 서버에서만 돌리고 위치와 상태를 보낸다. 
+온라인에서는 방장의 부장님만 스스로 움직이고, 나머지 화면에서는 `BecomePuppet`과 `Follow`로 받은 위치와 동작을 보여 준다.
 
-머리의 `Gaze` 조명이 향한 쪽이 부장님이 보는 쪽이다. 벽, 칸막이, 가구에 가리면 보지 못한다. 쫓다가 플레이어가 가려지면 마지막으로 본 쪽으로 가다가 `Lose Seconds`가 지나면 멈춰서 둘러본 뒤 순찰로 돌아간다. 쫓는 동안에는 버튼 소리에 반응하지 않는다. 덮칠 때 화면이 흔들리는 정도는 카메라의 `OfficeCameraShake`에서 바꾼다.
+머리의 `Gaze` 조명이 향한 쪽이 부장님이 보는 쪽이다. 벽, 칸막이, 가구에 가리면 보지 못한다. 쫓다가 플레이어가 가려지면 마지막으로 본 쪽으로 가다가 `Lose Seconds`가 지나면 멈춰서 둘러본 뒤 순찰로 돌아간다. 쫓는 동안에는 버튼 소리에 반응하지 않는다. 덮칠 때 화면이 흔들리는 정도는 `OfficeEscapeGame.LateUpdate`에서 바꾼다.
 
 ## 플레이어 (`Prefabs/OfficePlayer.prefab`)
 
-폭탄돌리기의 `BombTag.controller`를 그대로 참조한다. 그쪽 동작을 바꾸면 여기도 바뀐다. 저장된 꾸미기가 적용된다. `OfficePlayer`의 `Move Speed`(3.2)와 `Press Range`(0.7)로 조절한다. 잡히면 `KnockDown`이 불려 콜라이더를 끄고 쓰러지므로 다른 사람과 부장님이 걸리지 않고 지나간다. 파티클(`Splash`)은 플레이어가 고른 몸 색을 쓴다. 입력은 `OfficePlayerInput`이 따로 맡으므로, 남의 캐릭터는 이 컴포넌트를 끄고 `SetMove`와 `PressButton`을 부르면 된다.
+폭탄돌리기의 `BombTag.controller`를 그대로 참조한다. 그쪽 동작을 바꾸면 여기도 바뀐다. 저장된 꾸미기가 적용된다. `OfficePlayer`의 `Move Speed`(3.2)와 `Press Range`(0.7)로 조절한다. 잡히면 `KnockDown`이 불려 콜라이더를 끄고 쓰러지므로 다른 사람과 부장님이 걸리지 않고 지나간다. 파티클(`Splash`)은 플레이어가 고른 몸 색을 쓴다. 입력은 게임이 시작될 때 내 캐릭터에만 붙는 `OfficePlayerInput`이 맡고, 남의 캐릭터는 `Follow`로 받은 위치를 따라간다. 플레이어끼리는 부딪히지 않는다.
 
 ## 사무실 (`Prefabs/Office.prefab`)
 
@@ -53,4 +69,4 @@
 
 ## 다시 만들기
 
-`Source~/build_boss.py`, `Source~/build_office.py`(Blender)가 모델과 배치표를 만들고, `OfficeEscapeBuilder.BuildAll()`이 프리팹을, `BuildScene()`이 `OfficeEscape.unity`를 만든다. 통째로 덮어쓰므로 손으로 고친 뒤에는 실행하지 않는다. `OFFICE_SEARCH=20000`을 주면 미로를 다시 찾는다(5분쯤 걸린다).
+`Source~/build_boss.py`, `Source~/build_office.py`(Blender)가 모델과 배치표를 만들고, `OfficeEscapeBuilder.BuildAll()`이 프리팹을, `BuildScene()`이 `OfficeEscape.unity`를 만든다. 화면 표시와 인트로는 `OfficeEscapeScreenBuilder`에, 아이콘은 `Source~/build_icons.py`에 있다. `OfficeEscapeScreenBuilder.ConnectBoard()`는 열려 있는 `Test_BoardMap`에 다리를 더한다. 통째로 덮어쓰므로 손으로 고친 뒤에는 실행하지 않는다. `OFFICE_SEARCH=20000`을 주면 미로를 다시 찾는다(5분쯤 걸린다).

@@ -11,12 +11,14 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
     {
         [Header("팝업 스타일")]
         [SerializeField] private TMP_FontAsset labelFont;
-        [SerializeField] private string headerText = "미니게임 추첨";
+        [SerializeField] private Material labelMaterial;
+        [SerializeField] private Color winnerNameColor = new Color(1f, 0.82f, 0.2f, 1f);
+        [SerializeField] private float winnerNameScale = 1.6f;
         [SerializeField] private Color backdropColor = new Color(0.04f, 0.05f, 0.09f, 0.76f);
         [SerializeField] private Color frameBackgroundColor = new Color(0.11f, 0.13f, 0.19f, 0.98f);
         [SerializeField] private Color frameBorderColor = new Color(0.98f, 0.78f, 0.28f, 1f);
         [SerializeField] private Color highlightBorderColor = new Color(1f, 0.86f, 0.34f, 1f);
-        [SerializeField] private Vector2 popupSize = new Vector2(920f, 670f);
+        [SerializeField] private Vector2 popupSize = new Vector2(920f, 600f);
         [SerializeField] private Vector2 cardSize = new Vector2(760f, 428f);
         [SerializeField] private float slotGap = 24f;
         [SerializeField] private int canvasSortingOrder = 9990;
@@ -47,7 +49,6 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
         private RectTransform highlightCardRect;
         private UnityEngine.UI.Image highlightImage;
         private UnityEngine.UI.Image highlightBorderImage;
-        private TMP_Text headerLabel;
         private TMP_Text footerLabel;
 
         private readonly List<RectTransform> spawnedSlots = new List<RectTransform>();
@@ -55,7 +56,6 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
         private bool isPlaying;
 
         public bool IsPlaying => isPlaying;
-        public MiniGameTarget LastSelectedTarget { get; private set; } = MiniGameTarget.None;
         public float TotalEstimatedDuration =>
             Mathf.Max(0.05f, popupIntroDuration)
             + Mathf.Max(0.2f, spinDuration)
@@ -93,7 +93,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
 
         public IEnumerator PlayRouletteRoutine(
             IReadOnlyList<MiniGameRouletteEntry> entries,
-            MiniGameTarget selectedTarget,
+            int selectedIndex,
             int seed)
         {
             if (entries == null || entries.Count == 0)
@@ -105,34 +105,29 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
                 activeRoutine = null;
             }
 
-            yield return RunRouletteSequence(entries, selectedTarget, seed);
+            yield return RunRouletteSequence(entries, selectedIndex, seed);
         }
 
         public Coroutine StartRoulette(
             IReadOnlyList<MiniGameRouletteEntry> entries,
-            MiniGameTarget selectedTarget,
+            int selectedIndex,
             int seed)
         {
             HideImmediate();
-            activeRoutine = StartCoroutine(RunRouletteSequence(entries, selectedTarget, seed));
+            activeRoutine = StartCoroutine(RunRouletteSequence(entries, selectedIndex, seed));
             return activeRoutine;
         }
 
         private IEnumerator RunRouletteSequence(
             IReadOnlyList<MiniGameRouletteEntry> entries,
-            MiniGameTarget selectedTarget,
+            int selectedIndex,
             int seed)
         {
             isPlaying = true;
             EnsureOverlay();
             EnsureAudioChannel();
 
-            int selectedIndex = FindEntryIndex(entries, selectedTarget);
-            if (selectedIndex < 0)
-                selectedIndex = 0;
-
             MiniGameRouletteEntry winner = entries[selectedIndex];
-            LastSelectedTarget = winner.target;
             System.Random rng = new System.Random(seed);
             int stepCount = rng.Next(Mathf.Max(4, minSpinSteps), Mathf.Max(minSpinSteps + 1, maxSpinSteps + 1));
             int startIndex = rng.Next(0, entries.Count);
@@ -148,11 +143,9 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             reelStripRect.anchoredPosition = Vector2.zero;
             highlightCardRect.gameObject.SetActive(false);
 
-            if (headerLabel != null)
-                headerLabel.text = headerText;
-
-            if (footerLabel != null)
-                footerLabel.text = sequence[0].displayName;
+            footerLabel.text = sequence[0].displayName;
+            footerLabel.color = Color.white;
+            footerLabel.rectTransform.localScale = Vector3.one;
 
             if (popupOpenClip != null)
                 audioChannel?.PlaySfx(popupOpenClip, Mathf.Clamp01(0.8f * masterVolume), 1f, maxDuration: 0.9f);
@@ -216,6 +209,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             highlightImage.preserveAspect = false;
             highlightCardRect.localScale = Vector3.one;
             highlightCardRect.gameObject.SetActive(true);
+            footerLabel.color = winnerNameColor;
 
             float bounceElapsed = 0f;
             float safeBounce = Mathf.Max(0.15f, bounceDuration);
@@ -225,6 +219,8 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
                 float t = Mathf.Clamp01(bounceElapsed / safeBounce);
                 float scale = EvaluateBounceScale(t);
                 highlightCardRect.localScale = new Vector3(scale, scale, 1f);
+                // 이름은 크게 떴다가 쾅 내려앉는다.
+                footerLabel.rectTransform.localScale = Vector3.one * Mathf.Lerp(winnerNameScale * 2f, winnerNameScale, Mathf.Clamp01(t * 5f));
 
                 if (highlightBorderImage != null)
                 {
@@ -264,7 +260,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             }
 
             // 마지막 칸은 반드시 당첨 미니게임으로 배치한다.
-            if (count > 1 && result.Count > 0 && result[result.Count - 1].target == entries[winnerIndex].target)
+            if (count > 1 && (startIndex + stepCount - 1) % count == winnerIndex)
             {
                 int altIdx = (winnerIndex + 1) % count;
                 result[result.Count - 1] = entries[altIdx];
@@ -281,7 +277,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             for (int i = 0; i < sequence.Count; i++)
             {
                 MiniGameRouletteEntry entry = sequence[i];
-                GameObject slotObj = new GameObject($"Slot_{i}_{entry.target}", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
+                GameObject slotObj = new GameObject($"Slot_{i}", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
                 slotObj.transform.SetParent(reelStripRect, false);
 
                 RectTransform slotRect = slotObj.GetComponent<RectTransform>();
@@ -381,21 +377,6 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             innerBgImage.color = frameBackgroundColor;
             innerBgImage.raycastTarget = false;
 
-            // 상단 타이틀
-            headerLabel = CreateLabel(
-                "HeaderLabel",
-                popupObj.transform,
-                headerText,
-                34f,
-                FontStyles.Bold,
-                new Color(1f, 0.92f, 0.62f, 1f));
-            RectTransform headerRect = headerLabel.rectTransform;
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = new Vector2(1f, 1f);
-            headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.sizeDelta = new Vector2(-48f, 64f);
-            headerRect.anchoredPosition = new Vector2(0f, -20f);
-
             // 룰렛 뷰포트 (RectMask2D로 위/아래 클리핑)
             GameObject viewportObj = new GameObject(
                 "RouletteViewport",
@@ -409,7 +390,7 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
             viewportRect.anchorMax = new Vector2(0.5f, 0.5f);
             viewportRect.pivot = new Vector2(0.5f, 0.5f);
             viewportRect.sizeDelta = cardSize;
-            viewportRect.anchoredPosition = new Vector2(0f, -2f);
+            viewportRect.anchoredPosition = new Vector2(0f, 46f);
 
             UnityEngine.UI.Image viewportBg = viewportObj.GetComponent<UnityEngine.UI.Image>();
             viewportBg.color = new Color(0.05f, 0.06f, 0.09f, 1f);
@@ -453,15 +434,16 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
                 "FooterLabel",
                 popupObj.transform,
                 string.Empty,
-                30f,
+                58f,
                 FontStyles.Bold,
                 Color.white);
             RectTransform footerRect = footerLabel.rectTransform;
             footerRect.anchorMin = new Vector2(0f, 0f);
             footerRect.anchorMax = new Vector2(1f, 0f);
             footerRect.pivot = new Vector2(0.5f, 0f);
-            footerRect.sizeDelta = new Vector2(-48f, 60f);
+            footerRect.sizeDelta = new Vector2(-48f, 84f);
             footerRect.anchoredPosition = new Vector2(0f, 20f);
+            footerRect.SetAsLastSibling();
 
             overlayCanvas.enabled = false;
             overlayCanvas.gameObject.SetActive(false);
@@ -483,6 +465,9 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
                 tmp.font = labelFont;
             else if (TMP_Settings.defaultFontAsset != null)
                 tmp.font = TMP_Settings.defaultFontAsset;
+
+            if (labelMaterial != null)
+                tmp.fontSharedMaterial = labelMaterial;
 
             tmp.text = text;
             tmp.fontSize = fontSize;
@@ -515,17 +500,6 @@ namespace HaemulBibim.Tyu.MiniGame.Roulette
 
             float finalP = (t - 0.80f) / 0.20f;
             return Mathf.Lerp(bounceSecondPeakScale, 1f, EaseOutQuad(finalP));
-        }
-
-        private static int FindEntryIndex(IReadOnlyList<MiniGameRouletteEntry> entries, MiniGameTarget target)
-        {
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].target == target)
-                    return i;
-            }
-
-            return -1;
         }
 
         private static void StretchFull(RectTransform rect, float padding = 0f)

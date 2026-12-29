@@ -19,7 +19,8 @@ namespace HaemulBibim.Board
         ChooseBranch, // 갈림길 선택 대기
         TurnEnd,      // 도착 후 짧은 여운
         MapChange,    // 다음 맵으로 넘어가는 컷신
-        MiniGame      // 도착한 칸의 미니게임. 끝날 때까지 차례를 넘기지 않는다
+        MiniGame,     // 도착한 칸이나 라운드 사이의 미니게임. 끝날 때까지 차례를 넘기지 않는다
+        Reroll        // 굴린 뒤 "한 번 더" 아이템을 쓸지 고르는 시간
     }
 
     public struct BoardTurnPlayer : INetworkSerializable, IEquatable<BoardTurnPlayer>
@@ -100,6 +101,8 @@ namespace HaemulBibim.Board
         public delegate bool LandingHandler(ulong actor, BoardPathNode tile, Action finish);
         /// <summary>칸에 멈춰 섰을 때 서버에서만 부른다. 처음으로 true를 돌려준 쪽이 그 칸을 맡는다.</summary>
         public readonly List<LandingHandler> LandingHandlers = new List<LandingHandler>();
+        /// <summary>한 라운드가 끝났을 때 서버에서만 부른다. 끝난 라운드를 받아 맡으면 true를 돌려주고, 끝나면 finish를 한 번 부른다.</summary>
+        public Func<int, Action, bool> RoundHandler;
 
         private readonly HashSet<ulong> reported = new HashSet<ulong>();
         private readonly HashSet<ulong> loadedClients = new HashSet<ulong>();
@@ -279,13 +282,16 @@ namespace HaemulBibim.Board
                     }
                     break;
                 case BoardTurnPhase.TurnStart:
-                    if (expired) Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
+                    if (expired && !SkipJailedTurn()) Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
                     break;
                 case BoardTurnPhase.WaitForRoll:
                     if (expired) Roll();
                     break;
                 case BoardTurnPhase.Rolling:
-                    if (expired || AllReported()) AfterRoll();
+                    if ((expired || AllReported()) && !OfferReroll()) AfterRoll();
+                    break;
+                case BoardTurnPhase.Reroll:
+                    if (expired) AfterRoll();
                     break;
                 case BoardTurnPhase.Moving:
                     if (expired || AllReported()) AfterMove();
@@ -298,9 +304,10 @@ namespace HaemulBibim.Board
                     {
                         BoardMoveRules.Player before = rules.Active;
                         bool extra = rules.ExtraRoll;
+                        int round = rules.Round;
                         rules.NextTurn();
-                        if (SkipEliminated()) StartTurn(extra && rules.Active == before);
-                        else EndMatch();
+                        if (!SkipEliminated()) EndMatch();
+                        else if (rules.Round == round || !StartRoundGame(round)) StartTurn(extra && rules.Active == before);
                     }
                     break;
                 case BoardTurnPhase.MapChange:
@@ -414,6 +421,7 @@ namespace HaemulBibim.Board
 
         private void AfterRoll()
         {
+            ApplyItemSteps();
             // 갈림길 칸 위에서 턴을 시작했다면 움직이기 전에 먼저 고른다.
             if (rules.NeedsChoice) Enter(BoardTurnPhase.ChooseBranch, branchLimitSeconds);
             else Move(0);
@@ -455,6 +463,19 @@ namespace HaemulBibim.Board
             }
 
             return false;
+        }
+
+        /// <summary>라운드 사이의 미니게임을 시작했으면 true. 끝나면 다음 차례로 넘어간다.</summary>
+        private bool StartRoundGame(int finishedRound)
+        {
+            if (RoundHandler == null) return false;
+            int id = ++sequence;
+            if (!RoundHandler(finishedRound, () =>
+                {
+                    if (IsSpawned && id == sequence && Phase.Value == BoardTurnPhase.MiniGame) StartTurn();
+                })) return false;
+            Enter(BoardTurnPhase.MiniGame, 0f);
+            return true;
         }
 
         /// <summary>탈락하지 않고 아직 돌고 있는 사람인지.</summary>

@@ -263,9 +263,9 @@ MonoBehaviour:
   lookSeconds: 1.6
   investigateSeconds: 2.4
   alertSeconds: 0.6
-  sightDistance: 6
+  sightDistance: 4.8
   sightAngle: 64
-  chaseSpeed: 4.6
-  loseSeconds: 0.7
-  noticeSeconds: 0.4
+  chaseSpeed: 3.7
+  loseSeconds: 0.5
+  noticeSeconds: 0.7
   pounceSeconds: 1.4

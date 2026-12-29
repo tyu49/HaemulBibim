@@ -29,6 +29,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         public bool IsNetworkActive => IsSpawned && NetworkManager != null && NetworkManager.IsListening;
         public int LocalSlotId => localSlotId;
 
+        /// <summary>서버에서만. 자리 번호의 주인이다.</summary>
+        public ulong ClientOf(int slotId) => slotToClientId[slotId];
+
         private void Awake()
         {
             if (controller == null)

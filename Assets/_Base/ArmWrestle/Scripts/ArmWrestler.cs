@@ -32,6 +32,7 @@ namespace HaemulBibim.ArmWrestle
         public void Setup(ArmWrestlePlayer player, Transform cameraView)
         {
             gameObject.SetActive(true);
+            Tween.StopAll(this);
             view = cameraView;
             animator = avatar.GetComponent<Animator>();
             animator.Play(IdleState, 0, Random.value);
@@ -49,6 +50,8 @@ namespace HaemulBibim.ArmWrestle
                     case "Hand.L": handL = bone; break;
                 }
             }
+            Release();
+            nameLabel.gameObject.SetActive(true);
             PlayerLook look = PlayerLookCatalog.Instance.Validate(player.Look);
             PlayerLookView.Apply(avatar, look);
             BodyColor = PlayerLookCatalog.Instance.Bodies[look.Body];

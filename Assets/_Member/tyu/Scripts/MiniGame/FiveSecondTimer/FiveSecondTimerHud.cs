@@ -410,7 +410,7 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
                     ? "전원 동점 — 잠시 후 재경기 시작"
                     : "꼴등 탈락 — 잠시 후 남은 인원으로 다음 라운드 시작",
                 FiveSecondTimerPhase.Ended => controller.IsServer
-                    ? "순위 확정 완료 — [F4]로 메인 게임 복귀 또는 [다시 하기]"
+                    ? "순위 확정 완료 — [다시 하기]"
                     : "순위 확정 완료 — 메인 게임 복귀 대기 중",
                 _ => string.Empty
             };

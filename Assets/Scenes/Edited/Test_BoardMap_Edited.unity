@@ -6993,6 +6993,7 @@ MonoBehaviour:
   freeModeButton: {fileID: 1026099488}
   buttonBackground: {fileID: 1026099487}
   buttonLabel: {fileID: 892591045}
+  toggleKey: 20
   minZoomScale: 0.5
   maxZoomScale: 2
   minDistance: 5
@@ -45192,6 +45193,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Board.BoardPlayerLooks
   manager: {fileID: 1235010401}
+  mapManager: {fileID: 0}
   pawns:
   - {fileID: 544996777}
   - {fileID: 2083029670}
@@ -56570,92 +56572,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6856015376038568910, guid: 56fa50824501dbd408668806153a6ca2, type: 3}
   m_PrefabInstance: {fileID: 1268447095}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1270606354
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1270606356}
-  - component: {fileID: 1270606355}
-  - component: {fileID: 1270606357}
-  m_Layer: 0
-  m_Name: BombTagAdditiveLoader
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1270606355
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270606354}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0f7b8b2a1415ad4b9b7a3168d053a96, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombTagAdditiveLoader
-  ShowTopMostFoldoutHeaderGroup: 1
-  bombTagSceneName: BombTag
-  bombTagScenePath: Assets/_Member/tyu/BombTag.unity
-  allowToggleUnloadWithF3: 1
-  boardTurnManager: {fileID: 1235010401}
-  stageWorldOffset: {x: 0, y: 0, z: 500}
-  wipeCoverDuration: 0.38
-  wipeHoldDuration: 0.12
-  wipeRevealDuration: 0.38
-  wipeColor: {r: 0, g: 0, b: 0, a: 1}
---- !u!4 &1270606356
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270606354}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1270606357
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1270606354}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 2384605934
-  InScenePlacedSourceGlobalObjectIdHash: 0
-  GhostObject: {fileID: 0}
-  HasGhost: 0
-  HadBridge: 0
-  m_InScenePlacedDisabledByDefault: 0
-  DeferredDespawnTick: 0
-  Ownership: 1
-  AlwaysReplicateAsRoot: 0
-  SynchronizeTransform: 1
-  m_InScenePlaced: 1
-  ActiveSceneSynchronization: 0
-  SceneMigrationSynchronization: 0
-  SpawnWithObservers: 1
-  DontDestroyWithOwner: 0
-  AutoObjectParentSync: 1
-  SyncOwnerTransformWhenParented: 1
-  AllowOwnerToParent: 0
-  NetworkObjectBridge: {fileID: 0}
 --- !u!1001 &1270934077
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -95215,4 +95131,3 @@ SceneRoots:
   - {fileID: 1017252296}
   - {fileID: 1815504884}
   - {fileID: 991094511}
-  - {fileID: 1270606356}
