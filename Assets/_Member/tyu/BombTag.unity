@@ -222,6 +222,7 @@ GameObject:
   - component: {fileID: 30851952}
   - component: {fileID: 30851951}
   - component: {fileID: 30851954}
+  - component: {fileID: 30851955}
   m_Layer: 0
   m_Name: Dummy_1
   m_TagString: Untagged
@@ -329,6 +330,7 @@ MonoBehaviour:
   animator: {fileID: 1286430182}
   modelRoot: {fileID: 1286430180}
   lookAvatar: {fileID: 1286430184}
+  deathEffectPlayer: {fileID: 30851955}
   modelTurnSpeed: 720
   slapLockDuration: 0.77
   runningParameterName: Running
@@ -341,6 +343,149 @@ MonoBehaviour:
   knockbackLinearDamping: 2
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+--- !u!114 &30851955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30851949}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2125e65c5c392dd43aa8989b1ecafec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassDeathEffectPlayer
+  modelRoot: {fileID: 0}
+  animator: {fileID: 0}
+  bodyRenderer: {fileID: 0}
+  explosionFlashDuration: 0.14
+  useDeathCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.25
+  cameraPostLockDelay: 0.5
+  cameraFocusDistance: 8.2
+  cameraFocusOrthoSize: 2.6
+  cameraFocusPitchDegrees: 30
+  cameraLookTargetHeight: 0.45
+  rocketFireworkPullbackDistance: 22
+  rocketFireworkPullbackOrthoSize: 10.5
+  headPopDuration: 2
+  partMinUpSpeed: 5.5
+  partMaxUpSpeed: 9.5
+  partHorizontalSpread: 4.2
+  partGravity: 16
+  rocketChargeShakeDuration: 3
+  rocketLaunchDuration: 1
+  rocketFireworkDelay: 0
+  rocketFireworkTailDuration: 1.8
+  rocketMaxShakeOffset: 0.16
+  rocketLaunchAcceleration: 46
+  rocketMaxTiltDegrees: 28
+  drillChargeSpinDuration: 2
+  drillHopDuration: 0.28
+  drillHopHeight: 0.65
+  drillSinkDuration: 0.55
+  drillMaxSpinSpeed: 5400
+  drillSinkDepth: 2.2
+  burnDissolveShader: {fileID: 4800000, guid: 03cffe725bb98f246a0e411fad0b4254, type: 3}
+  burnGifFrames:
+  - {fileID: 2800000, guid: f5b0eb889adbd084185247e6eb3ce130, type: 3}
+  - {fileID: 2800000, guid: d04e1abda71b1374a9c683929fcd27cc, type: 3}
+  - {fileID: 2800000, guid: 9daada29e6daca048a254c0423fdb33d, type: 3}
+  - {fileID: 2800000, guid: d075b1ee8bbba93478df002623357150, type: 3}
+  - {fileID: 2800000, guid: fc4b89708d4a7434c9df5f25cc847829, type: 3}
+  - {fileID: 2800000, guid: 608699ae0ee6572458bf42c28601bb5a, type: 3}
+  - {fileID: 2800000, guid: c1fdc77e89ead904da755cba17e156c9, type: 3}
+  - {fileID: 2800000, guid: 41658bd6fe5fcc34e80639d532bd4bb8, type: 3}
+  - {fileID: 2800000, guid: 5ab1955dded91524abce167c17b276ad, type: 3}
+  - {fileID: 2800000, guid: 1838db0e066887e4cb390ff9279abe94, type: 3}
+  - {fileID: 2800000, guid: 5b214b5694c3eb640a7405dd88e16848, type: 3}
+  - {fileID: 2800000, guid: ef0ddfeba85adf44683475aa22354eab, type: 3}
+  - {fileID: 2800000, guid: c63e8711e50502446afa8d77f82d6028, type: 3}
+  - {fileID: 2800000, guid: 6b928301bd2818d4db21665c974c6043, type: 3}
+  burnGifFrameDuration: 0.1
+  burnDissolveDuration: 1.6
+  burnCardHeight: 1.45
+  burnCardFrontOffset: 0.55
+  burnFrontCameraDistance: 3.2
+  burnFrontCameraOrthoSize: 1.45
+--- !u!1001 &55067548
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 8.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 8.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 8.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 6748ffe4cc58c3243856b42a042f5412, type: 2}
+    - target: {fileID: 919132149155446097, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
+      propertyPath: m_Name
+      value: BoardOcean
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a00dd6091b5ff7343b40ace5d2bfba14, type: 3}
 --- !u!1 &78161324
 GameObject:
   m_ObjectHideFlags: 0
@@ -1010,6 +1155,7 @@ GameObject:
   - component: {fileID: 638957709}
   - component: {fileID: 638957708}
   - component: {fileID: 638957711}
+  - component: {fileID: 638957712}
   m_Layer: 0
   m_Name: Player_1
   m_TagString: Untagged
@@ -1117,6 +1263,7 @@ MonoBehaviour:
   animator: {fileID: 785948598}
   modelRoot: {fileID: 785948596}
   lookAvatar: {fileID: 785948600}
+  deathEffectPlayer: {fileID: 638957712}
   modelTurnSpeed: 720
   slapLockDuration: 0.77
   runningParameterName: Running
@@ -1129,6 +1276,72 @@ MonoBehaviour:
   knockbackLinearDamping: 2
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+--- !u!114 &638957712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 638957706}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2125e65c5c392dd43aa8989b1ecafec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassDeathEffectPlayer
+  modelRoot: {fileID: 0}
+  animator: {fileID: 0}
+  bodyRenderer: {fileID: 0}
+  explosionFlashDuration: 0.14
+  useDeathCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.25
+  cameraPostLockDelay: 0.5
+  cameraFocusDistance: 8.2
+  cameraFocusOrthoSize: 2.6
+  cameraFocusPitchDegrees: 30
+  cameraLookTargetHeight: 0.45
+  rocketFireworkPullbackDistance: 22
+  rocketFireworkPullbackOrthoSize: 10.5
+  headPopDuration: 2
+  partMinUpSpeed: 5.5
+  partMaxUpSpeed: 9.5
+  partHorizontalSpread: 4.2
+  partGravity: 16
+  rocketChargeShakeDuration: 3
+  rocketLaunchDuration: 1
+  rocketFireworkDelay: 0
+  rocketFireworkTailDuration: 1.8
+  rocketMaxShakeOffset: 0.16
+  rocketLaunchAcceleration: 46
+  rocketMaxTiltDegrees: 28
+  drillChargeSpinDuration: 2
+  drillHopDuration: 0.28
+  drillHopHeight: 0.65
+  drillSinkDuration: 0.55
+  drillMaxSpinSpeed: 5400
+  drillSinkDepth: 2.2
+  burnDissolveShader: {fileID: 4800000, guid: 03cffe725bb98f246a0e411fad0b4254, type: 3}
+  burnGifFrames:
+  - {fileID: 2800000, guid: f5b0eb889adbd084185247e6eb3ce130, type: 3}
+  - {fileID: 2800000, guid: d04e1abda71b1374a9c683929fcd27cc, type: 3}
+  - {fileID: 2800000, guid: 9daada29e6daca048a254c0423fdb33d, type: 3}
+  - {fileID: 2800000, guid: d075b1ee8bbba93478df002623357150, type: 3}
+  - {fileID: 2800000, guid: fc4b89708d4a7434c9df5f25cc847829, type: 3}
+  - {fileID: 2800000, guid: 608699ae0ee6572458bf42c28601bb5a, type: 3}
+  - {fileID: 2800000, guid: c1fdc77e89ead904da755cba17e156c9, type: 3}
+  - {fileID: 2800000, guid: 41658bd6fe5fcc34e80639d532bd4bb8, type: 3}
+  - {fileID: 2800000, guid: 5ab1955dded91524abce167c17b276ad, type: 3}
+  - {fileID: 2800000, guid: 1838db0e066887e4cb390ff9279abe94, type: 3}
+  - {fileID: 2800000, guid: 5b214b5694c3eb640a7405dd88e16848, type: 3}
+  - {fileID: 2800000, guid: ef0ddfeba85adf44683475aa22354eab, type: 3}
+  - {fileID: 2800000, guid: c63e8711e50502446afa8d77f82d6028, type: 3}
+  - {fileID: 2800000, guid: 6b928301bd2818d4db21665c974c6043, type: 3}
+  burnGifFrameDuration: 0.1
+  burnDissolveDuration: 1.6
+  burnCardHeight: 1.45
+  burnCardFrontOffset: 0.55
+  burnFrontCameraDistance: 3.2
+  burnFrontCameraOrthoSize: 1.45
 --- !u!1 &646681829
 GameObject:
   m_ObjectHideFlags: 0
@@ -2357,6 +2570,7 @@ GameObject:
   - component: {fileID: 1099856653}
   - component: {fileID: 1099856652}
   - component: {fileID: 1099856655}
+  - component: {fileID: 1099856656}
   m_Layer: 0
   m_Name: Dummy_2
   m_TagString: Untagged
@@ -2464,6 +2678,7 @@ MonoBehaviour:
   animator: {fileID: 788547704}
   modelRoot: {fileID: 788547702}
   lookAvatar: {fileID: 788547706}
+  deathEffectPlayer: {fileID: 1099856656}
   modelTurnSpeed: 720
   slapLockDuration: 0.77
   runningParameterName: Running
@@ -2476,6 +2691,72 @@ MonoBehaviour:
   knockbackLinearDamping: 2
   knockbackSpeedCompensation: 0.85
   knockbackUpwardSpeed: 2.6
+--- !u!114 &1099856656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1099856650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2125e65c5c392dd43aa8989b1ecafec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassDeathEffectPlayer
+  modelRoot: {fileID: 0}
+  animator: {fileID: 0}
+  bodyRenderer: {fileID: 0}
+  explosionFlashDuration: 0.14
+  useDeathCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.25
+  cameraPostLockDelay: 0.5
+  cameraFocusDistance: 8.2
+  cameraFocusOrthoSize: 2.6
+  cameraFocusPitchDegrees: 30
+  cameraLookTargetHeight: 0.45
+  rocketFireworkPullbackDistance: 22
+  rocketFireworkPullbackOrthoSize: 10.5
+  headPopDuration: 2
+  partMinUpSpeed: 5.5
+  partMaxUpSpeed: 9.5
+  partHorizontalSpread: 4.2
+  partGravity: 16
+  rocketChargeShakeDuration: 3
+  rocketLaunchDuration: 1
+  rocketFireworkDelay: 0
+  rocketFireworkTailDuration: 1.8
+  rocketMaxShakeOffset: 0.16
+  rocketLaunchAcceleration: 46
+  rocketMaxTiltDegrees: 28
+  drillChargeSpinDuration: 2
+  drillHopDuration: 0.28
+  drillHopHeight: 0.65
+  drillSinkDuration: 0.55
+  drillMaxSpinSpeed: 5400
+  drillSinkDepth: 2.2
+  burnDissolveShader: {fileID: 4800000, guid: 03cffe725bb98f246a0e411fad0b4254, type: 3}
+  burnGifFrames:
+  - {fileID: 2800000, guid: f5b0eb889adbd084185247e6eb3ce130, type: 3}
+  - {fileID: 2800000, guid: d04e1abda71b1374a9c683929fcd27cc, type: 3}
+  - {fileID: 2800000, guid: 9daada29e6daca048a254c0423fdb33d, type: 3}
+  - {fileID: 2800000, guid: d075b1ee8bbba93478df002623357150, type: 3}
+  - {fileID: 2800000, guid: fc4b89708d4a7434c9df5f25cc847829, type: 3}
+  - {fileID: 2800000, guid: 608699ae0ee6572458bf42c28601bb5a, type: 3}
+  - {fileID: 2800000, guid: c1fdc77e89ead904da755cba17e156c9, type: 3}
+  - {fileID: 2800000, guid: 41658bd6fe5fcc34e80639d532bd4bb8, type: 3}
+  - {fileID: 2800000, guid: 5ab1955dded91524abce167c17b276ad, type: 3}
+  - {fileID: 2800000, guid: 1838db0e066887e4cb390ff9279abe94, type: 3}
+  - {fileID: 2800000, guid: 5b214b5694c3eb640a7405dd88e16848, type: 3}
+  - {fileID: 2800000, guid: ef0ddfeba85adf44683475aa22354eab, type: 3}
+  - {fileID: 2800000, guid: c63e8711e50502446afa8d77f82d6028, type: 3}
+  - {fileID: 2800000, guid: 6b928301bd2818d4db21665c974c6043, type: 3}
+  burnGifFrameDuration: 0.1
+  burnDissolveDuration: 1.6
+  burnCardHeight: 1.45
+  burnCardFrontOffset: 0.55
+  burnFrontCameraDistance: 3.2
+  burnFrontCameraOrthoSize: 1.45
 --- !u!1 &1137952646
 GameObject:
   m_ObjectHideFlags: 0
@@ -2748,6 +3029,7 @@ GameObject:
   - component: {fileID: 1204010324}
   - component: {fileID: 1204010323}
   - component: {fileID: 1204010321}
+  - component: {fileID: 1204010326}
   m_Layer: 0
   m_Name: Dummy_3
   m_TagString: Untagged
@@ -2775,6 +3057,7 @@ MonoBehaviour:
   animator: {fileID: 671349002}
   modelRoot: {fileID: 671349001}
   lookAvatar: {fileID: 671349005}
+  deathEffectPlayer: {fileID: 1204010326}
   modelTurnSpeed: 720
   slapLockDuration: 0.77
   runningParameterName: Running
@@ -2867,6 +3150,72 @@ CapsuleCollider:
   m_Height: 1.14
   m_Direction: 1
   m_Center: {x: 0, y: 0.57, z: 0}
+--- !u!114 &1204010326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204010320}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2125e65c5c392dd43aa8989b1ecafec2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Tyu.MiniGame.BombPass.BombPassDeathEffectPlayer
+  modelRoot: {fileID: 0}
+  animator: {fileID: 0}
+  bodyRenderer: {fileID: 0}
+  explosionFlashDuration: 0.14
+  useDeathCamera: 1
+  targetCamera: {fileID: 0}
+  cameraTransitionDuration: 0.25
+  cameraPostLockDelay: 0.5
+  cameraFocusDistance: 8.2
+  cameraFocusOrthoSize: 2.6
+  cameraFocusPitchDegrees: 30
+  cameraLookTargetHeight: 0.45
+  rocketFireworkPullbackDistance: 22
+  rocketFireworkPullbackOrthoSize: 10.5
+  headPopDuration: 2
+  partMinUpSpeed: 5.5
+  partMaxUpSpeed: 9.5
+  partHorizontalSpread: 4.2
+  partGravity: 16
+  rocketChargeShakeDuration: 3
+  rocketLaunchDuration: 1
+  rocketFireworkDelay: 0
+  rocketFireworkTailDuration: 1.8
+  rocketMaxShakeOffset: 0.16
+  rocketLaunchAcceleration: 46
+  rocketMaxTiltDegrees: 28
+  drillChargeSpinDuration: 2
+  drillHopDuration: 0.28
+  drillHopHeight: 0.65
+  drillSinkDuration: 0.55
+  drillMaxSpinSpeed: 5400
+  drillSinkDepth: 2.2
+  burnDissolveShader: {fileID: 4800000, guid: 03cffe725bb98f246a0e411fad0b4254, type: 3}
+  burnGifFrames:
+  - {fileID: 2800000, guid: f5b0eb889adbd084185247e6eb3ce130, type: 3}
+  - {fileID: 2800000, guid: d04e1abda71b1374a9c683929fcd27cc, type: 3}
+  - {fileID: 2800000, guid: 9daada29e6daca048a254c0423fdb33d, type: 3}
+  - {fileID: 2800000, guid: d075b1ee8bbba93478df002623357150, type: 3}
+  - {fileID: 2800000, guid: fc4b89708d4a7434c9df5f25cc847829, type: 3}
+  - {fileID: 2800000, guid: 608699ae0ee6572458bf42c28601bb5a, type: 3}
+  - {fileID: 2800000, guid: c1fdc77e89ead904da755cba17e156c9, type: 3}
+  - {fileID: 2800000, guid: 41658bd6fe5fcc34e80639d532bd4bb8, type: 3}
+  - {fileID: 2800000, guid: 5ab1955dded91524abce167c17b276ad, type: 3}
+  - {fileID: 2800000, guid: 1838db0e066887e4cb390ff9279abe94, type: 3}
+  - {fileID: 2800000, guid: 5b214b5694c3eb640a7405dd88e16848, type: 3}
+  - {fileID: 2800000, guid: ef0ddfeba85adf44683475aa22354eab, type: 3}
+  - {fileID: 2800000, guid: c63e8711e50502446afa8d77f82d6028, type: 3}
+  - {fileID: 2800000, guid: 6b928301bd2818d4db21665c974c6043, type: 3}
+  burnGifFrameDuration: 0.1
+  burnDissolveDuration: 1.6
+  burnCardHeight: 1.45
+  burnCardFrontOffset: 0.55
+  burnFrontCameraDistance: 3.2
+  burnFrontCameraOrthoSize: 1.45
 --- !u!1 &1237514730
 GameObject:
   m_ObjectHideFlags: 0
@@ -4867,16 +5216,33 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 62e2567b67fa77c4cbb5e65bd3e0135f, type: 2}
+    - target: {fileID: 6432453513143507688, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6432453513143507688, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7142122344120846140, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
       propertyPath: overview
       value: 
       objectReference: {fileID: 1137952647}
     - target: {fileID: 8914673149586843487, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914673149586843487, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8914673149586843487, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4231915284887847235, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e37cd963282dfd14e9d7651434842e50, type: 3}
@@ -4918,6 +5284,7 @@ SceneRoots:
   - {fileID: 751291578}
   - {fileID: 1137952649}
   - {fileID: 5133022526393613036}
+  - {fileID: 55067548}
   - {fileID: 742613019}
   - {fileID: 1991277220}
   - {fileID: 1984206288}

@@ -1,3 +1,4 @@
+using System;
 using HaemulBibim.Board;
 using UnityEngine;
 
@@ -17,6 +18,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [SerializeField] private Animator animator;
         [SerializeField] private Transform modelRoot;
         [SerializeField] private BoardPlayerMotion lookAvatar;
+        [SerializeField] private BombPassDeathEffectPlayer deathEffectPlayer;
         [SerializeField] private float modelTurnSpeed = 720f;
         [SerializeField] private float slapLockDuration = 0.77f;
         [SerializeField] private string runningParameterName = "Running";
@@ -103,6 +105,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             if (lookAvatar == null)
                 lookAvatar = GetComponentInChildren<BoardPlayerMotion>(true);
+
+            if (deathEffectPlayer == null)
+                deathEffectPlayer = GetComponent<BombPassDeathEffectPlayer>();
 
             runningParamHash = Animator.StringToHash(runningParameterName);
             slapParamHash = Animator.StringToHash(slapParameterName);
@@ -195,6 +200,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             remoteIsRunning = false;
             slideVelocity = Vector3.zero;
 
+            deathEffectPlayer?.StopAndReset();
+
             ConfigureGroundedPhysicsBody();
 
             if (body != null)
@@ -247,6 +254,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (lookAvatar == null)
                 lookAvatar = GetComponentInChildren<BoardPlayerMotion>(true);
 
+            if (deathEffectPlayer == null)
+                deathEffectPlayer = GetComponent<BombPassDeathEffectPlayer>();
+
             PlayerLookCatalog catalog = PlayerLookCatalog.Instance;
             if (lookAvatar == null || catalog == null)
                 return;
@@ -287,6 +297,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         public void SetEliminated()
         {
+            deathEffectPlayer?.StopAndReset();
             IsAlive = false;
             HasBomb = false;
             stunRemaining = 0f;
@@ -299,6 +310,38 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             UpdateAnimatorState();
             RefreshVisuals();
             gameObject.SetActive(false);
+        }
+
+        public float SetEliminatedWithEffect(BombPassDeathEffectType effectType, Action onCompleted = null)
+        {
+            IsAlive = false;
+            HasBomb = false;
+            stunRemaining = 0f;
+            slapRemaining = 0f;
+            physicsFreeRemaining = 0f;
+            isPhysicsFree = false;
+            isMoving = false;
+            slideVelocity = Vector3.zero;
+            inputSource?.ClearBufferedInput();
+            if (body != null)
+            {
+                body.linearVelocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+            UpdateAnimatorState();
+            RefreshVisuals();
+            SetModelVisible(true);
+
+            if (deathEffectPlayer == null)
+                deathEffectPlayer = gameObject.AddComponent<BombPassDeathEffectPlayer>();
+
+            float duration = deathEffectPlayer.GetDuration(effectType);
+            deathEffectPlayer.Play(effectType, baseColor, customEyeColor, () =>
+            {
+                gameObject.SetActive(false);
+                onCompleted?.Invoke();
+            });
+            return duration;
         }
 
         public void ApplyBombReceivedKnockback(Vector3 awayDirection)

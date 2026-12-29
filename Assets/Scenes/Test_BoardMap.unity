@@ -4925,9 +4925,13 @@ MonoBehaviour:
   bombTagSceneName: BombTag
   bombTagScenePath: Assets/_Member/tyu/BombTag.unity
   allowToggleUnloadWithF3: 1
+  fiveTimerSceneName: FiveTimer
+  fiveTimerScenePath: Assets/_Member/tyu/TImer/FiveTimer.unity
+  allowToggleUnloadWithF4: 1
   boardTurnManager: {fileID: 0}
   baseBoardTurnManager: {fileID: 1235010401}
   stageWorldOffset: {x: 0, y: 0, z: 500}
+  fiveTimerStageWorldOffset: {x: 0, y: 0, z: 1000}
   wipeCoverDuration: 0.38
   wipeHoldDuration: 0.12
   wipeRevealDuration: 0.38
