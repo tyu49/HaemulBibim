@@ -8,45 +8,27 @@ namespace _Member.WSH._01.Scripts
 {
     public class SettingManager : MonoBehaviour
     {
-        [SerializeField] private Slider _bgmSlider;
-        [SerializeField] private Slider _sfxSlider;
-
-        private bool _onPopup;
+        [SerializeField] private GameObject settingPanel;
         
-        private void Awake()
-        {
-            
-        }
+        private bool onPopup;
 
         private void Update()
         {
-            if (Keyboard.current.escapeKey.wasPressedThisFrame &&  !_onPopup)
+            if (Keyboard.current.escapeKey.wasPressedThisFrame && !onPopup)
             {
-                transform.GetChild(0).gameObject.gameObject.SetActive(true);
-                _onPopup = true;
+                settingPanel.SetActive(true);
+                onPopup = true;
             }
-            else if (Keyboard.current.escapeKey.wasPressedThisFrame && _onPopup)
+            else if (Keyboard.current.escapeKey.wasPressedThisFrame && onPopup)
             {
-                transform.GetChild(0).gameObject.gameObject.SetActive(true);
-                _onPopup = false;
+                OnPopupOffButton();
             }
-            
-            
         }
 
         public void OnPopupOffButton()
         {
-            _onPopup = false;
-        }
-
-        public void OnTitleButton()
-        {
-            SceneManager.LoadScene("MainMenu");
-        }
-
-        public void OnExitButton()
-        {
-            Application.Quit();
+            settingPanel.SetActive(false);
+            onPopup = false;
         }
     }
 }
