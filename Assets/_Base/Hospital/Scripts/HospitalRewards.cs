@@ -10,8 +10,8 @@ namespace HaemulBibim.Hospital
         [Header("탈출하는 쪽")]
         public int escapeMoney = 20;
         public int escapeHealth = 2;
-        [Tooltip("붙잡혔거나 시간 안에 못 나갔을 때")]
-        public int caughtMoney = -10;
+        [Tooltip("다쳐 쓰러져 있거나 시간 안에 못 나갔을 때")]
+        public int caughtMoney = -20;
 
         [Header("괴물")]
         [Tooltip("모두 막았을 때")]
@@ -19,7 +19,7 @@ namespace HaemulBibim.Hospital
         [Tooltip("몇 명만 막았을 때")]
         public int stopSomeMoney = 10;
         [Tooltip("한 명도 못 막았을 때")]
-        public int stopNoneMoney = -10;
+        public int stopNoneMoney = -20;
 
         public int MoneyOf(HospitalRules rules, int seat)
         {

@@ -34,7 +34,7 @@ namespace HorseRace
         [SerializeField] private bool everyoneBets = true;
         [SerializeField, Min(0)] private int correctReward = 10;
         [Tooltip("가진 돈이 모자라면 가진 만큼만 잃는다.")]
-        [SerializeField, Min(0)] private int wrongPenalty = 10;
+        [SerializeField, Min(0)] private int wrongPenalty = 20;
 
         [Header("제한 시간(초)")]
         [Tooltip("지나면 들어가지 않는다.")]

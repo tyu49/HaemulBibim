@@ -89,6 +89,24 @@ namespace HaemulBibim.Board
             }
         }
 
+        /// <summary>폭발에 튕긴 칸들이 철길에서 벗어나 기운다. 다시 달리면 제자리로 돌아온다.</summary>
+        public IEnumerator Derail(float seconds)
+        {
+            var homes = System.Array.ConvertAll(cars, car => new Pose(car.localPosition, car.localRotation));
+            for (float t = 0f; t < 1f && held;)
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / seconds);
+                float fall = 1f - (1f - t) * (1f - t);
+                for (int i = 0; i < cars.Length; i++)
+                {
+                    float side = i % 2 == 0 ? 1f : -1f;
+                    cars[i].localPosition = homes[i].position + homes[i].rotation * new Vector3(side * 0.55f * fall, 1.5f * Mathf.Sin(Mathf.PI * t), 0f);
+                    cars[i].localRotation = homes[i].rotation * Quaternion.Euler(-6f * fall, side * 17f * fall, side * -24f * fall);
+                }
+                yield return null;
+            }
+        }
+
         /// <summary>다시 장식용으로 천천히 출발한다.</summary>
         public void Release()
         {

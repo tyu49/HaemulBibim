@@ -62,12 +62,11 @@ for i in range(4):
 save('Chase', ringroom(band(s, 30, 7000), 1.0, .3), .85)
 # 심장 한 번
 t = T(.62); s = thump(t, 47, 62, 30, 14); add(s, .19, thump(T(.4), 42, 46, 30, 17), .7); save('Heartbeat', band(s, 25, 300), .95)
-# 내 발소리(타일)와 괴물의 발소리(끌고 디디는 쇠)
+# 내 발소리(타일)와 괴물의 발소리(맨발로 쿵쿵)
 for i in range(3):
     t = T(.2); s = thump(t, 95 + i * 9, 160, 80, 36) * .7 + band(noise(len(t)), 700 + i * 150, 4200) * np.exp(-t * (75 + i * 9)) * .7; add(s, .045, band(noise(1800), 1800, 6000) * np.exp(-np.arange(1800) / SR * 110), .25); save(f'Step_{i + 1}', room(s, .5, .22), .6)
 for i in range(3):
-    t = T(.75); s = np.zeros(len(t)); u = T(.3); add(s, 0, band(noise(len(u)), 500, 2600) * np.clip(u * 9, 0, 1) * np.exp(-u * 4) * (1 + .6 * np.sign(sin(31 + i * 4, u))), .32)
-    u = T(.45); add(s, .28, np.tanh(2.4 * thump(u, 44 + i * 3, 150, 45, 13)) + sum(sin(f * (1 + .02 * i), u) * np.exp(-u * d) * a for f, d, a in ((417, 15, .24), (1130, 22, .16), (1873, 30, .1))), 1); save(f'MonsterStep_{i + 1}', room(s, 1.1, .45), .95)
+    t = T(.6); s = np.tanh(2.6 * thump(t, 40 + i * 3, 170, 40, 11)) + band(noise(len(t)), 120, 1500 + i * 200) * np.exp(-t * 34) * .9; save(f'MonsterStep_{i + 1}', room(s, 1.0, .4), .95)
 # 괴물의 숨. 고장 난 산소호흡기처럼 들이쉬고 내쉰다
 L = 5.0; t = T(L); s = np.zeros(len(t))
 for at, d, lo, hi, g in ((.1, 1.7, 500, 2400, .8), (2.3, 2.2, 220, 1100, 1)):
@@ -80,6 +79,13 @@ add(s, 0, np.tanh(3 * thump(T(1.2), 36, 220, 18, 4)), 1.1); save('Alert', room(s
 # 붙잡혔다
 t = T(1.5); f = 420 + 900 * np.clip(t * 9, 0, 1) + 160 * sin(17, t); s = sum(np.sign(fm(f * r * (1 + .04 * sin(31 + 9 * r, t)))) * a for r, a in ((1, .5), (1.06, .5), (1.52, .4), (2.13, .3))) + band(noise(len(t)), 700, 8000) * 1.3
 s = np.tanh(2 * s) * np.clip(t * 60, 0, 1) * np.where(t < .95, 1, np.exp(-(t - .95) * 30)); add(s, 0, np.tanh(4 * thump(t, 31, 260, 15, 3)), 1.4); save('Caught', s, .97)
+# 바닥에 패대기친다 / 함정이 다물린다 / 붕대를 감으며 신음한다
+t = T(1.0); s = np.tanh(4 * thump(t, 34, 300, 26, 7)) * 1.2 + band(noise(len(t)), 90, 3000) * np.exp(-t * 22) * 1.6
+for _ in range(9): u = T(.08); add(s, .05 + rg.uniform(0, .35), band(noise(len(u)), 900, 5000) * np.exp(-u * 60), rg.uniform(.15, .45))
+save('Slam', room(s, 1.0, .4), .97)
+t = T(.9); s = band(noise(len(t)), 1500, 9000) * np.exp(-t * 60) * 1.4 + sum(sin(f, t) * np.exp(-t * d) * a for f, d, a in ((523, 9, .5), (1217, 12, .45), (2093, 16, .35), (3370, 22, .25))); add(s, .035, np.tanh(3 * thump(T(.3), 70, 240, 50, 20)), .9); save('Trap', room(s, .9, .35), .9)
+t = T(.75); s = band(noise(len(t)), 1400, 7000) * (np.exp(-((t - .12) / .06) ** 2) + .8 * np.exp(-((t - .30) / .05) ** 2)) * .8
+v = fm(150 + 34 * np.sin(np.pi * t / .75) + 5 * sin(6, t)); g = band(np.tanh(3 * v) + .15 * noise(len(t)), 180, 1300); s += g * np.sin(np.pi * np.clip((t - .15) / .58, 0, 1)) ** 1.5 * .8; save('Help', room(s, .6, .3), .85)
 # 퓨즈, 전기, 출구
 t = T(.9); s = np.zeros(len(t)); add(s, 0, thump(T(.2), 160, 500, 70, 30) + band(noise(int(.2 * SR)), 1500, 7000) * np.exp(-T(.2) * 60), .9)
 for i, f in enumerate((523, 784, 1047)): u = T(.6); add(s, .07 + i * .07, (sin(f, u) + .3 * sin(f * 3, u)) * np.exp(-u * 7), .4)
@@ -144,15 +150,20 @@ beam = poly([(.02, .20), (.86, .62), (.86, -.62), (.02, -.20)]); icon('Light', b
 heart = disc(-.34, .26, .40) | disc(.34, .26, .40) | (poly([(-.70, .08), (.70, .08), (0, -.80)])); icon('Heart', heart)
 coin = disc(0, 0, .86) & ~(disc(0, 0, .70) & ~disc(0, 0, .60)) & ~(line(-.40, .24, -.20, -.28, .06) | line(-.20, -.28, 0, .2, .06) | line(0, .2, .20, -.28, .06) | line(.20, -.28, .40, .24, .06) | line(-.46, 0, .46, 0, .04)); icon('Coin', coin)
 icon('Clock', (disc(0, 0, .86) & ~disc(0, 0, .70)) | line(0, 0, 0, .46, .075) | line(0, 0, .32, -.16, .075))
-lamp = disc(0, .22, .62) & ~disc(0, .22, .52); bulbs = disc(0, .22, .17)
-for i in range(6): bulbs |= disc(.32 * np.cos(i * np.pi / 3 + .52), .22 + .32 * np.sin(i * np.pi / 3 + .52), .115)
-grin = (np.abs(Y + .80 - .5 * X * X) < .05) & (np.abs(X) < .5)
-for i in range(-2, 3): grin |= box(i * .19, -.80 + .5 * (i * .19) ** 2, .025, .13, .02)
-icon('Monster', lamp | bulbs | grin)
+# 괴물: 떡 벌어진 어깨 위의 둥근 머리와 매서운 눈
+eyes = poly([(-.34, .56), (-.06, .42), (-.10, .28), (-.30, .34)]) | poly([(.34, .56), (.06, .42), (.10, .28), (.30, .34)])
+torso = poly([(-.92, -.10), (-.62, .12), (.62, .12), (.92, -.10), (.96, -.62), (.66, -.70), (.58, -.34), (.46, -.92), (-.46, -.92), (-.58, -.34), (-.66, -.70), (-.96, -.62)])
+icon('Monster', (disc(0, .44, .42) & ~eyes) | (torso & ~line(0, 0, 0, -.40, .025) & ~line(-.40, -.36, .40, -.36, .025)))
 icon('Person', disc(0, .46, .32) | (box(0, -.62, .56, .62, .5) & (Y > -.86)))
 icon('Claw', line(-.62, .78, -.40, -.62, .10) | line(-.10, .90, .04, -.80, .11) | line(.42, .78, .46, -.62, .10))
 locker = box(0, 0, .46, .88, .05) & ~(box(0, 0, .37, .79, .03) & ~box(0, 0, .31, .73, .03))
 for y in (.50, .32, .14): locker &= ~box(0, y, .19, .04, .02)
 icon('Locker', locker & ~box(.18, -.16, .035, .11, .02))
+icon('Halo', disc(0, 0, .96) & ~disc(0, 0, .82))
+cross = box(0, .10, .13, .36, .03) | box(0, .10, .36, .13, .03); icon('Help', heart & ~cross)
+teeth = np.zeros_like(X, bool)
+for i in range(-3, 4): teeth |= poly([(i * .24 - .10, -.30 + .5 * (1 - (i / 3.6) ** 2)), (i * .24 + .10, -.30 + .5 * (1 - (i / 3.6) ** 2)), (i * .24, .14 + .5 * (1 - (i / 3.6) ** 2))])
+icon('Trap', teeth | ((np.abs(Y + .34 - .5 * np.clip(1 - (X / .86) ** 2, 0, 1)) < .08) & (np.abs(X) < .88)) | box(0, -.52, .92, .10, .05) | disc(0, -.36, .15))
+icon('Down', disc(-.62, -.30, .27) | line(-.30, -.46, .82, -.56, .15) | line(-.20, -.44, -.44, -.70, .09) | line(.0, .62, .0, .20, .08) | disc(0, .02, .09))
 icon('Ring', (disc(0, 0, .96) & ~disc(0, 0, .86)) | (disc(0, 0, .62) & ~disc(0, 0, .56)))
 print('AUDIO OK')

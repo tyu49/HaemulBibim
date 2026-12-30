@@ -1,4 +1,4 @@
-"""폐병원의 병동, 가구, 괴물, 바깥 모습을 만들어 FBX와 텍스처로 내보낸다. 배치는 HospitalBuilder가 한다.
+"""폐병원의 병동, 가구, 함정, 바깥 모습을 만들어 FBX와 텍스처로 내보낸다. 괴물은 build_monster.py가 만든다. 배치는 HospitalBuilder가 한다.
 실행: blender -b --factory-startup --python 이_파일
 좌표는 모두 Unity 기준(Y가 위, 앞이 +Z, 단위 m)으로 적고 put에서 Blender 좌표로 바꾼다.
 색 이름이 *로 시작하면 스스로 빛나고, @로 시작하면 벽·바닥·천장의 이어지는 텍스처를 쓴다.
@@ -71,7 +71,7 @@ image('Ward_Floor', fl, np.clip(.38 * t4 * (1 - dirt) + .92 * wet, 0, .95)); nor
 t4 = grid(4, 4, .006); holes = np.zeros((Q, Q), bool); holes[Q // 4:Q // 2, Q // 2:3 * Q // 4] = True; stain = fbm(1.9, 1, 21); ce = np.ones((Q, Q, 3)) * hexc('8C8A7C') * (1 + .05 * fine[..., None]); ring = np.exp(-((stain - .8) / .12) ** 2); ce = mix(ce, np.ones((Q, Q, 3)) * hexc('4E3D26'), np.clip(sm(.75, 1.4, stain) * .5 + ring * .7, 0, 1)); ce *= (.3 + .7 * t4)[..., None]; ce[holes] = hexc('0B0C0D')
 image('Ward_Ceil', ce, np.ones((Q, Q)) * .08); normal('Ward_Ceil_N', t4 * .5 - holes * .8 + fine * .05, 1.6)
 
-MATS = [bpy.data.materials.new(n) for n in ('Hospital_Palette', 'Hospital_Glow', 'Ward_Wall', 'Ward_Floor', 'Ward_Ceil', 'Monster_Bulb')]
+MATS = [bpy.data.materials.new(n) for n in ('Hospital_Palette', 'Hospital_Glow', 'Ward_Wall', 'Ward_Floor', 'Ward_Ceil')]
 SPECIAL = {'@wall': (2, 3.0), '@floor': (3, 2.4), '@ceil': (4, 2.4)}
 FLIP = Matrix(((-1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
 R = lambda a, ax: Matrix.Rotation(math.radians(a), 4, ax)
@@ -92,12 +92,12 @@ class Kit:
         if b.calc_volume(signed=True) < 0: bmesh.ops.reverse_faces(b, faces=b.faces)      # 가끔 안팎이 뒤집힌다
         mp = {v: s.bm.verts.new(v.co) for v in b.verts}; special = SPECIAL.get(col)
         for f in b.faces:
-            n = s.bm.faces.new([mp[v] for v in f.verts]); n.smooth = smooth; n.material_index = special[0] if special else 5 if col == '*eye' else int(col[0] == '*')
+            n = s.bm.faces.new([mp[v] for v in f.verts]); n.smooth = smooth; n.material_index = special[0] if special else int(col[0] == '*')
             f.normal_update(); nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
             for l, v in zip(n.loops, f.verts):
                 p = where[v]
                 if special: q = special[1]; l[s.uv].uv = (p.x / q, p.z / q) if nz > max(nx, ny) else ((p.x if ny > nx else p.z) / q, p.y / q)
-                else: l[s.uv].uv = cell('bulb' if col == '*eye' else col.lstrip('*'))
+                else: l[s.uv].uv = cell(col.lstrip('*'))
         b.free()
 
     def box(s, c, d, col, bevel=.01, rot=None):
@@ -242,29 +242,12 @@ k = Kit(); k.box((.42, 1.15, 0), (.84, 2.28, .07), 'steel2', .015); k.box((.42, 
 k = Kit(); k.cyl((0, 0, 0), .10, .02, 'black', n=16, axis='Z'); k.make('SocketHole')
 k = Kit(); k.cyl((0, 0, .01), .085, .04, '*lime', n=16, axis='Z'); k.make('Socket')
 
-# ---------- 괴물: 머리가 수술등인 의사. 부품의 원점은 관절이고 아래로 뻗는다 ----------
-k = Kit(); k.cyl((0, .02, 0), .19, .34, 'coat2', .16, n=12)
-for i in range(13): a = i * math.tau / 13; q = rg.uniform(.42, .72); m = R(math.degrees(a), 'Y') @ T(0, 0, .175) @ R(-9, 'X'); k.prism([(-.055, -.05), (.055, -.05), (.066, -q * .7), (.02, -q), (-.03, -q * .86), (-.066, -q * .72)], 0, .014, 'coat' if i % 3 else 'coat2', m)
-k.make('M_Hips')
-k = Kit(); k.cyl((0, .20, 0), .16, .42, 'coat', .23, n=12); k.ball((0, .46, -.05), .27, 'coat', (1.08, .72, .78), 2); k.ball((0, .60, -.09), .16, 'coat2', (1.2, .7, .9), 2); [k.box((s * .055, .34, .205), (.10, .44, .02), 'coat2', .004, R(s * 9, 'Z') @ R(8, 'X')) for s in (-1, 1)]; k.box((-.13, .30, .205), (.10, .13, .02), 'coat2', .004); [k.rod((-.15 + .03 * i, .33, .22), (-.15 + .03 * i, .42, .222), .006, 'steel') for i in range(3)]
-for i in range(6): k.box((0, .06 + .055 * i, .19 + .004 * i), (.03, .012, .02), 'dark', 0)
-k.make('M_Chest')
-k = Kit(); k.path([(0, 0, 0), (0, .10, .06), (0, .16, .16), (0, .20, .26)], .042, 'skin', 8); [k.cyl((0, .02 + .045 * i, .03 + .055 * i), .054, .02, 'steel2', n=10, rot=UP @ R(-38, 'X')) for i in range(5)]; k.make('M_Neck')
-# 머리: 원점은 목 끝, 등의 얼굴이 +Z
-k = Kit(); k.cyl((0, .10, .02), .30, .10, 'steel', .335, n=28, axis='Z'); k.ball((0, .10, -.02), .30, 'steel2', (1, 1, .42), 3); k.cyl((0, .10, .075), .31, .02, 'dark', n=28, axis='Z')
-b = [(.337 * math.cos(a * math.tau / 28), .10 + .337 * math.sin(a * math.tau / 28), .07) for a in range(29)]; k.path(b, .016, 'steel'); [k.path([(s * .33, .12, 0), (s * .42, .0, -.04), (s * .30, -.2, -.1), (s * .1, -.2, -.12)], .014, 'steel2') for s in (-1, 1)]
-k.ball((0, -.22, .02), .165, 'skin', (.86, 1.18, .9), 2); k.ball((0, -.30, .075), .150, 'mask', (.95, .86, .72), 2); [k.path([(s * .13, -.30 + d, .09), (s * .20, -.16 + d * .4, -.06)], .006, 'cloth', 4) for s in (-1, 1) for d in (-.05, .05)]
-arc = [(.125 * math.sin(a), -.325 + .075 * (1 - math.cos(a)) * 1.6, .182 - .085 * abs(math.sin(a)) ** 1.8) for a in np.linspace(-1.15, 1.15, 13)]; k.path(arc, .012, 'black', 5)
-for i, p in enumerate(arc[1:-1]): k.box((p[0], p[1], p[2] + .008), (.014, .05, .010), 'tooth', 0, R(rg.uniform(-14, 14), 'Z'))
-k.make('M_Head')
-k = Kit(); k.ball((0, .10, .085), .092, '*eye', (1, 1, .35), 2); [k.ball((.195 * math.cos(a), .10 + .195 * math.sin(a), .085), .058, '*eye', (1, 1, .4), 2) for a in np.arange(6) * math.tau / 6 + .52]; k.make('M_Bulbs')
-k = Kit(); k.rod((0, .02, 0), (0, -.54, 0), .072, 'coat', .062, 10); k.ball((0, 0, 0), .088, 'coat', sub=1); k.make('M_UpperArm')
-k = Kit(); k.ball((0, 0, 0), .064, 'coat', sub=1); k.rod((0, 0, 0), (0, -.34, 0), .062, 'coat', .080, 10); k.rod((0, -.30, 0), (0, -.60, 0), .032, 'skin', .026, 8); k.make('M_Forearm')
-k = Kit(); k.ball((0, -.05, 0), .058, 'skin', (.62, 1.1, 1), 1)
-for i, z in enumerate((-.045, -.015, .015, .045)): l = (.30, .36, .37, .31)[i]; k.path([(0, -.08, z), (.012, -.08 - l * .45, z * 1.5 + .015), (-.03, -.08 - l, z * 1.7 + .02)], .010, 'skin', 5); k.rod((-.03, -.08 - l, z * 1.7 + .02), (-.055, -.17 - l, z * 1.8 + .03), .010, 'steel', .001, 5)
-k.path([(0, -.03, .05), (.01, -.14, .10), (-.01, -.23, .11)], .010, 'skin', 5); k.make('M_Hand')
-k = Kit(); k.rod((0, .02, 0), (0, -.55, 0), .080, 'dark2', .060, 10); k.make('M_Thigh')
-k = Kit(); k.ball((0, 0, 0), .062, 'dark2', sub=1); k.rod((0, 0, 0), (0, -.50, 0), .058, 'dark2', .044, 10); k.box((0, -.53, .07), (.11, .08, .30), 'black', .025); k.make('M_Shin')
+# ---------- 함정: 벌어진 이빨 둘이 X축을 경첩으로 다물린다 ----------
+k = Kit(); k.box((0, .022, 0), (.62, .03, .07), 'steel2', .008); k.cyl((0, .035, 0), .11, .02, 'rust', n=14); [k.cyl((s * .30, .045, 0), .035, .06, 'steel', n=10, axis='X') for s in (-1, 1)]
+k.path([(.30, .03, 0), (.38, .02, .05), (.44, .02, -.02), (.52, .02, .03)], .012, 'steel'); k.make('TrapBase')
+k = Kit(); arc = [(.29 * math.cos(a), 0, .29 * math.sin(a)) for a in np.linspace(0, math.pi, 13)]; k.path(arc, .016, 'steel')
+for i in range(1, 12): p = arc[i]; k.cyl((p[0] * .96, .045, p[2] * .96), .017, .08, 'steel', .001, n=5)
+k.make('TrapJaw')
 
 # ---------- 바깥: 병원 정면. 문은 z=0, 카메라는 +Z 쪽 ----------
 k = Kit(); k.box((0, 3.3, -.3), (15, 6.6, .4), 'brick', 0); rgb = np.random.default_rng(5)

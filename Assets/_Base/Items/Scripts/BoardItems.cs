@@ -30,7 +30,7 @@ namespace HaemulBibim.Board
         [SerializeField, Range(0, 100)] private int payCutPercent = 25;
         [SerializeField] private Vector2Int lotteryPrize = new Vector2Int(5, 30);
         [SerializeField] private int statGain = 3;
-        [SerializeField] private int challengePrize = 30, challengePenalty = 5;
+        [SerializeField] private int challengePrize = 30, challengePenalty = 20;
 
         private readonly Dictionary<ulong, List<BoardItemType>> bags = new Dictionary<ulong, List<BoardItemType>>();
         private readonly List<BoardItemType> myBag = new List<BoardItemType>();
@@ -118,6 +118,7 @@ namespace HaemulBibim.Board
                 case BoardItemType.PayCut: return !EffectsOf(target).PayCut;
                 case BoardItemType.Banana: return !EffectsOf(target).Banana;
                 case BoardItemType.GoldenPig: return !EffectsOf(user).GoldenPig;
+                case BoardItemType.GoldenDice: return !board.IsSpecialDice.Value;
                 default: return true;
             }
         }
@@ -138,8 +139,8 @@ namespace HaemulBibim.Board
         {
             ulong user = rpc.Receive.SenderClientId;
             List<BoardItemType> bag = BagOf(user);
-            // 가방이 그사이 바뀌었으면 엉뚱한 것을 쓰지 않는다.
-            if ((uint)slot >= (uint)bag.Count || bag[slot] != expected || !CanUse(expected, user, target)) return;
+            // 가방이 그사이 바뀌었으면 엉뚱한 것을 쓰지 않는다. 콜택시는 갈 곳이 필요해 따로 받는다.
+            if (expected == BoardItemType.Taxi || (uint)slot >= (uint)bag.Count || bag[slot] != expected || !CanUse(expected, user, target)) return;
 
             bool targeted = catalog[expected].targeted;
             if (targeted && (!TryGetPlayer(target, out BoardTurnPlayer rival) || !board.IsPlaying(rival))) return;
@@ -154,6 +155,16 @@ namespace HaemulBibim.Board
             }
 
             Apply(expected, user, target);
+        }
+
+        /// <summary>콜택시를 써서 고른 건물 칸으로 간다. 갈 수 없는 곳이면 아이템이 그대로 남는다.</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        public void UseTaxiRpc(int tile, RpcParams rpc = default)
+        {
+            ulong user = rpc.Receive.SenderClientId;
+            if (!CanUse(BoardItemType.Taxi, user, user) || !BagOf(user).Contains(BoardItemType.Taxi) || !board.TryTakeTaxi(user, tile)) return;
+            TryRemove(user, BoardItemType.Taxi);
+            Show(ItemMoment.Used, BoardItemType.Taxi, user, user);
         }
 
         // ---------- 효과 (서버) ----------
@@ -194,6 +205,7 @@ namespace HaemulBibim.Board
                 case BoardItemType.Vitamin: status.AddStat(user, StatType.Health, statGain); break;
                 case BoardItemType.Textbook: status.AddStat(user, StatType.Intelligence, statGain); break;
                 case BoardItemType.Reroll: board.Reroll(); break;
+                case BoardItemType.GoldenDice: board.GrantSpecialDice(); break;
                 case BoardItemType.Challenge: StartCoroutine(Challenge(user, target)); break;
             }
 

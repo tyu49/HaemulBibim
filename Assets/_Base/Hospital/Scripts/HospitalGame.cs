@@ -25,8 +25,8 @@ namespace HaemulBibim.Hospital
         /// <summary>인트로 길이. 방장도 이만큼 기다렸다가 시간을 잰다.</summary>
         public const float IntroSeconds = 6f;
         private const float ViewDelay = 0.12f, SendInterval = 0.05f, RunPace = HospitalRules.WalkSpeed * 1.25f;
-        private const float RunHeard = 13f, LockerHeard = 10f;
-        private static readonly Color RunColor = new(1f, 0.55f, 0.3f), FuseColor = new(1f, 0.85f, 0.35f);
+        private const float RunHeard = 13f, LockerHeard = 10f, StrikeMemory = 0.25f, Grip = 45f;
+        private static readonly Color RunColor = new(1f, 0.55f, 0.3f), FuseColor = new(1f, 0.85f, 0.35f), HelpColor = new(0.45f, 1f, 0.75f), TrapColor = new(1f, 0.2f, 0.12f);
 
         [Header("혼자 테스트")]
         [SerializeField] private bool startAlone = true;
@@ -43,7 +43,7 @@ namespace HaemulBibim.Hospital
         [SerializeField] private Light[] flashlight;
         [SerializeField] private HospitalMonster monster;
         [SerializeField] private HospitalPatient[] patients;
-        [SerializeField] private Transform[] fuses, lockerDoors;
+        [SerializeField] private Transform[] fuses, lockerDoors, traps;
         [Tooltip("출구마다 문짝 둘")]
         [SerializeField] private Transform[] exitLeaves;
         [Tooltip("출구마다 넷. 퓨즈 수만큼만 쓴다.")]
@@ -58,7 +58,7 @@ namespace HaemulBibim.Hospital
         [Tooltip("그 자리에서 나는 소리")]
         [SerializeField] private AudioSource[] voices;
         [SerializeField] private AudioClip[] stepSounds;
-        [SerializeField] private AudioClip fuseSound, powerSound, lockerSound, clickSound, buzzSound, alertSound, caughtSound, heartSound, doorSound, thunderSound, throwSound, escapeSound, failSound;
+        [SerializeField] private AudioClip fuseSound, powerSound, lockerSound, clickSound, buzzSound, alertSound, caughtSound, heartSound, doorSound, thunderSound, throwSound, escapeSound, failSound, slamSound, trapSound, helpSound;
 
         private readonly List<(float time, HospitalSnapshot state)> received = new();
         private readonly List<HospitalBot> bots = new();
@@ -66,18 +66,20 @@ namespace HaemulBibim.Hospital
         private HospitalRules rules;
         private HospitalPlayer[] players;
         private HospitalSnapshot now;
-        private Vector2 me, stepFrom;
+        private Vector2 me, stepFrom, velocity;
         private float[] flashPower, tubePower;
-        private float yaw, pitch, stamina = 1f, bob, sent, nextBeat, chaseVolume, ambienceVolume, danger, shake, drift, flicker = 1f, glare = 1f, stoop;
-        private float lungeUntil, lungeReady, nextAlert, playedFor;
+        private float yaw, pitch, stamina = 1f, bob, sent, nextBeat, chaseVolume, ambienceVolume, danger, shake, drift, flicker = 1f, glare = 1f, stoop, fallen;
+        private float swingUntil, swingReady, strikeWanted = -1f, nextAlert, playedFor;
         private int seat, viewSeat, monsterSeat, nextVoice, busy;
-        private bool isOnline, isPlaying, isLit = true, isSpent, isRunning, canRestart, isFinished, isAngry, isScared, hasPower;
+        private bool isOnline, isPlaying, isLit = true, isSpent, isRunning, canRestart, isFinished, isAngry, isScared, hasPower, isHelping, isFilming;
+        private int grabbed = -1;
 
-        /// <summary>내 위치, 바라보는 방향(좌우, 위아래), 손전등</summary>
-        public event Action<Vector2, float, float, bool> Moved;
+        /// <summary>내 위치, 바라보는 방향(좌우, 위아래), 손전등, 일으키는 중</summary>
+        public event Action<Vector2, float, float, bool, bool> Moved;
         /// <summary>E. 사람은 숨거나 나오고, 괴물은 사물함을 연다.</summary>
         public event Action UsePressed;
-        public event Action LungePressed;
+        public event Action SwingPressed;
+        public event Action TrapPressed;
         public event Action ResultShown;
 
         public HospitalRules Rules => rules;
@@ -153,6 +155,7 @@ namespace HaemulBibim.Hospital
             // 꺼진 부모 밑에서는 캐릭터가 깨어나지 않으므로 잠깐 켜고 옷을 입힌다.
             inside.SetActive(true);
             outside.SetActive(true);
+            foreach (Transform trap in traps) trap.gameObject.SetActive(false);
             var colors = new Color?[players.Length];
             for (int i = 0; i < patients.Length; i++)
             {
@@ -171,6 +174,7 @@ namespace HaemulBibim.Hospital
             yaw = now.People[seat].Yaw;
             hud.Setup(view, rules.Fuses.Count, colors);
             for (int i = 0; i < players.Length; i++) if (i != monsterSeat) hud.SetPerson(i, now.People[i]);
+            monster.Dress(players[monsterSeat].Look);
             monster.SetFirstPerson(IsMonster);
             StartCoroutine(PlayIntro());
         }
@@ -208,12 +212,13 @@ namespace HaemulBibim.Hospital
 
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             playedFor += dt;
-            if (now.People[seat].State == PersonState.Active) Control(dt);
+            isHelping = false;
+            if (now.People[seat].State is PersonState.Active or PersonState.Down) Control(dt);
             else FreeCursor();
             if (isOnline) Take(Playback());
             else
             {
-                rules.Report(seat, me, yaw, pitch, isLit);
+                rules.Report(seat, me, yaw, pitch, isLit, isHelping);
                 foreach (HospitalBot bot in bots) bot.Think(dt);
                 rules.Step(dt);
                 Take(HospitalSnapshot.From(rules));
@@ -256,19 +261,26 @@ namespace HaemulBibim.Hospital
                 }
                 wish = new Vector2((keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f), (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f)).normalized;
                 wantsRun = keyboard.leftShiftKey.isPressed && wish.y > 0f;
-                if (keyboard.fKey.wasPressedThisFrame && !IsMonster && mine.Locker < 0)
+                if (keyboard.fKey.wasPressedThisFrame && !IsMonster && mine.Locker < 0 && mine.State == PersonState.Active)
                 {
                     isLit = !isLit;
                     effects.PlayOneShot(clickSound);
                 }
-                if (keyboard.eKey.wasPressedThisFrame)
+                isHelping = keyboard.eKey.isPressed && HurtNear() >= 0;
+                if (keyboard.eKey.wasPressedThisFrame && !isHelping)
                 {
                     if (isOnline) UsePressed?.Invoke();
                     else rules.Use(seat);
                 }
-                if (IsMonster && mouse?.leftButton.wasPressedThisFrame == true) Pounce();
+                if (IsMonster && mouse != null)
+                {
+                    // 조금 일찍 눌러도 놓치지 않고 휘두른다.
+                    if (mouse.leftButton.wasPressedThisFrame) strikeWanted = Time.time + StrikeMemory;
+                    if (mouse.rightButton.wasPressedThisFrame) PlaceTrap();
+                }
             }
 
+            if (IsMonster && Time.time < strikeWanted) Strike();
             if (IsMonster) MoveMonster(wish, dt);
             else MovePerson(wish, wantsRun, mine, dt);
 
@@ -280,46 +292,87 @@ namespace HaemulBibim.Hospital
             sent += dt;
             if (!isOnline || sent < SendInterval) return;
             sent = 0f;
-            Moved?.Invoke(me, yaw, pitch, isLit);
+            Moved?.Invoke(me, yaw, pitch, isLit, isHelping);
         }
 
         private void MovePerson(Vector2 wish, bool wantsRun, in HospitalPose mine, float dt)
         {
-            isRunning = wantsRun && !isSpent && mine.Locker < 0;
+            bool isDown = mine.State == PersonState.Down, isStuck = mine.Locker >= 0 || mine.BindLeft > 0f || isHelping || isScared;
+            isRunning = wantsRun && !isSpent && !isStuck && !isDown;
             stamina = Mathf.Clamp01(stamina + (isRunning ? -dt / HospitalRules.StaminaSeconds : dt * HospitalRules.StaminaRecovery / HospitalRules.StaminaSeconds));
             if (stamina <= 0f) isSpent = true;
             else if (isSpent && stamina * HospitalRules.StaminaSeconds >= HospitalRules.StaminaNeeded) isSpent = false;
-            if (mine.Locker < 0) Walk(wish, isRunning ? HospitalRules.RunSpeed : HospitalRules.WalkSpeed, dt);
-            hud.SetStamina(stamina, isSpent);
-            hud.SetUse(mine.Locker >= 0 || HospitalRules.NearestLocker(plan, me) >= 0, false, mine.Locker >= 0);
+            Walk(isStuck ? Vector2.zero : wish, isDown ? HospitalRules.CrawlSpeed : isRunning ? HospitalRules.RunSpeed : HospitalRules.WalkSpeed, dt);
+            hud.SetStamina(isDown ? 1f : stamina, isSpent);
+
+            int hurt = HurtNear();
+            if (isDown) hud.SetUse(mine.Help > 0f ? UseHint.Helped : UseHint.None, mine.Help);
+            else if (mine.BindLeft > 0f) hud.SetUse(UseHint.Bound, mine.BindLeft / HospitalRules.BindSeconds);
+            else if (hurt >= 0) hud.SetUse(UseHint.Help, now.People[hurt].Help);
+            else if (mine.Locker >= 0) hud.SetUse(UseHint.Leave);
+            else hud.SetUse(HospitalRules.NearestLocker(plan, me) >= 0 ? UseHint.Hide : UseHint.None);
         }
 
+        /// <summary>곁에 쓰러져 있어 일으켜 줄 수 있는 사람. 없으면 -1이다.</summary>
+        private int HurtNear()
+        {
+            HospitalPose mine = now.People[seat];
+            if (IsMonster || mine.State != PersonState.Active || mine.Locker >= 0 || mine.BindLeft > 0f) return -1;
+            int best = -1;
+            float least = HospitalRules.HelpDistance;
+            for (int i = 0; i < now.People.Length; i++)
+            {
+                float distance = Vector2.Distance(me, now.People[i].Position);
+                if (now.People[i].State != PersonState.Down || distance >= least || !plan.CanSee(me, now.People[i].Position)) continue;
+                least = distance;
+                best = i;
+            }
+            return best;
+        }
+
+        // 휘두르는 동안에도 걸음과 시선은 자유롭고, 몸이 앞으로 실린다. 방장의 답을 기다리지 않고 바로 움직인다.
         private void MoveMonster(Vector2 wish, float dt)
         {
-            // 덮치기는 방장의 답을 기다리지 않고 바로 움직인다.
-            bool isLunging = Time.time < lungeUntil;
-            bool isTired = !isLunging && (now.Body is MonsterBody.Tired or MonsterBody.Lunge || Time.time < lungeUntil + 0.4f);
-            if (isLunging) me = plan.Move(me, HospitalRules.Facing(yaw) * (HospitalRules.LungeSpeed * dt), HospitalRules.BodyRadius);
-            else if (now.Body == MonsterBody.Held) me = Vector2.MoveTowards(me, now.People[seat].Position, dt * 3f);
-            else Walk(wish, (isTired ? HospitalRules.TiredSpeed : rules.MonsterSpeed) * HospitalRules.DoorFactor(plan, me), dt);
-            hud.SetClaw(1f - Mathf.Clamp01(Mathf.Max(now.LungeWait, lungeReady - Time.time) / HospitalRules.LungeCooldown));
-            hud.SetUse(now.Body == MonsterBody.Free && HospitalRules.NearestLocker(plan, me) >= 0, true, false);
+            bool isSwinging = Time.time < swingUntil;
+            bool isTired = !isSwinging && (now.Body is MonsterBody.Tired or MonsterBody.Swing || Time.time < swingUntil + 0.4f);
+            if (now.Body == MonsterBody.Held || isScared)
+            {
+                velocity = Vector2.zero;
+                if (!isScared) me = Vector2.MoveTowards(me, now.People[seat].Position, dt * 3f);
+            }
+            else if (isSwinging) Walk(Vector2.ClampMagnitude(wish + Vector2.up * 0.6f, 1f), HospitalRules.SwingSpeed, dt);
+            else Walk(wish, isTired ? HospitalRules.TiredSpeed : rules.MonsterSpeed, dt);
+            hud.SetClaw(1f - Mathf.Clamp01((swingReady - Time.time) / (HospitalRules.SwingSeconds + HospitalRules.TiredSeconds)));
+            hud.SetTrap(now.Traps.Length >= HospitalRules.MaxTraps ? -1f : now.TrapWait);
+            hud.SetUse(now.Body == MonsterBody.Free && HospitalRules.NearestLocker(plan, me) >= 0 ? UseHint.Search : UseHint.None);
         }
 
+        // 0.1초쯤에 제 빠르기가 되어, 바로 반응하면서도 뚝뚝 끊기지 않는다.
         private void Walk(Vector2 wish, float speed, float dt)
         {
-            if (wish == Vector2.zero) return;
             Vector2 ahead = HospitalRules.Facing(yaw), side = new(ahead.y, -ahead.x);
-            me = plan.Move(me, (ahead * wish.y + side * wish.x) * (speed * dt), HospitalRules.BodyRadius);
+            velocity = Vector2.MoveTowards(velocity, (ahead * wish.y + side * wish.x) * speed, Grip * dt);
+            me = plan.Move(me, velocity * dt, HospitalRules.BodyRadius);
         }
 
-        private void Pounce()
+        private void Strike()
         {
-            if (now.Body != MonsterBody.Free || now.LungeWait > 0f || Time.time < lungeReady) return;
-            lungeUntil = Time.time + HospitalRules.LungeSeconds;
-            lungeReady = Time.time + HospitalRules.LungeCooldown;
-            if (isOnline) LungePressed?.Invoke();
-            else rules.Lunge();
+            if (now.Body is MonsterBody.Held or MonsterBody.Swing || Time.time < swingReady) return;
+            strikeWanted = -1f;
+            swingUntil = Time.time + HospitalRules.SwingSeconds;
+            swingReady = swingUntil + HospitalRules.TiredSeconds;
+            shake = Mathf.Max(shake, 0.25f);
+            monster.Play(MonsterAct.Swing);
+            effects.PlayOneShot(throwSound);
+            if (isOnline) SwingPressed?.Invoke();
+            else rules.Swing();
+        }
+
+        private void PlaceTrap()
+        {
+            if (now.Body is MonsterBody.Held or MonsterBody.Swing || now.TrapWait > 0f || now.Traps.Length >= HospitalRules.MaxTraps) return;
+            if (isOnline) TrapPressed?.Invoke();
+            else rules.SetTrap();
         }
 
         // 새 상황을 받아들이면서 바뀐 것에 소리와 연출을 붙인다.
@@ -345,6 +398,12 @@ namespace HaemulBibim.Hospital
                     }
                 }
                 if (person.State == PersonState.Escaped && was.State != PersonState.Escaped) StartCoroutine(PlayLeave(i));
+                if (person.State == PersonState.Active && was.State == PersonState.Down)
+                {
+                    // 일으켜졌다.
+                    if (i == viewSeat) hud.Flash(HelpFlash, 0.8f);
+                    if (!ViewsMonster) effects.PlayOneShot(fuseSound, 0.6f);
+                }
             }
             if (next.Collected != before.Collected)
             {
@@ -364,7 +423,7 @@ namespace HaemulBibim.Hospital
             if (IsMonster && isPlaying)
             {
                 float left = HospitalRules.HeadStart(players.Length) - playedFor;
-                hud.SetCountdown(now.Body == MonsterBody.Held && now.LungeWait <= 0f ? left : 0f);
+                hud.SetCountdown(now.Body == MonsterBody.Held ? left : 0f);
             }
 
             bool wasAngry = isAngry;
@@ -404,18 +463,40 @@ namespace HaemulBibim.Hospital
         {
             if (!isPlaying) return;
             if (what == HospitalNoise.Search) StartCoroutine(SwingLocker(lockerDoors[NearestDoor(where)]));
-            if (what is HospitalNoise.Search or HospitalNoise.Lunge)
+            // 내가 휘두른 것은 누른 순간 이미 보여 주었다.
+            bool isMine = who == seat && what == HospitalNoise.Swing;
+            if (who == monsterSeat && !isMine) monster.Play(what == HospitalNoise.Search ? MonsterAct.Search : what == HospitalNoise.SetTrap ? MonsterAct.Trap : MonsterAct.Swing);
+            AudioClip clip = what switch
             {
-                AudioClip clip = what == HospitalNoise.Search ? lockerSound : throwSound;
+                HospitalNoise.Search => lockerSound, HospitalNoise.Swing => throwSound, HospitalNoise.SetTrap => clickSound, HospitalNoise.Trapped => trapSound, HospitalNoise.Help => helpSound, _ => null
+            };
+            if (clip != null && !isMine)
+            {
                 if (who == viewSeat) effects.PlayOneShot(clip);
                 else Say(clip, where, 1f);
-                return;
+            }
+            if (what == HospitalNoise.Trapped)
+            {
+                if (who == viewSeat)
+                {
+                    shake = 1f;
+                    hud.Flash(BloodFlash, 0.4f);
+                }
+                else if (ViewsMonster) effects.PlayOneShot(trapSound, 0.6f);
             }
             if (!ViewsMonster) return;
             // 괴물은 벽 너머의 소리를 눈으로 본다.
             float distance = Vector2.Distance(where, now.People[monsterSeat].Position);
-            if (what != HospitalNoise.Fuse && distance > (what == HospitalNoise.Run ? RunHeard : LockerHeard)) return;
-            hud.Ripple(new Vector3(where.x, 1f, where.y), what == HospitalNoise.Fuse ? 1.1f : 0.65f, what == HospitalNoise.Fuse ? FuseColor : RunColor);
+            (float range, float size, Color tint) = what switch
+            {
+                HospitalNoise.Fuse => (99f, 1.1f, FuseColor),
+                HospitalNoise.Trapped => (99f, 1.4f, TrapColor),
+                HospitalNoise.Help => (HospitalRules.HelpHeard, 0.9f, HelpColor),
+                HospitalNoise.Run => (RunHeard, 0.65f, RunColor),
+                HospitalNoise.Locker => (LockerHeard, 0.65f, RunColor),
+                _ => (0f, 0f, Color.clear)
+            };
+            if (distance < range) hud.Ripple(new Vector3(where.x, 1f, where.y), size, tint);
         }
 
         private int NearestDoor(Vector2 where)
@@ -461,7 +542,7 @@ namespace HaemulBibim.Hospital
             }
         }
 
-        // 전기가 돌아온 순간 괴물의 전구가 터질 듯 깜빡이고, 그동안 괴물은 굳어 있다.
+        // 전기가 돌아온 순간 괴물은 눈이 부셔 얼굴을 가리고, 그동안 움직이지 못한다.
         private IEnumerator Surge()
         {
             if (ViewsMonster)
@@ -469,6 +550,7 @@ namespace HaemulBibim.Hospital
                 hud.Flash(Color.white, 0.9f);
                 shake = 1f;
             }
+            monster.Play(MonsterAct.Dazed);
             float end = Time.time + HospitalRules.SurgeSeconds(players.Length);
             while (Time.time < end && isPlaying)
             {
@@ -480,12 +562,12 @@ namespace HaemulBibim.Hospital
 
         // ---------- 화면 ----------
 
-        private Vector2 ViewPosition => viewSeat == seat && now.People[seat].State == PersonState.Active && now.People[seat].Locker < 0 ? me : now.People[viewSeat].Position;
+        private Vector2 ViewPosition => viewSeat == seat && now.People[seat].State is PersonState.Active or PersonState.Down && now.People[seat].Locker < 0 ? me : now.People[viewSeat].Position;
 
         private void Present(float dt)
         {
             HospitalPose viewed = now.People[viewSeat], hunter = now.People[monsterSeat];
-            bool isLocal = viewSeat == seat && viewed.State == PersonState.Active, isHidden = viewed.Locker >= 0;
+            bool isLocal = viewSeat == seat && viewed.State != PersonState.Escaped, isHidden = viewed.Locker >= 0;
             Vector2 at = ViewPosition;
             float lookYaw = isLocal ? yaw : viewed.Yaw, lookPitch = isLocal ? pitch : viewed.Pitch;
             Vector2 lair = ViewsMonster ? at : hunter.Position;
@@ -493,25 +575,45 @@ namespace HaemulBibim.Hospital
             bool isSeen = plan.CanSee(at, lair);
 
             if (!isScared) MoveEye(at, lookYaw, lookPitch, isHidden, dt);
-            LightFlash(isLocal ? isLit : viewed.IsLit, isHidden, distance, dt);
+            // 쓰러지면 손전등이 바닥에 떨어져 앞을 희미하게 비춘다.
+            LightFlash(viewed.State == PersonState.Down || ((isLocal ? isLit : viewed.IsLit) && viewed.State == PersonState.Active), isHidden, distance, dt);
 
             bool isNearDoor = false;
             foreach (Vector2 door in plan.Doorways) isNearDoor |= (door - lair).sqrMagnitude < 1.5f;
-            bool isReaching = now.Body == MonsterBody.Lunge || (IsMonster && Time.time < lungeUntil);
             // 자기 팔이 눈에 파묻히지 않게 조금 앞에 둔다.
-            if (ViewsMonster) lair += HospitalRules.Facing(lookYaw) * 0.2f;
-            if (!isScared) monster.Show(lair, ViewsMonster ? lookYaw : hunter.Yaw, isAngry, isReaching, isNearDoor, !isSeen);
-            if (ViewsMonster) monster.AimLamp(view.transform, glare);
+            if (ViewsMonster) lair += HospitalRules.Facing(lookYaw) * 0.12f;
+            if (!isScared && grabbed < 0) monster.Show(lair, ViewsMonster ? lookYaw : hunter.Yaw, isAngry, isNearDoor, !isSeen);
+            if (ViewsMonster && !isFilming) monster.AimLamp(view.transform, glare);
             for (int i = 0; i < now.People.Length; i++)
             {
                 HospitalPose person = now.People[i];
-                bool isShown = i != monsterSeat && i != viewSeat && person.State == PersonState.Active && person.Locker < 0 && Vector2.Distance(person.Position, at) > 0.6f;      // 겹치면 화면을 가린다
+                if (i == grabbed) continue;
+                bool isShown = i != monsterSeat && i != viewSeat && person.State is PersonState.Active or PersonState.Down && person.Locker < 0 && (person.State == PersonState.Down || Vector2.Distance(person.Position, at) > 0.6f);      // 겹치면 화면을 가린다
                 float weak = Mathf.PerlinNoise(Time.time * 14f, i * 7f) < Mathf.InverseLerp(8f, 2.5f, Vector2.Distance(person.Position, lair)) * 0.62f ? 0.12f : 1f;
-                patients[i].Show(person, isShown, weak, stepSounds, dt);
+                patients[i].Show(person, isShown, ViewsMonster && person.SeenLeft > 0f, weak, stepSounds, dt);
             }
             LightTubes(lair);
+            ShowTraps(dt);
             for (int i = 0; i < rules.Fuses.Count; i++) fuses[i].localRotation = Quaternion.Euler(18f, Time.time * 70f, 0f);
             Listen(distance, isSeen, dt);
+        }
+
+        // 놓인 함정은 벌어져 있고, 걸리면 이빨이 다물린다.
+        private void ShowTraps(float dt)
+        {
+            for (int i = 0; i < traps.Length; i++)
+            {
+                bool isSet = i < now.Traps.Length;
+                if (traps[i].gameObject.activeSelf != isSet) traps[i].gameObject.SetActive(isSet);
+                if (!isSet) continue;
+                HospitalTrap trap = now.Traps[i];
+                traps[i].position = new Vector3(trap.Position.x, 0f, trap.Position.y);
+                for (int side = 0; side < 2; side++)
+                {
+                    Transform jaw = traps[i].GetChild(side + 1);
+                    jaw.localRotation = Quaternion.RotateTowards(jaw.localRotation, Quaternion.Euler(trap.State == TrapState.Armed ? 0f : -78f, side * 180f, 0f), dt * 900f);
+                }
+            }
         }
 
         // 발소리와 고개 흔들림은 실제로 걸은 거리에 맞춘다.
@@ -524,22 +626,36 @@ namespace HaemulBibim.Hospital
             {
                 float before = bob;
                 bob += walked / (ViewsMonster ? 1.6f : isFast ? 1.45f : 1.05f);
-                if ((int)bob != (int)before && !ViewsMonster) effects.PlayOneShot(stepSounds[(int)bob % stepSounds.Length], isFast ? 0.75f : 0.32f);
+                if ((int)bob != (int)before && !ViewsMonster && fallen < 0.5f) effects.PlayOneShot(stepSounds[(int)bob % stepSounds.Length], isFast ? 0.75f : 0.32f);
             }
             shake = Mathf.MoveTowards(shake, 0f, dt * 0.9f);
-            stoop = Mathf.MoveTowards(stoop, ViewsMonster && HospitalRules.DoorFactor(plan, at) < 1f ? 1f : 0f, dt * 5f);
-            float height = ViewsMonster ? HospitalRules.MonsterEyeHeight - stoop * 0.32f : HospitalRules.EyeHeight;
+            bool isNearDoor = false, isDown = now.People[viewSeat].State == PersonState.Down;
+            foreach (Vector2 door in plan.Doorways) isNearDoor |= (door - at).sqrMagnitude < 0.45f;
+            stoop = Mathf.MoveTowards(stoop, ViewsMonster && isNearDoor ? 1f : 0f, dt * 5f);
+            // 쓰러지면 바닥에서 올려다보고, 일으켜지는 만큼 눈이 올라온다.
+            fallen = Mathf.MoveTowards(fallen, isDown ? 1f - now.People[viewSeat].Help * 0.6f : 0f, dt * 2.2f);
+            float height = ViewsMonster ? HospitalRules.MonsterEyeHeight - stoop * 0.22f : Mathf.Lerp(HospitalRules.EyeHeight, 0.42f, fallen);
             float lift = isHidden ? 0f : (Mathf.Abs(Mathf.Sin(bob * Mathf.PI)) * 0.055f - 0.025f) * (ViewsMonster ? 1.7f : 1f), breath = Mathf.Sin(Time.time * 1.7f) * 0.008f;
             Vector3 jitter = Random.insideUnitSphere * (shake * 0.05f);
             view.transform.SetPositionAndRotation(new Vector3(at.x, height + lift + breath, at.y) + jitter,
-                Quaternion.Euler(lookPitch + stoop * 6f + shake * Random.Range(-1.5f, 1.5f), lookYaw, Mathf.Sin(bob * Mathf.PI) * (ViewsMonster ? 1.6f : 0.6f)));
-            bool isLunging = ViewsMonster && (now.Body == MonsterBody.Lunge || Time.time < lungeUntil);
-            view.fieldOfView = Mathf.Lerp(view.fieldOfView, isLunging ? 92f : ViewsMonster ? 74f : isAngry ? 76f : isFast ? 73f : 68f, dt * (isLunging ? 14f : 5f));
+                Quaternion.Euler(lookPitch + stoop * 6f + shake * Random.Range(-1.5f, 1.5f), lookYaw, Mathf.Sin(bob * Mathf.PI) * (ViewsMonster ? 1.1f : fallen > 0.5f ? 5f : 0.6f) + fallen * 7f));
+            bool isSwinging = ViewsMonster && (now.Body == MonsterBody.Swing || Time.time < swingUntil);
+            view.fieldOfView = Mathf.Lerp(view.fieldOfView, isSwinging ? 86f : ViewsMonster ? 78f : isAngry ? 76f : isFast ? 73f : 68f, dt * (isSwinging ? 12f : 5f));
         }
 
         // 괴물이 가까우면 손전등이 죽어 간다.
         private void LightFlash(bool isOn, bool isHidden, float distance, float dt)
         {
+            if (isFilming)
+            {
+                // 처형 장면은 카메라 쪽에서 은은하게 비춘다.
+                for (int i = 0; i < flashlight.Length; i++)
+                {
+                    flashlight[i].intensity = flashPower[i] * (i == 0 ? 0.4f : 2f);
+                    flashlight[i].transform.SetPositionAndRotation(view.transform.TransformPoint(0.5f, 0.5f, 0f), view.transform.rotation);
+                }
+                return;
+            }
             isOn &= !isHidden && !ViewsMonster;
             float weak = Mathf.InverseLerp(8f, 2.5f, distance), target = Mathf.PerlinNoise(Time.time * 14f, 7f) < weak * 0.62f ? 0.12f : 1f;
             if (flicker > 0.6f && target < 0.5f && isOn) effects.PlayOneShot(buzzSound, 0.25f);
@@ -548,7 +664,7 @@ namespace HaemulBibim.Hospital
             for (int i = 0; i < flashlight.Length; i++)
             {
                 // 사물함 안에서는 문살만 겨우 보인다.
-                flashlight[i].intensity = isOn ? flashPower[i] * flicker * glare : isHidden && i == 1 ? flashPower[i] * 0.05f : 0f;
+                flashlight[i].intensity = isOn ? flashPower[i] * flicker * glare * Mathf.Lerp(1f, 0.45f, fallen) : isHidden && i == 1 ? flashPower[i] * 0.05f : 0f;
                 Transform beam = flashlight[i].transform;
                 beam.SetPositionAndRotation(view.transform.TransformPoint(0.16f, -0.18f, 0.05f), Quaternion.Slerp(beam.rotation, view.transform.rotation, dt > 0f ? 1f - Mathf.Exp(-dt * 13f) : 1f));
             }
@@ -563,7 +679,7 @@ namespace HaemulBibim.Hospital
             while (clear < 6f && plan.CanSee(from, from + new Vector2(way.x, way.z) * clear)) clear += 0.5f;
             for (int i = 0; i < now.People.Length; i++)
             {
-                if (i == viewSeat || now.People[i].State != PersonState.Active || now.People[i].Locker >= 0) continue;
+                if (i == viewSeat || now.People[i].State is not (PersonState.Active or PersonState.Down) || now.People[i].Locker >= 0) continue;
                 Vector2 to = now.People[i].Position - from;
                 if (Vector2.Angle(new Vector2(way.x, way.z), to) < 28f) clear = Mathf.Min(clear, Mathf.Max(to.magnitude, 2f));
             }
@@ -592,6 +708,7 @@ namespace HaemulBibim.Hospital
             ambience.volume = Mathf.MoveTowards(ambience.volume, isChased ? ambienceVolume * 0.35f : ambienceVolume, dt * 0.4f);
             if (ViewsMonster) return;
             float near = Mathf.InverseLerp(13f, 2f, distance) * (isSeen ? 1f : 0.8f);
+            if (now.People[viewSeat].State == PersonState.Down) near = Mathf.Max(near, 0.45f);
             danger = Mathf.MoveTowards(danger, isChased && isSeen ? Mathf.Max(0.7f, near) : near, dt * 1.2f);
             float beat = Mathf.Repeat(Time.time - nextBeat, 10f);
             hud.SetDanger((now.People[viewSeat].Locker >= 0 ? 0.55f : 1f) * danger * (0.55f + 0.45f * Mathf.Exp(-Mathf.Max(0f, beat > 5f ? 1f : beat) * 5f)));

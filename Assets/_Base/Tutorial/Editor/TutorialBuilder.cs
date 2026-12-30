@@ -65,10 +65,10 @@ namespace HaemulBibim.Tutorial.EditorTools
                 Guide("폭탄 돌리기", "폭탄이 터지기 전에 남에게 넘기고 살아남게!\n달리면 금세 지치니 힘을 아껴 쓰게.", Pick("Guide_Bomb", "Assets/_Member/tyu/Textures/MiniGame/MiniGame_BombTag.jpg"), ("W A S D", "이동"), ("Shift", "달리기"), ("Space", "넘기기")),
                 Guide("5초 감각", "마음속으로 5초를 세고 누르게.\n5초에서 가장 멀어진 사람부터 떨어진다네!", Pick("Guide_Five", "Assets/_Member/tyu/Textures/MiniGame/MiniGame_FiveTimer.jpg"), ("Space", "준비, 멈추기")),
                 Guide("칼퇴근 대작전", "부장님 눈을 피해 버튼을 다섯 번 누르면 퇴근일세!\n누르는 소리에 부장님이 달려온다네.", Pick("Guide_Office", Base + "OfficeEscape/UI/Roulette.png"), ("W A S D", "이동"), ("Space", "버튼 누르기")),
-                Guide("멧돼지 라이딩", "멧돼지를 몰아 제일 먼저 결승선을 넘게!\n가까운 상대는 채찍으로 때려 주면 된다네.", Pick("Guide_Boar", Base + "BoarRace/UI/Roulette.png"), ("← →", "피하기"), ("Space", "채찍")),
+                Guide("멧돼지 라이딩", "멧돼지를 몰아 제일 먼저 결승선을 넘게!\n채찍은 상대를 때리고, 야생 멧돼지에겐 올라탄다네.", Pick("Guide_Boar", Base + "BoarRace/UI/Roulette.png"), ("← →", "피하기"), ("Space", "채찍")),
                 Guide("경마장", "이길 것 같은 후보를 적어서 내게.\n맞히면 돈을 벌고, 틀리면 잃는다네!", Pick("Guide_Horse", Base + "ArmWrestle/UI/Entry.png"), ("키보드", "후보 적기")),
                 Guide("몰래 춤추기", "선생님이 칠판을 볼 때 춤춰서 게이지를 채우게.\n돌아보면 얼른 앉아야 하네!", Pick("Guide_School", Base + "ArmWrestle/UI/Entry.png"), ("Space", "누르는 동안 춤추기")),
-                Guide("폐병원 탈출", "퓨즈를 모두 찾아 불을 켜고 출구로 달아나게.\n한 명은 괴물일세. 뛰는 소리는 괴물에게 들린다네!", Pick("Guide_Hospital", Base + "Hospital/UI/Entry.png"), ("Shift", "달리기"), ("E", "숨기, 뒤지기"), ("F", "손전등"), ("좌클릭", "괴물: 덮치기")),
+                Guide("폐병원 탈출", "퓨즈를 모두 찾아 불을 켜고 출구로 달아나게.\n한 명은 괴물일세. 잡혀 쓰러진 사람은 E로 구해 주게!", Pick("Guide_Hospital", Base + "Hospital/UI/Entry.png"), ("Shift", "달리기"), ("E", "숨기"), ("좌클릭", "공격"), ("우클릭", "함정")),
                 Guide("건강걷기", "쫓아오는 무리를 피해 전망대까지 달리게!\n모퉁이에서는 화살표 방향을 누르면 된다네.", Pick("Guide_Walk", Base + "HealthWalk/UI/Entry.png"), ("← →", "줄 바꾸기"), ("↑", "뛰기"), ("↓", "미끄러지기"))
             };
             EditorUtility.SetDirty(assets);

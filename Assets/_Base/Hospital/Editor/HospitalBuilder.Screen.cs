@@ -44,20 +44,21 @@ namespace HaemulBibim.Hospital.EditorTools
             for (int i = 0; i < 4; i++) fuses[i] = Picture("Fuse_" + (i + 1), row, Icon("Fuse"), Middle, Vector2.zero, new Vector2(40f, 56f));
             Image exit = Picture("Exit", row, Icon("Exit"), Middle, Vector2.zero, Vector2.one * 60f);
 
-            // 왼쪽 위: 사람들과 남은 목숨
+            // 왼쪽 위: 사람들. 다치면 쓰러진 그림이 되고, 구해지는 만큼 둘레가 찬다
             var rows = new RectTransform[4];
             var faces = new Image[4];
-            var hearts = new Image[12];
+            var helpRings = new Image[4];
             for (int i = 0; i < 4; i++)
             {
                 rows[i] = Rect("Person_" + (i + 1), play, TopLeft, new Vector2(140f, -58f), new Vector2(200f, 60f));
                 faces[i] = Picture("Face", rows[i], Icon("Person"), Middle, new Vector2(-72f, 0f), Vector2.one * 52f);
-                for (int k = 0; k < 3; k++) hearts[i * 3 + k] = Picture("Heart_" + (k + 1), rows[i], Icon("Heart"), Middle, new Vector2(-18f + k * 42f, 0f), Vector2.one * 34f, new Color(1f, 0.33f, 0.36f));
+                helpRings[i] = Radial("Help", rows[i], new Vector2(-72f, 0f), 66f);
             }
 
             // 가운데 아래: 숨기·뒤지기, 스태미나, 덮치기
             RectTransform use = Rect("Use", play, Bottom, new Vector2(0f, 250f), new Vector2(240f, 110f));
-            Key(use, "E", new Vector2(-54f, 0f), 84f);
+            Image useKey = Key(use, "E", new Vector2(-64f, 0f), 84f);
+            Image useRing = Radial("Ring", use, new Vector2(52f, 0f), 130f);
             Image useIcon = Picture("Icon", use, Icon("Hide"), Middle, new Vector2(52f, 0f), Vector2.one * 92f);
             RectTransform stamina = Rect("Stamina", play, Bottom, new Vector2(0f, 74f), new Vector2(420f, 40f));
             Pill("Back", stamina, new Vector2(20f, 0f), new Vector2(360f, 18f), new Color(0f, 0f, 0f, 0.6f));
@@ -65,15 +66,21 @@ namespace HaemulBibim.Hospital.EditorTools
             fill.type = Image.Type.Filled;
             fill.fillMethod = Image.FillMethod.Horizontal;
             Picture("Icon", stamina, Icon("Stamina"), Middle, new Vector2(-190f, 0f), Vector2.one * 44f);
-            RectTransform claw = Rect("Claw", play, Bottom, new Vector2(0f, 104f), Vector2.one * 130f);
+            RectTransform claw = Rect("Claw", play, Bottom, new Vector2(-80f, 104f), Vector2.one * 130f);
             Picture("Back", claw, Icon("Claw"), Middle, Vector2.zero, Vector2.one * 118f, new Color(1f, 1f, 1f, 0.18f));
             Image clawFill = Picture("Fill", claw, Icon("Claw"), Middle, Vector2.zero, Vector2.one * 118f);
             clawFill.type = Image.Type.Filled;
             clawFill.fillMethod = Image.FillMethod.Vertical;
+            RectTransform trap = Rect("Trap", play, Bottom, new Vector2(80f, 104f), Vector2.one * 130f);
+            Picture("Back", trap, Icon("Trap"), Middle, Vector2.zero, Vector2.one * 118f, new Color(1f, 1f, 1f, 0.18f));
+            Image trapFill = Picture("Fill", trap, Icon("Trap"), Middle, Vector2.zero, Vector2.one * 118f);
+            trapFill.type = Image.Type.Filled;
+            trapFill.fillMethod = Image.FillMethod.Vertical;
+            TextMeshProUGUI trapWait = Text("Wait", trap, Middle, Vector2.zero, 56f);
 
             RectTransform personKeys = Rect("Keys_Person", play, BottomLeft, new Vector2(120f, 84f), Vector2.zero);
             RectTransform monsterKeys = Rect("Keys_Monster", play, BottomLeft, new Vector2(120f, 84f), Vector2.zero);
-            (string key, string icon)[] forPerson = { ("Shift", "Stamina"), ("E", "Hide"), ("F", "Light") }, forMonster = { ("좌클릭", "Claw"), ("E", "Locker") };
+            (string key, string icon)[] forPerson = { ("Shift", "Stamina"), ("E", "Hide"), ("F", "Light") }, forMonster = { ("좌클릭", "Claw"), ("우클릭", "Trap"), ("E", "Locker") };
             for (int i = 0; i < forPerson.Length; i++) KeyLine(personKeys, forPerson[i].key, forPerson[i].icon, i);
             for (int i = 0; i < forMonster.Length; i++) KeyLine(monsterKeys, forMonster[i].key, forMonster[i].icon, i);
 
@@ -118,11 +125,11 @@ namespace HaemulBibim.Hospital.EditorTools
             Picture("Icon", retry.transform, WalkIcon("Again"), Middle, Vector2.zero, Vector2.one * 60f);
 
             var hud = root.gameObject.AddComponent<HospitalHud>();
-            Set(hud, ("play", Group(play)), ("personKeys", Group(personKeys)), ("monsterKeys", Group(monsterKeys)), ("use", Group(use)), ("stamina", Group(stamina)), ("claw", Group(claw)), ("watch", Group(watch)),
-                ("danger", Group(danger)), ("cover", Group(cover)), ("flash", Group(flash)), ("role", Group(role)), ("exitIcon", exit), ("staminaFill", fill), ("useIcon", useIcon), ("clawFill", clawFill), ("roleIcon", roleIcon),
+            Set(hud, ("play", Group(play)), ("personKeys", Group(personKeys)), ("monsterKeys", Group(monsterKeys)), ("use", Group(use)), ("stamina", Group(stamina)), ("claw", Group(claw)), ("trap", Group(trap)), ("watch", Group(watch)),
+                ("danger", Group(danger)), ("cover", Group(cover)), ("flash", Group(flash)), ("role", Group(role)), ("exitIcon", exit), ("staminaFill", fill), ("useIcon", useIcon), ("useRing", useRing), ("useKey", useKey.gameObject), ("trapFill", trapFill), ("trapWait", trapWait), ("helpSprite", Icon("Help")), ("trapSprite", Icon("Trap")), ("downSprite", Icon("Down")), ("clawFill", clawFill), ("roleIcon", roleIcon),
                 ("fuses", fuses), ("ripples", ripples), ("hideSprite", Icon("Hide")), ("leaveSprite", Icon("Watch")), ("searchSprite", Icon("Locker")), ("monsterSprite", Icon("Monster")), ("personSprite", Icon("Person")),
                 ("exitSprite", Icon("Exit")), ("timer", timer), ("watchName", watchName), ("roleName", roleName), ("countdown", countdown), ("roleMonster", roleMonster.gameObject), ("retry", retry.gameObject),
-                ("rows", rows), ("faces", faces), ("hearts", hearts), ("rewards", rewards), ("moneyLabels", money), ("healthLabels", health));
+                ("rows", rows), ("faces", faces), ("helpRings", helpRings), ("rewards", rewards), ("moneyLabels", money), ("healthLabels", health));
             return hud;
         }
 
@@ -132,7 +139,18 @@ namespace HaemulBibim.Hospital.EditorTools
             Picture("Icon", parent, Icon(icon), Middle, new Vector2(118f, index * 82f), Vector2.one * 58f);
         }
 
-        private static void Key(Transform parent, string label, Vector2 position, float size)
+        // 둘레를 따라 차오르는 고리
+        private static Image Radial(string name, Transform parent, Vector2 position, float size)
+        {
+            Image ring = Picture(name, parent, Icon("Halo"), Middle, position, Vector2.one * size, new Color(0.36f, 1f, 0.6f));
+            ring.type = Image.Type.Filled;
+            ring.fillMethod = Image.FillMethod.Radial360;
+            ring.fillOrigin = (int)Image.Origin360.Top;
+            ring.fillAmount = 0f;
+            return ring;
+        }
+
+        private static Image Key(Transform parent, string label, Vector2 position, float size)
         {
             float width = label.Length > 1 ? size * 2f : size;
             Image cap = Pill("Key", parent, position, new Vector2(width, size), new Color(0.95f, 0.95f, 0.92f));
@@ -140,6 +158,7 @@ namespace HaemulBibim.Hospital.EditorTools
             text.fontSharedMaterial = font.material;
             text.color = new Color(0.08f, 0.09f, 0.1f);
             text.text = label;
+            return cap;
         }
 
         private static TextMeshProUGUI Chip(Transform parent, string name, string icon, Color color)

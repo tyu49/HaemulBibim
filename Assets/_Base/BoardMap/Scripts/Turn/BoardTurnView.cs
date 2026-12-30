@@ -135,6 +135,7 @@ namespace HaemulBibim.Board
             manager.RollStarted += OnRollStarted;
             manager.MoveStarted += OnMoveStarted;
             manager.PlayerRelocated += OnPlayerRelocated;
+            manager.TaxiStarted += OnTaxiStarted;
             manager.MapChangeStarted += OnMapChangeStarted;
             EnableSubway();
         }
@@ -145,6 +146,7 @@ namespace HaemulBibim.Board
             manager.RollStarted -= OnRollStarted;
             manager.MoveStarted -= OnMoveStarted;
             manager.PlayerRelocated -= OnPlayerRelocated;
+            manager.TaxiStarted -= OnTaxiStarted;
             manager.MapChangeStarted -= OnMapChangeStarted;
             DisableSubway();
             if (background) background.Stop();

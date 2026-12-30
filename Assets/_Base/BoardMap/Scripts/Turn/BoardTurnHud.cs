@@ -37,7 +37,8 @@ namespace HaemulBibim.Board
 
         private Transform stepsTarget;
         private float bannerAge = 99f, sumAge = 99f, stepsAge = 99f, diceShown;
-        private bool diceVisible, rollSent, cinematic, finishShown, specialShown;
+        private float rollSince;
+        private bool diceVisible, rollSent, rolling, cinematic, finishShown, specialShown;
         private SpecialDicePanel special;
 
         private void Awake()
@@ -152,7 +153,12 @@ namespace HaemulBibim.Board
             bool online = manager.IsSpawned;
             BoardTurnPhase phase = online ? manager.Phase.Value : BoardTurnPhase.Waiting;
             bool waiting = phase == BoardTurnPhase.Waiting;
-            if (phase != BoardTurnPhase.WaitForRoll) rollSent = false;
+            if (phase != BoardTurnPhase.WaitForRoll) rollSent = rolling = false;
+            else if (!rolling)
+            {
+                rolling = true;
+                rollSince = Time.time;
+            }
             if (phase == BoardTurnPhase.MatchEnd && !finishShown) ShowFinishBanner();
             finishShown = phase == BoardTurnPhase.MatchEnd;
 
@@ -163,14 +169,15 @@ namespace HaemulBibim.Board
             bool specialDice = online && phase == BoardTurnPhase.WaitForRoll && manager.IsSpecialDice.Value;
             rollButton.gameObject.SetActive(online && CanRoll && !specialDice);
             special.Show(specialDice && CanRoll && !rollSent);
-            if (specialDice && !specialShown) ShowSpecialBanner();
+            // 황금 주사위 아이템으로 바뀐 것은 아이템 알림이 대신 알려 준다.
+            if (specialDice && !specialShown && Time.time - rollSince < 0.5f) ShowSpecialBanner();
             // 아이템 대결로 잠깐 멈췄다 돌아올 때는 같은 특수 주사위이므로 다시 알리지 않는다.
             specialShown = online && manager.IsSpecialDice.Value && (specialShown || specialDice);
         }
 
         private void Update()
         {
-            if (!BoardSettingsMenu.IsOpen && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
+            if (!BoardSettingsMenu.IsOpen && !TaxiPanel.IsOpen && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
 
             // 고르던 눈이 있으면 시간이 끝나기 직전에 그대로 굴린다.
             if (special.gameObject.activeSelf && manager.RemainingSeconds < 0.5f) Roll();

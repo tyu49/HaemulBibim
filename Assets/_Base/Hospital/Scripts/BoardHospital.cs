@@ -135,13 +135,13 @@ namespace HaemulBibim.Hospital
             int count = Mathf.Max(2, seats.Count), seed = UnityEngine.Random.Range(1, int.MaxValue), monster = UnityEngine.Random.Range(0, count);
             rules = new HospitalRules(new HospitalPlan(planFile.text), count, monster, seed, playSeconds);
             rules.Heard += (who, where, what) => HeardRpc((byte)who, where, what);
-            rules.Caught += who => CaughtRpc((byte)who);
+            rules.Caught += grab => CaughtRpc((byte)grab.Victim, grab.Position, grab.Yaw, grab.Landing);
             bots.Clear();
             for (int i = seats.Count; i < count; i++) bots.Add(new HospitalBot(rules, i, seed % 1000));
             BeginRpc(seats.ToArray(), (byte)count, (byte)monster, seed, playSeconds);
             yield return new WaitForSecondsRealtime(HospitalGame.IntroSeconds);
             isJudging = true;
-            yield return WaitUntil(() => rules.IsOver, playSeconds + 5f);
+            yield return WaitUntil(() => rules.IsOver, playSeconds + 10f);
             isJudging = false;
             var states = new byte[count];
             int[] money = new int[count], health = new int[count];
@@ -204,10 +204,10 @@ namespace HaemulBibim.Hospital
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone, Delivery = RpcDelivery.Unreliable)]
-        private void MoveRpc(Vector2 position, float yaw, float pitch, bool isLit, RpcParams rpc = default)
+        private void MoveRpc(Vector2 position, float yaw, float pitch, bool isLit, bool isHelping, RpcParams rpc = default)
         {
             int seat = seats.IndexOf(rpc.Receive.SenderClientId);
-            if (isJudging && seat >= 0 && float.IsFinite(position.x + position.y + yaw + pitch)) rules.Report(seat, position, yaw, pitch, isLit);
+            if (isJudging && seat >= 0 && float.IsFinite(position.x + position.y + yaw + pitch)) rules.Report(seat, position, yaw, pitch, isLit, isHelping);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -218,9 +218,15 @@ namespace HaemulBibim.Hospital
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void LungeRpc(RpcParams rpc = default)
+        private void SwingRpc(RpcParams rpc = default)
         {
-            if (isJudging && seats.IndexOf(rpc.Receive.SenderClientId) == rules.MonsterSeat) rules.Lunge();
+            if (isJudging && seats.IndexOf(rpc.Receive.SenderClientId) == rules.MonsterSeat) rules.Swing();
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
+        private void TrapRpc(RpcParams rpc = default)
+        {
+            if (isJudging && seats.IndexOf(rpc.Receive.SenderClientId) == rules.MonsterSeat) rules.SetTrap();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -266,7 +272,10 @@ namespace HaemulBibim.Hospital
         private void HeardRpc(byte who, Vector2 where, HospitalNoise what) { if (game != null) game.Hear(who, where, what); }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void CaughtRpc(byte who) { if (game != null) game.Catch(who); }
+        private void CaughtRpc(byte who, Vector2 where, float yaw, Vector2 landing)
+        {
+            if (game != null) game.Catch(new HospitalGrab { Victim = who, Position = where, Yaw = yaw, Landing = landing });
+        }
 
         [Rpc(SendTo.ClientsAndHost)]
         private void FinishRpc(byte[] states, int[] money, int[] health)
@@ -293,9 +302,10 @@ namespace HaemulBibim.Hospital
             SceneManager.SetActiveScene(scene);
             game = scene.GetRootGameObjects().Select(root => root.GetComponentInChildren<HospitalGame>()).First(found => found != null);
             game.GoOnline();
-            game.Moved += (position, yaw, pitch, isLit) => MoveRpc(position, yaw, pitch, isLit);
+            game.Moved += (position, yaw, pitch, isLit, isHelping) => MoveRpc(position, yaw, pitch, isLit, isHelping);
             game.UsePressed += () => UseRpc();
-            game.LungePressed += () => LungeRpc();
+            game.SwingPressed += () => SwingRpc();
+            game.TrapPressed += () => TrapRpc();
             game.ResultShown += () => ResultShownRpc();
         }
 

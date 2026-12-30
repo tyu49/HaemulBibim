@@ -340,7 +340,7 @@ namespace HaemulBibim.BoarRace.EditorTools
             var tutorial = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/_Base/Tutorial/Resources/TutorialAssets.asset"));
             SerializedProperty guide = AddRow(tutorial.FindProperty("guides"));
             guide.FindPropertyRelative("key").stringValue = guide.FindPropertyRelative("title").stringValue = title;
-            guide.FindPropertyRelative("line").stringValue = "멧돼지를 몰아 제일 먼저 결승선을 넘게!\n가까운 상대는 채찍으로 때려 주면 된다네.";
+            guide.FindPropertyRelative("line").stringValue = "멧돼지를 몰아 제일 먼저 결승선을 넘게!\n채찍은 상대를 때리고, 야생 멧돼지에겐 올라탄다네.";
             guide.FindPropertyRelative("picture").objectReferenceValue = picture;
             SerializedProperty keys = guide.FindPropertyRelative("controls");
             keys.arraySize = 2;

@@ -12,6 +12,8 @@ namespace HaemulBibim.Tyu.Board
         [SerializeField] private BoardEventSO[] randomEvents = Array.Empty<BoardEventSO>();
         [SerializeField] private BoardEventPopupPanel popupPanel;
         [SerializeField, Min(0.1f)] private float displaySeconds = 5f;
+        [Tooltip("?칸에서 아이템을 주는 카드가 나올 확률(%). 나머지는 다른 카드가 같은 확률로 나온다.")]
+        [SerializeField, Range(0f, 100f)] private float itemEventPercent = 15f;
         [Tooltip("고정 건물은 보드의 기존 착지 핸들러에 맡기고 ?칸만 처리합니다.")]
         [SerializeField] private bool randomTilesOnly;
 
@@ -135,7 +137,7 @@ namespace HaemulBibim.Tyu.Board
             if (tile.TileData.TileType != BoardTileType.Event)
                 return;
 
-            int pick = UnityEngine.Random.Range(0, randomEvents.Length);
+            int pick = PickCard();
             var card = randomEvents[pick];
             if (!card || !card.EventImage)
                 return;
@@ -162,6 +164,15 @@ namespace HaemulBibim.Tyu.Board
                 string text = personal && client != actor ? card.Description : message;
                 ShowCardRpc(pick, text ?? "", moneyDelta, until, RpcTarget.Single(client, RpcTargetUse.Temp));
             }
+        }
+
+        private int PickCard()
+        {
+            bool gift = UnityEngine.Random.Range(0f, 100f) < itemEventPercent;
+            var cards = new List<int>();
+            for (int i = 0; i < randomEvents.Length; i++)
+                if (randomEvents[i] && (randomEvents[i].LifeEffect == KHGLifeEffect.Club) == gift) cards.Add(i);
+            return cards.Count > 0 ? cards[UnityEngine.Random.Range(0, cards.Count)] : UnityEngine.Random.Range(0, randomEvents.Length);
         }
 
         private KHGMoneyAccount GetOrCreateAccount(ulong actor)

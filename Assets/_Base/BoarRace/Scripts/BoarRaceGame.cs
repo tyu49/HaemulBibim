@@ -58,9 +58,10 @@ namespace HaemulBibim.BoarRace
         private readonly List<Rider> riders = new();
         private readonly List<BoarInput> inputs = new();
         private BoarCourse course;
+        private BoarHerd herd;
         private BoarRaceMatch match;
         private BoarBot autopilot;
-        private int localSeat = -1, tick, sent, acknowledged = -1, lastHit = -1, lastFruit = -1, watched;
+        private int localSeat = -1, tick, sent, acknowledged = -1, lastHit = -1, lastFruit = -1, lastWild = -1, watched;
         private Coroutine introRoutine;
         private float fraction, errorS, errorX, startBlend, windVolume, finishedFor;
         private bool isOnline, isRunning, isOver, isIntroDone, canRestart, whipQueued;
@@ -110,6 +111,7 @@ namespace HaemulBibim.BoarRace
             localSeat = players.FindIndex(player => player.IsLocal);
             watched = Mathf.Max(0, localSeat);
             course = new BoarCourse(seed);
+            herd = new BoarHerd(course);
             props.Setup(course);
             for (int i = 0; i < mounts.Length; i++)
             {
@@ -219,9 +221,9 @@ namespace HaemulBibim.BoarRace
                 return;
             }
             Rider me = riders[localSeat];
-            BoarInput input = autopilot != null ? autopilot.Think(me.State, localSeat, riders.Count, i => riders[i].State) : ReadKeys(keyboard);
+            BoarInput input = autopilot != null ? autopilot.Think(me.State, localSeat, riders.Count, i => riders[i].State, herd) : ReadKeys(keyboard);
             inputs.Add(input);
-            BoarRider.Step(ref me.State, input, course, OnLocal);
+            BoarRider.Step(ref me.State, input, course, herd, localSeat, OnLocal);
             tick++;
             if (tick - sent < SendEvery) return;
             BoarInput[] fresh = inputs.GetRange(sent, tick - sent).ToArray();
@@ -276,19 +278,26 @@ namespace HaemulBibim.BoarRace
                 sent = Mathf.Max(sent, tick);
             }
             me.State = state;
-            for (int i = state.Tick; i < tick; i++) BoarRider.Step(ref me.State, inputs[i], course);
+            for (int i = state.Tick; i < tick; i++) BoarRider.Step(ref me.State, inputs[i], course, herd, localSeat);
             errorS += s - me.State.S;
             errorX += x - me.State.X;
             if (Mathf.Abs(errorS) > 12f) errorS = 0f;
         }
 
+        public void Appeared(int index, int startTick)
+        {
+            herd.Start(index, startTick);
+            effects.PlayOneShot(squealSound, 0.3f);
+        }
+
         public void Happened(int seat, BoarEvent what, int index)
         {
+            if (what == BoarEvent.Grab && herd != null) herd.Take(index, seat);
             if (isOver || seat >= riders.Count) return;
             if (seat == localSeat)
             {
                 // 이미 먼저 보여 준 것은 넘어간다.
-                if (what == BoarEvent.Hit && index != lastHit || what == BoarEvent.Eat && index != lastFruit) OnLocal(what, index);
+                if (what == BoarEvent.Hit && index != lastHit || what == BoarEvent.Eat && index != lastFruit || what == BoarEvent.Grab && index != lastWild) OnLocal(what, index);
                 return;
             }
             float volume = Nearness(seat);
@@ -300,6 +309,14 @@ namespace HaemulBibim.BoarRace
                     break;
                 case BoarEvent.Eat:
                     mounts[seat].Eat();
+                    break;
+                case BoarEvent.Grab:
+                    mounts[seat].Catch(props.Wild(index));
+                    effects.PlayOneShot(whipSound, 0.55f * volume);
+                    effects.PlayOneShot(leapSound, 0.4f * volume);
+                    break;
+                case BoarEvent.Ride:
+                    effects.PlayOneShot(landSound, 0.6f * volume);
                     break;
                 case BoarEvent.Finish:
                     effects.PlayOneShot(finishSound, 0.35f);
@@ -346,6 +363,22 @@ namespace HaemulBibim.BoarRace
                 case BoarEvent.Land:
                     effects.PlayOneShot(landSound);
                     view.Shake(1.1f);
+                    break;
+                case BoarEvent.Grab:
+                    lastWild = index;
+                    mount.Catch(props.Wild(index));
+                    effects.PlayOneShot(whipSound, 0.9f);
+                    effects.PlayOneShot(leapSound);
+                    view.Kick(8f);
+                    break;
+                case BoarEvent.Ride:
+                    effects.PlayOneShot(landSound);
+                    effects.PlayOneShot(gruntSound);
+                    effects.PlayOneShot(squealSound, 0.7f);
+                    hud.Flash(0.25f);
+                    view.Shake(1.1f);
+                    view.Kick(13f);
+                    speedLines.Play();
                     break;
                 case BoarEvent.Finish:
                     effects.PlayOneShot(finishSound);
@@ -396,6 +429,21 @@ namespace HaemulBibim.BoarRace
         // 남의 상태는 조금 전 것이므로 그동안 달린 만큼 앞에 있는 것으로 본다.
         private float PositionNow(BoarState state) => state.S + state.Speed * Mathf.Clamp(tick - state.Tick, 0, MaxAhead) * BoarCourse.Step;
 
+        // 옮겨 타는 데 남은 틱. 남의 것은 알려 준 뒤로 흐른 만큼 뺀다.
+        private float JumpNow(int seat)
+        {
+            BoarState state = riders[seat].State;
+            return state.Jump == 0 ? 0f : Mathf.Max(0f, state.Jump - Mathf.Max(0f, tick + fraction - state.Tick));
+        }
+
+        // 누가 내려앉은 야생 멧돼지는 그 사람의 멧돼지로 보인다. 날아가는 동안에는 아직 달리고 있다.
+        private bool IsTaken(int wild)
+        {
+            int owner = herd.OwnerOf(wild);
+            if (localSeat >= 0 && riders[localSeat].State.Wild == wild) owner = localSeat;
+            return owner >= 0 && (riders[owner].State.Wild > wild || riders[owner].State.Wild == wild && JumpNow(owner) <= 0f);
+        }
+
         private void Show()
         {
             float smooth = 1f - Mathf.Exp(-12f * Time.deltaTime);
@@ -416,7 +464,8 @@ namespace HaemulBibim.BoarRace
                     rider.ShownS = Mathf.Lerp(rider.ShownS + state.Speed * Time.deltaTime, state.S + state.Speed * late, smooth);
                     rider.ShownX = Mathf.Lerp(rider.ShownX, state.X + state.SideSpeed * Mathf.Min(late, 0.12f), smooth);
                 }
-                mounts[i].Ride(rider.ShownS, rider.ShownX, state.Speed, state.SideSpeed, state.Stun > 0);
+                mounts[i].Ride(rider.ShownS, rider.ShownX, state.Speed, state.SideSpeed, state.Stun > 0, JumpNow(i));
+                mounts[i].SetBoar(state.Wild);
                 hud.SetMark(i, rider.ShownS);
             }
 
@@ -432,9 +481,12 @@ namespace HaemulBibim.BoarRace
             hud.SetRank(ranks[watched]);
             props.Show(tick + fraction, focus.ShownS);
 
-            int target = localSeat >= 0 && !focus.State.IsFinished ? FindTarget() : -1;
+            // 야생 멧돼지가 닿으면 채찍은 사람보다 먼저 그쪽으로 간다.
+            bool canAim = localSeat >= 0 && !focus.State.IsFinished && focus.State.Jump == 0;
+            int wild = canAim ? herd.Find(focus.State, localSeat) : -1, target = canAim && wild < 0 ? FindTarget() : -1;
+            props.ShowWilds(herd, tick + fraction, IsTaken, focus.State.Cooldown < 12 ? wild : -1, view.transform);
             for (int i = 0; i < riders.Count; i++) mounts[i].SetAim(i == target && focus.State.Cooldown < 12);
-            hud.SetWhip(1f - (float)focus.State.Cooldown / BoarRider.CooldownTicks, target >= 0);
+            hud.SetWhip(1f - (float)focus.State.Cooldown / BoarRider.CooldownTicks, target >= 0 || wild >= 0);
 
             wind.volume = Mathf.Lerp(wind.volume, windVolume * Mathf.Lerp(0.5f, 1.6f, focus.State.Speed / 24f), smooth);
             startBlend = Mathf.MoveTowards(startBlend, 1f, Time.deltaTime * 1.6f);

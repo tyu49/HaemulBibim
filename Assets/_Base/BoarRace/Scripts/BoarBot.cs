@@ -21,7 +21,7 @@ namespace HaemulBibim.BoarRace
             random = new Random(seed);
         }
 
-        public BoarInput Think(BoarState state, int seat, int count, Func<int, BoarState> stateOf)
+        public BoarInput Think(BoarState state, int seat, int count, Func<int, BoarState> stateOf, BoarHerd herd)
         {
             if (state.Tick >= nextLook)
             {
@@ -33,7 +33,7 @@ namespace HaemulBibim.BoarRace
             if (gap > 0.3f) input |= BoarInput.Right;
             else if (gap < -0.3f) input |= BoarInput.Left;
 
-            if (!BoarRider.CanSwing(state) || BoarRaceMatch.FindTarget(seat, count, stateOf, other => other.S) < 0) whipAt = -1;
+            if (!BoarRider.CanSwing(state) || herd.Find(state, seat) < 0 && BoarRaceMatch.FindTarget(seat, count, stateOf, other => other.S) < 0) whipAt = -1;
             else if (whipAt < 0) whipAt = state.Tick + 8 + random.Next((int)(70 - 45 * skill));
             else if (state.Tick >= whipAt)
             {

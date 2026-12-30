@@ -10,8 +10,10 @@ namespace HaemulBibim.BoarRace
         [Tooltip("선인장 둘, 바위 둘, 해골, 마차, 덤불 순서")]
         [SerializeField] private GameObject[] models;
         [SerializeField] private GameObject fruit;
+        [SerializeField] private BoarWild wild;
 
         private readonly List<Transform> hazards = new(), fruits = new();
+        private readonly List<BoarWild> wilds = new();
         private BoarCourse course;
 
         public void Setup(BoarCourse source)
@@ -32,6 +34,7 @@ namespace HaemulBibim.BoarRace
                 Pose place = BoarTrack.At(one.S, one.X, 0.45f);
                 fruits.Add(Instantiate(fruit, place.position, place.rotation, transform).transform);
             }
+            foreach (WildBoar _ in course.Wilds) wilds.Add(Instantiate(wild, transform));
         }
 
         /// <summary>tick은 보고 있는 사람의 시각이다. 덤불은 그 사람의 판정과 같은 자리에 보인다.</summary>
@@ -54,6 +57,23 @@ namespace HaemulBibim.BoarRace
                 fruits[i].Rotate(0f, 130f * Time.deltaTime, 0f);
             }
         }
+
+        /// <summary>야생 멧돼지를 달리게 한다. taken은 누가 이미 올라탄 것, aimed는 지금 채찍이 닿는 것이다.</summary>
+        public void ShowWilds(BoarHerd herd, float tick, System.Predicate<int> taken, int aimed, Transform view)
+        {
+            for (int i = 0; i < wilds.Count; i++)
+            {
+                float age = herd.AgeAt(i, tick);
+                bool visible = WildBoar.IsVisible(age) && !taken(i);
+                if (wilds[i].gameObject.activeSelf != visible) wilds[i].gameObject.SetActive(visible);
+                if (!visible) continue;
+                WildBoar path = herd[i];
+                wilds[i].Run(path.SAt(age), path.XAt(age), WildBoar.Speed, (path.XAt(age + 2f) - path.XAt(age)) * 0.5f * BoarCourse.TicksPerSecond, view);
+                wilds[i].SetAim(i == aimed);
+            }
+        }
+
+        public Transform Wild(int index) => wilds[index].transform;
 
         /// <summary>부딪힌 장애물이 잠깐 휘청인다.</summary>
         public void Knock(int index)

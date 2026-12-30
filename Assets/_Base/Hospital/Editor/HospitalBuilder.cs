@@ -70,8 +70,15 @@ namespace HaemulBibim.Hospital.EditorTools
             Material glow = Mat("Hospital_Glow", "Universal Render Pipeline/Unlit");
             glow.SetTexture("_BaseMap", palette);
             glow.SetColor("_BaseColor", new Color(2.4f, 2.4f, 2.4f));
-            Material bulb = Mat("Monster_Bulb", "Universal Render Pipeline/Unlit");
-            bulb.SetColor("_BaseColor", new Color(2f, 2.5f, 2.2f));
+            Material eye = Mat("Monster_Eyes", "Universal Render Pipeline/Unlit");
+            eye.SetColor("_BaseColor", new Color(7f, 0.03f, 0.02f));
+            Material hide = Mat("Monster_Skin", "Universal Render Pipeline/Lit");
+            hide.SetTexture("_BaseMap", Art("Monster_Skin"));
+            hide.SetTexture("_BumpMap", Art("Monster_Skin_N"));
+            hide.EnableKeyword("_NORMALMAP");
+            hide.SetFloat("_BumpScale", 1.3f);
+            hide.SetFloat("_Smoothness", 0.42f);
+            Mat("Silhouette", "HaemulBibim/Silhouette");
             foreach (string name in new[] { "Ward_Wall", "Ward_Floor", "Ward_Ceil" })
             {
                 // 색의 알파가 매끄러움이다. 젖은 바닥과 타일만 빛을 되비춘다.
@@ -83,61 +90,18 @@ namespace HaemulBibim.Hospital.EditorTools
                 ward.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
                 ward.SetFloat("_Smoothness", 1f);
             }
-            BuildBeam();
 
             foreach (string path in Directory.GetFiles(Base + "Models", "*.fbx"))
             {
                 var importer = (ModelImporter)AssetImporter.GetAtPath(path.Replace('\\', '/'));
-                importer.animationType = ModelImporterAnimationType.None;
+                importer.animationType = path.EndsWith("Monster.fbx", StringComparison.Ordinal) ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
                 importer.importAnimation = importer.importCameras = importer.importLights = false;
-                foreach (string name in new[] { "Hospital_Palette", "Hospital_Glow", "Ward_Wall", "Ward_Floor", "Ward_Ceil", "Monster_Bulb" })
+                foreach (string name in new[] { "Hospital_Palette", "Hospital_Glow", "Ward_Wall", "Ward_Floor", "Ward_Ceil", "Monster_Skin" })
                     importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), name), AssetDatabase.LoadAssetAtPath<Material>($"{Base}Models/{name}.mat"));
                 importer.SaveAndReimport();
             }
             BuildProfile();
             AssetDatabase.SaveAssets();
-        }
-
-        // 괴물의 등에서 나오는 빛줄기. 끝으로 갈수록 옅어지는 원뿔이다.
-        private static void BuildBeam()
-        {
-            Material material = Mat("Monster_Beam", "Universal Render Pipeline/Particles/Unlit");
-            material.SetFloat("_Surface", 1f);
-            material.SetFloat("_Blend", 2f);
-            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            material.SetFloat("_DstBlend", (float)BlendMode.One);
-            material.SetFloat("_ZWrite", 0f);
-            material.SetFloat("_Cull", (float)CullMode.Off);
-            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            material.renderQueue = (int)RenderQueue.Transparent;
-            material.SetColor("_BaseColor", new Color(0.8f, 1f, 0.88f, 0.05f));
-
-            const int Sides = 40, Rings = 8;
-            var points = new List<Vector3>();
-            var colors = new List<Color>();
-            var faces = new List<int>();
-            for (int ring = 0; ring <= Rings; ring++)
-            {
-                float t = ring / (float)Rings, radius = Mathf.Lerp(0.27f, 1.9f, t);
-                for (int i = 0; i <= Sides; i++)
-                {
-                    float angle = i * Mathf.PI * 2f / Sides;
-                    points.Add(new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, t * 5.5f));
-                    colors.Add(new Color(1f, 1f, 1f, (1f - t) * (1f - t)));
-                    if (ring == Rings || i == Sides) continue;
-                    int a = ring * (Sides + 1) + i, b = a + Sides + 1;
-                    faces.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 });
-                }
-            }
-            string path = Base + "Models/Monster_Beam.asset";
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (mesh == null) AssetDatabase.CreateAsset(mesh = new Mesh(), path);
-            mesh.Clear();
-            mesh.SetVertices(points);
-            mesh.SetColors(colors);
-            mesh.SetTriangles(faces, 0);
-            mesh.RecalculateBounds();
-            EditorUtility.SetDirty(mesh);
         }
 
         private static void BuildProfile()
@@ -285,6 +249,15 @@ namespace HaemulBibim.Hospital.EditorTools
                 hum.loop = hum.playOnAwake = true;
             }
 
+            var traps = new Transform[HospitalRules.MaxTraps];
+            for (int i = 0; i < traps.Length; i++)
+            {
+                traps[i] = Point("Trap_" + (i + 1), inside, new Vector3(2f + i, 0f, 13f));
+                Prop("TrapBase", traps[i], Vector3.zero);
+                Prop("TrapJaw", traps[i], new Vector3(0f, 0.045f, 0f));
+                Turn(Prop("TrapJaw", traps[i], new Vector3(0f, 0.045f, 0f)), 180f);
+            }
+
             HospitalMonster monster = Monster(inside);
             var patients = new HospitalPatient[4];
             for (int i = 0; i < 4; i++) patients[i] = Patient(inside, i);
@@ -333,57 +306,49 @@ namespace HaemulBibim.Hospital.EditorTools
             AudioClip[] steps = { Clip("Step_1"), Clip("Step_2"), Clip("Step_3") };
             var game = new GameObject("HospitalGame", typeof(HospitalGame)).GetComponent<HospitalGame>();
             Set(game, ("planFile", planFile), ("inside", inside.gameObject), ("view", view), ("flashlight", new[] { beam, spill }), ("monster", monster), ("patients", patients),
-                ("fuses", fuses), ("lockerDoors", doors.ToArray()), ("exitLeaves", exitLeaves.ToArray()), ("sockets", sockets.ToArray()), ("tubes", tubes.ToArray()), ("guides", guides.ToArray()),
+                ("fuses", fuses), ("lockerDoors", doors.ToArray()), ("traps", traps), ("exitLeaves", exitLeaves.ToArray()), ("sockets", sockets.ToArray()), ("tubes", tubes.ToArray()), ("guides", guides.ToArray()),
                 ("tubeModels", tubeModels.ToArray()), ("guideModels", guideModels.ToArray()), ("hud", BuildHud()), ("ambience", ambience), ("chaseMusic", chase), ("effects", effects), ("heart", heart),
                 ("voices", voices), ("stepSounds", steps), ("fuseSound", Clip("Fuse")), ("powerSound", Clip("Power")), ("lockerSound", Clip("Locker")), ("clickSound", Clip("Click")),
                 ("buzzSound", Clip("Buzz")), ("alertSound", Clip("Alert")), ("caughtSound", Clip("Caught")), ("heartSound", Clip("Heartbeat")), ("doorSound", Clip("Door")), ("thunderSound", Clip("Thunder")),
-                ("throwSound", Clip("Throw")), ("escapeSound", Clip("Escape")), ("failSound", Clip("Fail")), ("outside", outside.gameObject), ("visitors", visitors), ("frontView", frontView),
+                ("throwSound", Clip("Throw")), ("escapeSound", Clip("Escape")), ("failSound", Clip("Fail")), ("slamSound", Clip("Slam")), ("trapSound", Clip("Trap")), ("helpSound", Clip("Help")), ("outside", outside.gameObject), ("visitors", visitors), ("frontView", frontView),
                 ("endView", endView), ("doorstep", doorstep), ("frontLeaves", frontLeaves), ("sign", sign), ("doorGlow", doorGlow), ("moon", moon), ("faceLight", face));
         }
 
         private static HospitalMonster Monster(Transform parent)
         {
             Transform root = Point("Monster", parent, new Vector3(18f, 0f, 17f));
-            Transform hips = Prop("M_Hips", root, new Vector3(0f, 1.12f, 0f)), chest = Prop("M_Chest", hips, new Vector3(0f, 0.12f, 0f));
-            Transform neck = Prop("M_Neck", chest, new Vector3(0f, 0.70f, 0.05f)), head = Prop("M_Head", neck, new Vector3(0f, 0.20f, 0.26f)), bulbs = Prop("M_Bulbs", head, Vector3.zero);
-            (Transform upper, Transform fore, Transform hand) Arm(float side)
+            Transform model = Prop("Monster", root, Vector3.zero);
+            var bones = model.GetComponentsInChildren<Transform>().GroupBy(bone => bone.name).ToDictionary(group => group.Key, group => group.First());
+            SkinnedMeshRenderer Skin(string name)
             {
-                Transform upper = Prop("M_UpperArm", chest, new Vector3(side * 0.27f, 0.61f, 0f)), fore = Prop("M_Forearm", upper, new Vector3(0f, -0.55f, 0f));
-                return (upper, fore, Prop("M_Hand", fore, new Vector3(0f, -0.60f, 0f)));
+                var skin = bones[name].GetComponent<SkinnedMeshRenderer>();
+                skin.updateWhenOffscreen = true;
+                return skin;
             }
-            (Transform thigh, Transform shin) Leg(float side)
-            {
-                Transform thigh = Prop("M_Thigh", hips, new Vector3(side * 0.13f, -0.02f, 0f));
-                return (thigh, Prop("M_Shin", thigh, new Vector3(0f, -0.55f, 0f)));
-            }
-            var left = Arm(-1f);
-            var right = Arm(1f);
-            var legL = Leg(-1f);
-            var legR = Leg(1f);
+            // 플레이어의 머리가 붙을 목 끝
+            Transform socket = Point("HeadSocket", root, Vector3.zero);
+            socket.position = bones["Neck"].position + new Vector3(0f, 0.05f, 0.02f);
+            CourtActor face = Actor("Face", root, Vector3.zero, 0f);
+            face.transform.localScale = Vector3.one * PatientScale;
+            face.gameObject.SetActive(false);
 
-            Light lamp = Spot(head, "Lamp", Color.white, 46f, 15f, 80f, 0.35f);
-            lamp.transform.localPosition = new Vector3(0f, 0.10f, 0.16f);
+            Light lamp = Spot(socket, "Lamp", Color.white, 34f, 14f, 78f, 0.35f);
+            lamp.transform.localPosition = new Vector3(0f, 0.24f, 0.3f);
             lamp.shadows = LightShadows.Soft;
-            lamp.shadowNearPlane = 0.3f;
-            Light glow = Lamp(head, "Glow", LightType.Point, Color.white, 0.22f, 3.2f);
-            glow.transform.localPosition = new Vector3(0f, 0.05f, 0.55f);
-            Transform cone = Point("Beam", head, new Vector3(0f, 0.10f, 0.12f));
-            cone.gameObject.AddComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(Base + "Models/Monster_Beam.asset");
-            var beam = cone.gameObject.AddComponent<MeshRenderer>();
-            beam.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Base + "Models/Monster_Beam.mat");
-            beam.shadowCastingMode = ShadowCastingMode.Off;
+            lamp.shadowNearPlane = 0.5f;
+            Light glow = Lamp(socket, "Glow", LightType.Point, Color.red, 0.55f, 2.6f);
+            glow.transform.localPosition = new Vector3(0f, 0.24f, 0.55f);
 
             AudioSource breath = Voice(root, "Breath", Clip("Breath"), 0.85f, 1.4f, 13f), steps = Voice(root, "Steps", null, 0.95f, 1.8f, 19f);
             breath.transform.localPosition = Vector3.up * 1.9f;
             breath.loop = true;
-            Renderer[] arms = left.upper.GetComponentsInChildren<Renderer>().Concat(right.upper.GetComponentsInChildren<Renderer>()).ToArray();
             var script = root.gameObject.AddComponent<HospitalMonster>();
-            Set(script, ("hips", hips), ("chest", chest), ("neck", neck), ("head", head), ("armL", left.upper), ("armR", right.upper), ("forearmL", left.fore), ("forearmR", right.fore),
-                ("handL", left.hand), ("handR", right.hand), ("thighL", legL.thigh), ("thighR", legR.thigh), ("shinL", legL.shin), ("shinR", legR.shin),
-                ("bulbs", bulbs.GetComponentInChildren<Renderer>()), ("beam", beam), ("lamp", lamp), ("glow", glow), ("breath", breath), ("steps", steps),
+            Set(script, ("hips", bones["Hips"]), ("chest", bones["Chest"]), ("neck", bones["Neck"]), ("armL", bones["Arm.L"]), ("armR", bones["Arm.R"]), ("forearmL", bones["Forearm.L"]), ("forearmR", bones["Forearm.R"]),
+                ("handL", bones["Hand.L"]), ("handR", bones["Hand.R"]), ("thighL", bones["Thigh.L"]), ("thighR", bones["Thigh.R"]), ("shinL", bones["Shin.L"]), ("shinR", bones["Shin.R"]), ("footL", bones["Foot.L"]), ("footR", bones["Foot.R"]),
+                ("headSocket", socket), ("face", face), ("eyeMaterial", AssetDatabase.LoadAssetAtPath<Material>(Base + "Models/Monster_Eyes.mat")), ("body", Skin("Body")), ("arms", Skin("Arms")),
+                ("lamp", lamp), ("glow", glow), ("breath", breath), ("steps", steps),
                 ("breathMuffle", breath.GetComponent<AudioLowPassFilter>()), ("stepMuffle", steps.GetComponent<AudioLowPassFilter>()),
-                ("stepSounds", new[] { Clip("MonsterStep_1"), Clip("MonsterStep_2"), Clip("MonsterStep_3") }),
-                ("hiddenFromSelf", root.GetComponentsInChildren<Renderer>().Except(arms).ToArray()));
+                ("stepSounds", new[] { Clip("MonsterStep_1"), Clip("MonsterStep_2"), Clip("MonsterStep_3") }));
             return script;
         }
 
@@ -397,7 +362,8 @@ namespace HaemulBibim.Hospital.EditorTools
             lamp.shadows = LightShadows.Hard;
             AudioSource steps = Voice(root, "Steps", null, 0.9f, 1.5f, 15f);
             var script = root.gameObject.AddComponent<HospitalPatient>();
-            Set(script, ("actor", actor), ("moves", AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Walk + "Moves/WalkPlayer.controller")), ("lamp", lamp), ("steps", steps));
+            Set(script, ("actor", actor), ("moves", AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Walk + "Moves/WalkPlayer.controller")), ("lamp", lamp), ("steps", steps),
+                ("silhouetteMaterial", AssetDatabase.LoadAssetAtPath<Material>(Base + "Models/Silhouette.mat")));
             root.gameObject.SetActive(false);
             return script;
         }

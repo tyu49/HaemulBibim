@@ -78,10 +78,11 @@ namespace HaemulBibim.Tyu.Board
             var items = FindAnyObjectByType<BoardItems>();
             if (!items) return card.Description;
             var gift = (BoardItemType)UnityEngine.Random.Range(0, items.Catalog.Count);
-            if (items.TryAdd(actor, gift)) return $"{card.EventName}\n선물: {items.Catalog[gift].name}";
+            string intro = card.Description.Split('\n')[0];
+            if (items.TryAdd(actor, gift)) return $"{intro}\n아이템 획득: {items.Catalog[gift].name}";
             int before = status.GetMoney(actor);
             status.AddMoney(actor, ClubCash);
-            return $"{card.EventName}\n가방이 가득 차서 현금 +{status.GetMoney(actor) - before}만 원";
+            return $"{intro}\n가방이 가득 차서 현금 +{status.GetMoney(actor) - before}만 원";
         }
 
         // 카드를 다 보여 준 뒤 무작위 상대와 팔씨름을 한다. 이긴 사람이 카드에 적힌 돈을 받는다.
