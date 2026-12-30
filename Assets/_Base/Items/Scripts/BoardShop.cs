@@ -12,6 +12,7 @@ namespace HaemulBibim.Board
             int price = items.Catalog[type].price;
             if (status.GetMoney(Visitor) < price || !items.TryAdd(Visitor, type)) return;
             status.Transfer(Visitor, -price);
+            TransactionSoundRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -22,6 +23,7 @@ namespace HaemulBibim.Board
             if ((uint)slot >= (uint)bag.Count || bag[slot] != expected) return;
             items.RemoveAt(Visitor, slot);
             status.Transfer(Visitor, items.Catalog.SellPrice(expected));
+            TransactionSoundRpc();
         }
     }
 }

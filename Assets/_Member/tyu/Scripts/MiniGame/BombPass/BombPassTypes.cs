@@ -59,6 +59,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         }
     }
 
+    /// <summary>말이 움직이는 방식. 다른 컴퓨터에도 이 값으로 보낸다.</summary>
+    public enum BombPassGait : byte { Idle, Walk, Run, Tired }
+
     public readonly struct BombPassRankingEntry
     {
         public int ParticipantId { get; }

@@ -271,6 +271,15 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
             if (boardTimerText == null)
                 return;
 
+            // 탈락한 사람의 전광판에 다음 라운드의 시계가 다시 돌지 않게 한다.
+            if (currentPlayerState.IsEliminated)
+            {
+                boardTimerText.text = "OUT";
+                boardTimerText.color = timedOutLampColor;
+                SetBoardBlind(0f);
+                return;
+            }
+
             if (phase == FiveSecondTimerPhase.Countdown)
             {
                 int sec = Mathf.Max(1, Mathf.CeilToInt(countdownRemainingSeconds));

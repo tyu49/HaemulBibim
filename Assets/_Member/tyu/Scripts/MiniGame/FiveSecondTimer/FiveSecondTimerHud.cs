@@ -47,9 +47,6 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
         [Header("참가자 상태 배지 (최대 4명)")]
         [SerializeField] private PlayerBadgeView[] playerBadges = new PlayerBadgeView[FiveSecondTimerMatchRules.MaxPlayers];
 
-        [Header("사운드 훅 (선택)")]
-        [SerializeField] private AudioSource uiAudioSource;
-        [SerializeField] private AudioClip buttonClickClip;
 
         private static readonly Color BadgeIdleBg = new Color(0.09f, 0.12f, 0.19f, 0.88f);
         private static readonly Color BadgeReadyBg = new Color(0.11f, 0.27f, 0.21f, 0.92f);
@@ -129,8 +126,6 @@ namespace HaemulBibim.Tyu.MiniGame.FiveSecondTimer
 
         private void HandleRestartClicked()
         {
-            if (uiAudioSource != null && buttonClickClip != null)
-                uiAudioSource.PlayOneShot(buttonClickClip);
 
             controller?.RequestRestartRound();
         }

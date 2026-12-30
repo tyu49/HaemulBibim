@@ -32,6 +32,7 @@ namespace HaemulBibim.Board
 
         void StartMeteorShower()
         {
+            StopMeteors();
             meteorsSince=start+MeteorWindup;
             nextImpactSound=meteorsSince;
             meteorKick=0;
@@ -161,6 +162,8 @@ namespace HaemulBibim.Board
                 if(meteors[i].cycle!=cycle) meteors[i]=MeteorRoute(i,cycle,activeTile);
                 var path=meteors[i];
                 float age=time-cycle*MeteorPeriod;
+                // Leave the last strikes enough time to land and fade before the shower is removed.
+                if(elapsed-age>StarTiming.Weather-MeteorWindup-3f) continue;
                 float sinceHit=age-path.flight;
                 if(sinceHit<0)
                 {
@@ -190,6 +193,14 @@ namespace HaemulBibim.Board
             var rp=new RenderParams(material){shadowCastingMode=ShadowCastingMode.Off,receiveShadows=false};
             if(SystemInfo.supportsInstancing) Graphics.RenderMeshInstanced(rp,mesh,0,instances,count);
             else for(int i=0;i<count;i++) Graphics.RenderMesh(rp,mesh,0,instances[i]);
+        }
+
+        // The rest of the star world stays, so only the shower's own objects are removed.
+        void StopMeteors()
+        {
+            if(dustBursts!=null) foreach(var dust in dustBursts) if(dust) Destroy(dust.gameObject);
+            if(impactAudio) Destroy(impactAudio);
+            ReleaseMeteors();
         }
 
         void ReleaseMeteors()

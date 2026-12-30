@@ -36,8 +36,8 @@ namespace HaemulBibim.Board
                 return;
             }
 
-            // 이모트 목록을 접는 Esc가 설정까지 열지 않게 한다.
-            if (emotes && emotes.isActiveAndEnabled && emotes.IsOpen) return;
+            // 이모트나 말풍선 목록을 접는 Esc가 설정까지 열지 않게 한다.
+            if (emotes && emotes.isActiveAndEnabled && emotes.IsOpen || BoardSpeechPanel.IsOpen) return;
             current = this;
             previousSelection = EventSystem.current ? EventSystem.current.currentSelectedGameObject : null;
             overlay.SetActive(true);

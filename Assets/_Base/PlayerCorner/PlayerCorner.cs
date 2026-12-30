@@ -35,6 +35,10 @@ namespace HaemulBibim.Board
         private float moneyAge = 99f;
 
         public RawImage Portrait => portrait;
+        // 말풍선이 이 모서리 옆에 같은 글꼴과 모양으로 뜬다.
+        public RectTransform Frame => rim.rectTransform;
+        public Font Font => nameText.font;
+        public Sprite RoundSprite => moneyRoot.GetComponent<Image>().sprite;
 
         public void SetPlayer(string playerName, bool isMe)
         {
@@ -54,6 +58,8 @@ namespace HaemulBibim.Board
         public void SetMoney(int amount)
         {
             if (moneyKnown && amount == moneyTo) return;
+            // 미니게임을 하느라 보드가 가려진 동안에는 소리를 내지 않는다.
+            if (moneyKnown && amount > moneyTo && moneyText.canvas && moneyText.canvas.isActiveAndEnabled) HaemulAudio.Coin();
             moneyFrom = moneyKnown ? moneyShown : amount;
             moneyTo = amount;
             moneyAge = moneyKnown ? 0f : 99f;

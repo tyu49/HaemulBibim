@@ -85,6 +85,7 @@ namespace HaemulBibim.Board
 
             if (pair)
             {
+                HaemulAudio.OneShot(HaemulAudio.Clips.itemThrow, 0.5f);
                 Tween.UIAnchoredPositionX(icon, Side - 30f, 0.2f, Ease.InCubic);
                 Tween.LocalRotation(icon, new Vector3(0f, 0f, -360f), 0.2f);
                 yield return Wait(0.2f);
@@ -98,10 +99,15 @@ namespace HaemulBibim.Board
                     Tween.Scale(icon, 1.35f, 0.3f, 0.45f);
                 }
                 else Tween.Scale(icon, 1.35f, 0.85f, 0.15f);
+                HaemulAudio.OneShot(blocked ? HaemulAudio.Clips.itemBlock : HaemulAudio.Clips.itemHit, 0.6f);
                 Hit(Side);
                 Tween.PunchLocalPosition(b, new Vector3(34f, 10f, 0f), 0.4f, 12f);
             }
-            else Hit(middle);
+            else
+            {
+                HaemulAudio.OneShot(show.Amount < 0 || show.Moment == ItemMoment.Halved ? HaemulAudio.Clips.itemHit : HaemulAudio.Clips.itemBoost, 0.55f);
+                Hit(middle);
+            }
 
             string text = TextOf(show, blocked);
             if (text != null)

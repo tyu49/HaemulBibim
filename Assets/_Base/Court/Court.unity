@@ -6986,9 +6986,9 @@ MonoBehaviour:
   music: {fileID: 1864036025}
   effects: {fileID: 1978657201}
   tensionMusic: {fileID: 8300000, guid: 15ac7b291ade27f438417338b271551d, type: 3}
-  victoryMusic: {fileID: 8300000, guid: aa06baf9ce3c08e4bae673d8c3a8fa59, type: 3}
+  victoryMusic: {fileID: 8300000, guid: 64e7ea33d802a3f42ae1b5b6054423e5, type: 3}
   domainMusic: {fileID: 8300000, guid: 526156dd4d67ea140812808a5b1961bc, type: 3}
-  gavelSound: {fileID: 8300000, guid: 29f4210014bf10f44bd31791c6659b71, type: 3}
+  gavelSound: {fileID: 8300000, guid: 124954a3f312b6045ae10c24be9979d7, type: 3}
   gavelFastSound: {fileID: 8300000, guid: cfe20abd5fff1e049a64ea9581857095, type: 3}
   gavelFinalSound: {fileID: 8300000, guid: dad5bce0513617c4a899cf5fe5d661c0, type: 3}
   tickSound: {fileID: 8300000, guid: c623bba3f2354ec449426ebd732cc687, type: 3}
@@ -7000,7 +7000,7 @@ MonoBehaviour:
   bladeSound: {fileID: 8300000, guid: 0d82dc94f32258b409838706bcd65c81, type: 3}
   throwSound: {fileID: 8300000, guid: 43c235e36b598e94493ecfd3a85e57c6, type: 3}
   impactSound: {fileID: 8300000, guid: 1fdf592d44886d447aaf43250b946218, type: 3}
-  shatterSound: {fileID: 8300000, guid: 2115266be66037a4e9568cb53cc48e17, type: 3}
+  shatterSound: {fileID: 8300000, guid: 87309b3cf6733bb42b580513e9f4013b, type: 3}
   sansVoice: {fileID: 8300000, guid: 03be0a1e486bd0c4fa5d215e5b3c07ee, type: 3}
   cheerSound: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
 --- !u!4 &844038023

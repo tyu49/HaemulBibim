@@ -1041,9 +1041,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1 &109648542
 GameObject:
   m_ObjectHideFlags: 0
@@ -1848,9 +1845,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &202365780
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2453,9 +2447,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!222 &274263520
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3002,9 +2993,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &425446507
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6539,9 +6527,6 @@ MonoBehaviour:
   hoverScale: 1.14
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!222 &617839282
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6868,9 +6853,6 @@ MonoBehaviour:
   hoverScale: 1.12
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &639098364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11124,9 +11106,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!222 &996382223
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11473,9 +11452,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0.29
   enterDistance: 700
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1054214363
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11982,9 +11958,6 @@ MonoBehaviour:
   hoverScale: 1.14
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!222 &1094697558
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12967,9 +12940,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1 &1279247861
 GameObject:
   m_ObjectHideFlags: 0
@@ -14131,9 +14101,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0.21
   enterDistance: 700
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1472121749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14293,9 +14260,6 @@ MonoBehaviour:
   hoverScale: 1.12
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1502271137
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14492,9 +14456,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1535248814
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14979,9 +14940,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1 &1584801199
 GameObject:
   m_ObjectHideFlags: 0
@@ -15365,9 +15323,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1 &1611346257
 GameObject:
   m_ObjectHideFlags: 0
@@ -16542,9 +16497,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0.13
   enterDistance: 700
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1826729661
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17110,9 +17062,6 @@ MonoBehaviour:
   hoverScale: 1.05
   enterDelay: 0.05
   enterDistance: 700
-  sound: {fileID: 1422383180}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1954340850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18064,10 +18013,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1422383178}
     m_Modifications:
-    - target: {fileID: 447828924698384349, guid: db9aace3cd1cc8544bd0b60df8bb4a52, type: 3}
-      propertyPath: sound
-      value:
-      objectReference: {fileID: 1422383180}
     - target: {fileID: 888397076026538387, guid: db9aace3cd1cc8544bd0b60df8bb4a52, type: 3}
       propertyPath: m_Pivot.x
       value: 0

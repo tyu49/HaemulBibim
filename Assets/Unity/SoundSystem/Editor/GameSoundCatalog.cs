@@ -124,7 +124,9 @@ namespace SoundSystem.Editor
                 {
                     var roots = scene.GetRootGameObjects();
                     Scan(Collect(roots));
-                    if (!roots.Any(r => r.GetComponentsInChildren<AudioSource>(true).Any(IsMusic)))
+                    // These scenes have managed tracks in GameAudioSet (including four board eras).
+                    if (scene.name != "MainMenu" && scene.name != "Lobby" && scene.name != "Test_BoardMap" &&
+                        !roots.Any(r => r.GetComponentsInChildren<AudioSource>(true).Any(IsMusic)))
                         rows.Insert(0, new GameSoundSlot { file = file, objectPath = "씬 시작 시 반복 재생",
                             component = "BGM", field = "sceneBgm", key = MusicKey });
                 }

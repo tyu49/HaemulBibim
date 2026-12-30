@@ -12,7 +12,7 @@ namespace HaemulBibim.ColorMemory
         [SerializeField] private CanvasGroup eye, clock, flash;
         [SerializeField] private RectTransform clockFill;
         [SerializeField] private Image clockImage;
-        [SerializeField] private TextMeshProUGUI seconds;
+        [SerializeField] private TextMeshProUGUI seconds, count;
         [SerializeField] private GameObject retry;
         [SerializeField] private Color roundOn = new(1f, 0.82f, 0.2f), roundOff = new(1f, 1f, 1f, 0.25f);
         [SerializeField] private Color calm = Color.white, hurry = new(1f, 0.3f, 0.25f);
@@ -23,7 +23,16 @@ namespace HaemulBibim.ColorMemory
         {
             eye.alpha = clock.alpha = flash.alpha = 0f;
             retry.SetActive(false);
+            count.text = "";
             HideRounds();
+        }
+
+        /// <summary>0이면 숫자를 지우고 화면을 번쩍인다.</summary>
+        public void ShowCount(int number)
+        {
+            count.text = number > 0 ? number.ToString() : "";
+            if (number > 0) Tween.Scale(count.transform, 2.2f, 1f, 0.22f, Ease.OutBack);
+            else ShowGo();
         }
 
         public void ShowRound(int current)

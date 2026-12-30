@@ -68,6 +68,9 @@ namespace HaemulBibim.Menu
 
         private bool IsConnecting => roomPanel.activeSelf && !createRoomButton.interactable;
 
+        /// <summary>첫 화면(Play, Customize...)이 보이는지</summary>
+        public bool IsHome => mainPanel.activeSelf;
+
         public void ShowRoomPanel(bool show)
         {
             mainPanel.SetActive(!show);

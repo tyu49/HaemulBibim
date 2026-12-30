@@ -134,12 +134,16 @@ namespace HaemulBibim.ColorMemory
 
         // ---------- 서버: 진행을 모두에게 전하기 ----------
 
+        void IColorStage.Count(int number) => CountRpc(number);
         void IColorStage.BeginRound(int round, int length) => RoundRpc(round, length);
         void IColorStage.ShowColor(int color) => ColorRpc(color);
         void IColorStage.Go(int length, float seconds) => GoRpc(length, seconds);
         void IColorStage.Entered(int seat, int index) => EnteredRpc(seat, index);
         void IColorStage.Reveal(int[] sequence, int[] answers, int[] totals) => RevealRpc(sequence, answers, totals);
         void IColorStage.ShowRanks(int[] ranks) => RanksRpc(ranks);
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void CountRpc(int number) { if (game != null) game.Count(number); }
 
         [Rpc(SendTo.ClientsAndHost)]
         private void RoundRpc(int round, int length) { if (game != null) game.BeginRound(round, length); }

@@ -1525,8 +1525,6 @@ MonoBehaviour:
     background: {fileID: 1952853197}
     nameText: {fileID: 1418642498}
     statusText: {fileID: 8890721}
-  uiAudioSource: {fileID: 533510926}
-  buttonClickClip: {fileID: 0}
 --- !u!82 &533510926
 AudioSource:
   m_ObjectHideFlags: 0

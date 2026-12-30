@@ -70,6 +70,7 @@ namespace HaemulBibim.Board
             dim.gameObject.SetActive(true);
             swapRow.gameObject.SetActive(false);
             Tween.Alpha(dim, 0f, 1f, 0.15f);
+            HaemulAudio.OneShot(HaemulAudio.Clips.reward, 0.55f);
 
             rankLabel.text = rank.ToString();
             medalImage.color = MedalColors[Mathf.Clamp(rank - 1, 0, MedalColors.Length - 1)];

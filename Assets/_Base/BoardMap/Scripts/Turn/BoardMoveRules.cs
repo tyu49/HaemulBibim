@@ -66,6 +66,12 @@ namespace HaemulBibim.Board
         {
             first = random.Next(1, DiceFaces + 1);
             second = random.Next(1, DiceFaces + 1);
+            SetRoll(first, second);
+        }
+
+        /// <summary>눈이 이미 정해진 굴림. 특수 주사위로 고른 눈도 여기로 온다.</summary>
+        public void SetRoll(int first, int second)
+        {
             Remaining = first + second;
             ExtraRoll = first == second;
         }

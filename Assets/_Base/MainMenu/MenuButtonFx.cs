@@ -16,9 +16,6 @@ namespace HaemulBibim.Menu
         [SerializeField] private float hoverScale = 1.05f;
         [SerializeField] private float enterDelay;
         [SerializeField] private float enterDistance = 700f;
-        [SerializeField] private AudioSource sound;
-        [SerializeField] private AudioClip hoverClip;
-        [SerializeField] private AudioClip clickClip;
 
         private Button button;
         private Vector2 home;
@@ -29,7 +26,6 @@ namespace HaemulBibim.Menu
         {
             button = GetComponent<Button>();
             home = body.anchoredPosition;
-            button.onClick.AddListener(() => PlaySound(clickClip, 0.6f));
         }
 
         private void OnEnable()
@@ -60,17 +56,7 @@ namespace HaemulBibim.Menu
             body.localScale = new Vector3(scale, scale, 1f);
         }
 
-        private void PlaySound(AudioClip clip, float volume)
-        {
-            if (sound != null && clip != null) sound.PlayOneShot(clip, volume);
-        }
-
-        public void OnPointerEnter(PointerEventData e)
-        {
-            hovered = true;
-            if (button.interactable) PlaySound(hoverClip, 0.25f);
-        }
-
+        public void OnPointerEnter(PointerEventData e) => hovered = true;
         public void OnPointerExit(PointerEventData e) => hovered = pressed = false;
         public void OnPointerDown(PointerEventData e) => pressed = button.interactable;
         public void OnPointerUp(PointerEventData e) => pressed = false;

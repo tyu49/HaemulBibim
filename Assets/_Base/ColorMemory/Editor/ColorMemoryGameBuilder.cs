@@ -114,10 +114,28 @@ namespace HaemulBibim.ColorMemory.EditorTools
             AudioClip victory = AssetDatabase.FindAssets("GANGNAM t:AudioClip", new[] { Race + "Audio" }).Select(id => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(id))).First();
             AudioSource effects = Source(game.transform, "Effects", 1f), music = Source(game.transform, "Music", 0.4f);
             music.loop = true;
+            AddIntroSound(game.transform, channel);
             Set(game, ("view", Find<Camera>()), ("screen", screen), ("seats", seats), ("confetti", Confetti(game.transform)), ("intro", BuildIntro(channel, game.transform)), ("hud", BuildHud()),
                 ("effects", effects), ("music", music), ("tones", Enumerable.Range(0, 6).Select(i => Clip("Tone_" + i)).ToArray()),
-                ("goSound", Clip("Go")), ("hopSound", Clip("Hop")), ("wrongSound", Clip("Wrong")), ("rightSound", Clip("Right")), ("tickSound", Clip("Tick")),
+                ("countSound", AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Base/ArmWrestle/Audio/Count.wav")), ("goSound", Clip("Go")), ("hopSound", Clip("Hop")), ("wrongSound", Clip("Wrong")), ("rightSound", Clip("Right")), ("tickSound", Clip("Tick")),
                 ("cheerSound", AssetDatabase.LoadAssetAtPath<AudioClip>(Race + "Audio/Children yay.ogg")), ("victoryMusic", victory));
+        }
+
+        // 인트로는 소리를 채널로 보내기만 하므로 이 씬에서 받아 틀어 준다.
+        private static void AddIntroSound(Transform parent, Object channel)
+        {
+            var sound = new GameObject("IntroSound", typeof(AudioSource), typeof(SoundManager));
+            sound.transform.SetParent(parent, false);
+            Set(sound.GetComponent<SoundManager>(), ("_soundChannel", channel));
+        }
+
+        // 카운트다운 숫자. 검은 전광판 위에 겹쳐 보인다.
+        private static TextMeshProUGUI AddCount(Transform hud)
+        {
+            TextMeshProUGUI count = Text("Count", hud, Middle, new Vector2(0f, 270f), 380f);
+            count.color = Yellow;
+            count.fontStyle = FontStyles.Bold;
+            return count;
         }
 
         private static ParticleSystem Confetti(Transform parent)
@@ -173,7 +191,7 @@ namespace HaemulBibim.ColorMemory.EditorTools
             Stretch(flash.rectTransform);
 
             var hud = root.gameObject.AddComponent<ColorMemoryHud>();
-            Set(hud, ("rounds", rounds), ("eye", Group(eye)), ("clock", Group(clock)), ("flash", Group(flash)), ("clockFill", fill.rectTransform), ("clockImage", fill), ("seconds", seconds), ("retry", retry.gameObject));
+            Set(hud, ("rounds", rounds), ("eye", Group(eye)), ("clock", Group(clock)), ("flash", Group(flash)), ("clockFill", fill.rectTransform), ("clockImage", fill), ("seconds", seconds), ("count", AddCount(root)), ("retry", retry.gameObject));
             return hud;
         }
 

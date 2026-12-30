@@ -6,7 +6,8 @@ namespace HaemulBibim.OfficeEscape
 {
     /// <summary>
     /// 상사가 네발로 사무실을 돈다. 확 기어갔다가 멈춰서 주변을 살피고, 버튼이 눌리면 그 자리로 돌진한다.
-    /// 플레이어가 눈에 띄면 쫓아가고 몸에 닿으면 덮친다. 벽 뒤로 숨으면 마지막으로 본 곳까지 가서 살핀 뒤 포기한다.
+    /// 플레이어가 눈에 띄면 쫓아가고 몸에 닿으면 덮친다. 모퉁이를 돌아 숨어도 한동안 발소리를 따라 쫓고,
+    /// 놓치거나 버튼에 늦게 도착하면 도망친 쪽을 몇 번 더 뒤진 뒤에야 순찰로 돌아간다.
     /// 온라인에서는 방장만 생각하고, 나머지는 Follow로 받은 위치와 동작을 그대로 보여 준다.
     /// </summary>
     [DisallowMultipleComponent, RequireComponent(typeof(Animator), typeof(Rigidbody), typeof(CapsuleCollider))]
@@ -46,16 +47,19 @@ namespace HaemulBibim.OfficeEscape
 
         [Header("멈추는 때")]
         [SerializeField, Tooltip("한 번에 기어가는 거리의 최소와 최대")] private Vector2 dashDistance = new(3f, 7.5f);
-        [SerializeField, Min(0f), Tooltip("멈춰서 주변을 살피는 시간(초)")] private float lookSeconds = 1.6f;
-        [SerializeField, Min(0f), Tooltip("버튼에 도착해 살피는 시간(초)")] private float investigateSeconds = 2.4f;
-        [SerializeField, Min(0f), Tooltip("버튼 소리를 듣고 벌떡 일어서는 시간(초). 플레이어가 도망칠 틈이다.")] private float alertSeconds = 0.6f;
+        [SerializeField, Min(0f), Tooltip("멈춰서 주변을 살피는 시간(초)")] private float lookSeconds = 1.1f;
+        [SerializeField, Min(0f), Tooltip("버튼에 도착해 살피는 시간(초)")] private float investigateSeconds = 0.6f;
+        [SerializeField, Min(0f), Tooltip("버튼 소리를 듣고 벌떡 일어서는 시간(초). 플레이어가 도망칠 틈이다.")] private float alertSeconds = 0.5f;
 
         [Header("발견과 추격")]
-        [SerializeField, Min(0f), Tooltip("볼 수 있는 거리")] private float sightDistance = 4.8f;
-        [SerializeField, Range(1f, 360f), Tooltip("볼 수 있는 각도. Gaze 불빛보다 조금 넓다.")] private float sightAngle = 64f;
-        [SerializeField, Min(0.1f), Tooltip("쫓아가는 속도")] private float chaseSpeed = 3.7f;
-        [SerializeField, Min(0f), Tooltip("이 시간(초) 동안 벽에 가려 못 보면 놓친다.")] private float loseSeconds = 0.5f;
-        [SerializeField, Min(0f), Tooltip("발견하고 벌떡 일어서는 시간(초). 이만큼 먼저 도망칠 수 있다.")] private float noticeSeconds = 0.7f;
+        [SerializeField, Min(0f), Tooltip("볼 수 있는 거리")] private float sightDistance = 5.4f;
+        [SerializeField, Range(1f, 360f), Tooltip("볼 수 있는 각도. Gaze 불빛보다 조금 넓다.")] private float sightAngle = 80f;
+        [SerializeField, Min(0f), Tooltip("이 거리 안에 있으면 등 뒤에 있어도 알아챈다. 벽에 가리면 모른다.")] private float hearDistance = 1.8f;
+        [SerializeField, Min(0.1f), Tooltip("쫓아가는 속도")] private float chaseSpeed = 3.8f;
+        [SerializeField, Min(0f), Tooltip("벽에 가려 못 봐도 이 시간(초) 동안은 발소리를 따라 계속 쫓는다.")] private float loseSeconds = 1.2f;
+        [SerializeField, Min(0), Tooltip("놓치거나 버튼에 도착한 뒤 도망친 쪽을 뒤지는 횟수")] private int huntCount = 1;
+        [SerializeField, Min(0f), Tooltip("한 번 뒤질 때 기어가는 거리")] private float huntDistance = 5f;
+        [SerializeField, Min(0f), Tooltip("발견하고 벌떡 일어서는 시간(초). 이만큼 먼저 도망칠 수 있다.")] private float noticeSeconds = 0.6f;
         [SerializeField, Min(1f), Tooltip("덮치고 다시 움직이기까지의 시간(초)")] private float pounceSeconds = 1.4f;
 
         // 지금 가는 길의 꺾이는 점. node가 0 이상이면 그 번호의 칸이다.
@@ -71,6 +75,9 @@ namespace HaemulBibim.OfficeEscape
         private bool charging;
         private bool strayed;           // 순찰 길에서 벗어났는가
         private OfficePlayer target;    // 쫓거나 덮치는 중인 플레이어
+        private OfficePlayer suspect;   // 놓쳤거나 버튼을 누르고 달아난 플레이어
+        private int huntsLeft;
+        private int heardStation = -1;  // 덮치는 동안 눌린 버튼
         private float replanAt;
         private float seenAt;
         private float pounceStart;
@@ -144,7 +151,12 @@ namespace HaemulBibim.OfficeEscape
             else if (state == State.Pounce) Maul();
             else if (Time.time >= waitUntil)
             {
-                if (state == State.Alert) Dash();
+                if (state == State.Alert)
+                {
+                    seenAt = Time.time;     // 일어서 있던 시간은 놓친 시간으로 치지 않는다
+                    Dash();
+                }
+                else if (huntsLeft > 0 && suspect && suspect.IsWorking) Hunt();
                 else Patrol();
             }
 
@@ -154,14 +166,54 @@ namespace HaemulBibim.OfficeEscape
         /// <summary>station번 버튼으로 돌진한다. 어디서 무엇을 하고 있었든 바로 방향을 튼다.</summary>
         private void ChargeTo(int station)
         {
-            if (!isActiveAndEnabled || path.Count == 0 || target) return;    // 사람을 쫓는 중에는 버튼 소리에 돌아보지 않는다
+            if (!isActiveAndEnabled || isPuppet || path.Count == 0) return;
+            if (state == State.Pounce)
+            {
+                heardStation = station;
+                return;
+            }
+            // 눈앞의 사람을 쫓는 중에는 버튼 소리에 돌아보지 않는다.
+            if (target && !Blocked(target.transform.position, 0f)) return;
+            target = null;
             Transform spot = map.stations[station];
+            suspect = NearestPlayer(spot.position);
+            huntsLeft = huntCount;
+            // 이미 다른 버튼으로 달려가던 중이면 다시 일어서지 않고 바로 방향을 튼다.
+            bool alreadyRunning = charging && state == State.Dash;
             HeadTo(map.NearestNode(map.transform.InverseTransformPoint(spot.position)));
             strayed = true;
             AddCorner(spot.position - spot.forward * ButtonGap, -1);
             Smooth();
             charging = true;
-            RearUp(spot.position, alertSeconds);
+            if (alreadyRunning) Dash();
+            else RearUp(spot.position, alertSeconds);
+        }
+
+        private OfficePlayer NearestPlayer(Vector3 point)
+        {
+            OfficePlayer nearest = null;
+            foreach (OfficePlayer player in map.Players)
+                if (player.IsWorking && (!nearest || Vector3.Distance(player.transform.position, point) < Vector3.Distance(nearest.transform.position, point))) nearest = player;
+            return nearest;
+        }
+
+        /// <summary>달아난 사람이 있는 쪽으로 huntDistance만큼 길을 따라가 본다.</summary>
+        private void Hunt()
+        {
+            huntsLeft--;
+            charging = false;
+            strayed = true;
+            HeadTo(map.NearestNode(map.transform.InverseTransformPoint(suspect.transform.position)));
+            float length = 0f;
+            for (int i = 1; i < corners.Count; i++)
+            {
+                length += Vector3.Distance(corners[i - 1].point, corners[i].point);
+                if (length < huntDistance) continue;
+                corners.RemoveRange(i + 1, corners.Count - i - 1);
+                break;
+            }
+            Smooth();
+            Dash();
         }
 
         private void RearUp(Vector3 toward, float seconds)
@@ -240,15 +292,16 @@ namespace HaemulBibim.OfficeEscape
             if (target)
             {
                 // 이미 쫓는 사람은 고개를 돌리지 않아도 벽에 가리지만 않으면 놓치지 않는다.
-                if (Blocked(target.transform.position, 0f))
+                if (!Blocked(target.transform.position, 0f)) seenAt = Time.time;
+                else if (state == State.Dash && Time.time - seenAt >= loseSeconds)
                 {
-                    if (state != State.Dash || Time.time - seenAt < loseSeconds) return;
+                    suspect = target;
+                    huntsLeft = huntCount;
                     target = null;
-                    LookAbout(lookSeconds);
+                    LookAbout(investigateSeconds);
                     return;
                 }
-                seenAt = Time.time;
-                if (state != State.Dash || seenAt < replanAt) return;
+                if (state != State.Dash || Time.time < replanAt) return;
                 replanAt = Time.time + ReplanSeconds;
                 PlanTo(target.transform.position);
                 return;
@@ -261,7 +314,7 @@ namespace HaemulBibim.OfficeEscape
                 if (!player.IsWorking) continue;
                 Vector3 to = player.transform.position - transform.position;
                 to.y = 0f;
-                if (to.magnitude >= best || Vector3.Angle(look, to) > sightAngle * 0.5f || Blocked(player.transform.position, 0f)) continue;
+                if (to.magnitude >= best || to.magnitude > hearDistance && Vector3.Angle(look, to) > sightAngle * 0.5f || Blocked(player.transform.position, 0f)) continue;
                 best = to.magnitude;
                 target = player;
             }
@@ -345,7 +398,12 @@ namespace HaemulBibim.OfficeEscape
             corners.Clear();
             corners.Add((transform.position, -1));
             Smooth();
+            huntsLeft = 0;
             LookAbout(lookSeconds);
+            if (heardStation < 0) return;
+            int station = heardStation;
+            heardStation = -1;
+            ChargeTo(station);
         }
 
         private void LookAbout(float seconds)
@@ -407,8 +465,8 @@ namespace HaemulBibim.OfficeEscape
             }
             if (travelled < path[^1].length) return;
 
-            target = null;      // 마지막으로 본 곳까지 왔다. 둘러보다가 눈에 띄면 다시 쫓는다
-            LookAbout(charging ? investigateSeconds : lookSeconds);
+            if (target) return;     // 쫓는 중이면 Watch가 곧 길을 다시 잡는다
+            LookAbout(charging || huntsLeft > 0 ? investigateSeconds : lookSeconds);
         }
 
         // ---------- 길 찾기 ----------

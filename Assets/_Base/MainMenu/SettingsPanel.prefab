@@ -620,9 +620,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 0}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1 &1601883872135436688
 GameObject:
   m_ObjectHideFlags: 0
@@ -1273,6 +1270,7 @@ GameObject:
   - component: {fileID: 888397076026538387}
   - component: {fileID: 3693650375866994043}
   - component: {fileID: 6859145053127797825}
+  - component: {fileID: 6120457731904428817}
   m_Layer: 5
   m_Name: SettingsPanel
   m_TagString: Untagged
@@ -3572,3 +3570,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &6120457731904428817
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3986130787728091592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b7d2f64c1ea4935a0f8d35b6e92c70d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HaemulBibim.Menu.SettingsControls
+  master: {fileID: 311477703648274979}
+  music: {fileID: 4250032756808968271}
+  effects: {fileID: 5103180217627040276}
+  fullscreen: {fileID: 7100514720788213527}

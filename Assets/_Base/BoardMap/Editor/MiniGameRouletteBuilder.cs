@@ -68,19 +68,24 @@ namespace HaemulBibim.Board.EditorTools
 
             TextMeshProUGUI fuse = Text("Fuse", root, Vector2.zero, Vector2.zero, 92f);
             RectTransform controls = Rect("Controls", root, Bottom, new Vector2(0f, 90f), new Vector2(700f, 160f));
-            MoveKeys(controls, new Vector2(-150f, 0f), 62f);
-            RectTransform slap = Slap(controls, new Vector2(150f, 0f), 170f);
+            MoveKeys(controls, new Vector2(-220f, 0f), 62f);
+            RectTransform run = Run(controls, new Vector2(0f, -32f), 74f);
+            RectTransform slap = Slap(controls, new Vector2(190f, 0f), 170f);
+            CanvasGroup stamina = Stamina(root, out Image staminaFill);
             Image flash = Flash(root);
             MiniGameRankList ranks = Ranks(root, flash);
             Set(hud, ("controller", controller), ("view", Find<Camera>(scene)), ("fuse", fuse.rectTransform), ("fuseSeconds", fuse), ("number", Number(root)), ("controls", Group(controls)),
-                ("slapIcon", slap), ("ranks", ranks), ("retry", Retry(root)));
+                ("slapIcon", slap), ("runIcon", run), ("stamina", stamina), ("staminaFill", staminaFill), ("source", Source(root)), ("tiredSound", Clip(Walk + "Audio/Gasp.wav")),
+                ("ranks", ranks), ("retry", Retry(root)));
+            foreach (BombPassParticipant person in scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<BombPassParticipant>(true))) GaitEffects(person);
+
 
             Transform intro = Canvas(scene, "Intro", 20);
             RectTransform panel = Intro(intro, "폭탄 돌리기!", icons =>
             {
-                RectTransform keys = Rect("Move", icons, Middle, new Vector2(-220f, 0f), new Vector2(300f, 200f));
+                RectTransform keys = Rect("Move", icons, Middle, new Vector2(-330f, 0f), new Vector2(300f, 200f));
                 MoveKeys(keys, Vector2.zero, 92f);
-                return new[] { keys, Slap(icons, new Vector2(220f, 0f), 260f) };
+                return new[] { keys, Run(icons, new Vector2(0f, -48f), 112f), Slap(icons, new Vector2(300f, 0f), 260f) };
             });
             var popup = intro.gameObject.AddComponent<BombPassIntroGuidePopup>();
             Set(popup, ("rootPanel", panel.gameObject));
@@ -201,9 +206,70 @@ namespace HaemulBibim.Board.EditorTools
 
         private static RectTransform Slap(Transform parent, Vector2 position, float size)
         {
-            Image key = Picture("Slap", parent, WalkIcon("KeySpace"), Middle, position, Vector2.one * size, Color.white);
+            Image key = Picture("Slap", parent, WalkIcon("KeySpaceMark"), Middle, position, Vector2.one * size, Color.white);
             Picture("Fist", key.transform, Icon(Arm + "UI/Fist.png"), Middle, new Vector2(0f, size * 0.42f), Vector2.one * size * 0.5f, Color.white);
             return key.rectTransform;
+        }
+
+        private static RectTransform Run(Transform parent, Vector2 position, float size)
+        {
+            Image key = Picture("Run", parent, Icon(Arm + "UI/Shift.png"), Middle, position, Vector2.one * size, Color.white);
+            Picture("Shoe", key.transform, Icon(Pictures + "RunShoe.png"), Middle, new Vector2(0f, size * 0.98f), Vector2.one * size * 1.1f, Color.white);
+            return key.rectTransform;
+        }
+
+        private static CanvasGroup Stamina(Transform root, out Image fill)
+        {
+            Image back = Pill("Stamina", root, new Vector2(132f, 26f), Ink);
+            fill = Pill("Fill", back.transform, new Vector2(122f, 16f), Color.white);
+            // 왼쪽을 붙잡고 줄어든다.
+            fill.rectTransform.pivot = fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new Vector2(0f, 0.5f);
+            fill.rectTransform.anchoredPosition = new Vector2(5f, 0f);
+            return Group(back);
+        }
+
+        // 달릴 때의 흙먼지와 지쳤을 때의 땀방울. 말마다 하나씩 단다.
+        private static void GaitEffects(BombPassParticipant person)
+        {
+            Transform old = person.transform.Find("GaitEffects");
+            if (old) Object.DestroyImmediate(old.gameObject);
+            Transform holder = new GameObject("GaitEffects").transform;
+            holder.SetParent(person.transform, false);
+            ParticleSystem dust = Particles("Dust", holder, new Vector3(0f, -0.5f, 0f), new Color(0.98f, 0.92f, 0.76f), new Vector2(0.3f, 0.7f), 30f, 0.6f, 0.9f, -0.05f);
+            ParticleSystem sweat = Particles("Sweat", holder, new Vector3(0f, 0.62f, 0f), new Color(0.45f, 0.82f, 1f), new Vector2(0.18f, 0.3f), 14f, 0.65f, 3f, 1f);
+            Set(person, ("runDust", dust), ("tiredSweat", sweat));
+        }
+
+        private static ParticleSystem Particles(string name, Transform parent, Vector3 position, Color color, Vector2 size, float rate, float life, float speed, float gravity)
+        {
+            var particles = new GameObject(name).AddComponent<ParticleSystem>();
+            particles.transform.SetParent(parent, false);
+            particles.transform.localPosition = position;
+            particles.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            ParticleSystem.MainModule main = particles.main;
+            main.playOnAwake = false;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.7f, life);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.6f, speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(size.x, size.y);
+            main.startColor = color;
+            main.gravityModifier = gravity;
+            main.maxParticles = 60;
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.rateOverTime = rate;
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 40f;
+            shape.radius = 0.14f;
+            ParticleSystem.SizeOverLifetimeModule shrink = particles.sizeOverLifetime;
+            shrink.enabled = true;
+            shrink.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0f, 1f, 1f, 0f));
+            var renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+            renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(Walk + "Props/Walk_Dust.mat");
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return particles;
         }
 
         private static TextMeshProUGUI Number(Transform root)

@@ -45,7 +45,12 @@ namespace HaemulBibim.Board
                 .ChainDelay(delay)
                 .Chain(Tween.UIAnchoredPosition(body, Vector2.zero, 0.32f, Ease.OutBack))
                 .Chain(Tween.ScaleX(body, 0f, 0.12f, Ease.InSine))
-                .ChainCallback(this, card => { card.front.SetActive(true); card.back.SetActive(false); })
+                .ChainCallback(this, card => 
+                {
+                    card.front.SetActive(true);
+                    card.back.SetActive(false);
+                    HaemulAudio.OneShot(HaemulAudio.Clips.cardFlip, 0.45f);
+                })
                 .Chain(Tween.ScaleX(body, 1f, 0.2f, Ease.OutBack))
                 .Group(Tween.PunchScale(icon.transform, Vector3.one * 0.35f, 0.4f, 7f))
                 .ChainCallback(this, card => card.button.interactable = true);

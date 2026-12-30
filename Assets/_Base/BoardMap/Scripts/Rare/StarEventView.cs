@@ -27,7 +27,9 @@ namespace HaemulBibim.Board
         readonly float[] speeds = new float[4];
         readonly int[] beats = new int[4];
         GameObject transient;
-        AudioSource eventSounds, danceTrack;
+        AudioSource eventSounds, danceTrack, followupTrack;
+        internal bool DancePlaying => danceTrack;
+        internal AudioClip RainMusic => drops != null && assets ? assets.tacoRain : null;
         Transform mirror;
         Light sun;
         Color sunColor;
@@ -59,7 +61,7 @@ namespace HaemulBibim.Board
             hud.SetCinematic(true);
         }
 
-        void PlayEventSound(AudioClip clip)
+        void PlayEventSound(AudioClip clip,float volume=1f)
         {
             if(!clip || !world) return;
             if(!eventSounds)
@@ -67,7 +69,7 @@ namespace HaemulBibim.Board
                 eventSounds=world.AddComponent<AudioSource>();
                 eventSounds.playOnAwake=false;
             }
-            eventSounds.PlayOneShot(clip);
+            eventSounds.PlayOneShot(clip,volume);
         }
 
         internal void Reveal(int id,StarEvent result,BoardEraMap map,double begin,int seed)
@@ -121,9 +123,9 @@ namespace HaemulBibim.Board
             {
                 started=true;
                 transient=new GameObject("Star cut");
-                if(kind==StarEvent.Taco) { StartRain(); PlayEventSound(assets.tacoRain); }
+                if(kind==StarEvent.Taco) StartRain();
                 if(kind==StarEvent.EmojiMeteor) StartMeteorShower();
-                if(kind==StarEvent.Giant) StartGiant(start);
+                if(kind==StarEvent.Giant) { StartGiant(start); PlayEventSound(assets.bearArrival,.4f); }
                 if(kind==StarEvent.Dance || kind==StarEvent.Voltage)
                 {
                     for(int i=0;i<pawns.Length;i++) beats[i]=-1;
@@ -147,13 +149,21 @@ namespace HaemulBibim.Board
                 return;
             }
             var track=kind==StarEvent.Dance ? assets.danceMusic : assets.voltageMusic;
+            var second=kind==StarEvent.Dance ? (assets.danceFollowupAlt && UnityEngine.Random.value<.5f ? assets.danceFollowupAlt : assets.danceFollowup) : null;
+            if(!track) { track=second; second=null; }
             if(track && !danceTrack && !exploded)
             {
-                danceTrack=transient.AddComponent<AudioSource>();
-                danceTrack.playOnAwake=false;
+                danceTrack=HaemulAudio.Channel(transient,!second,kind==StarEvent.Dance ? .48f : .42f);
                 danceTrack.clip=track;
-                danceTrack.loop=true;
-                danceTrack.Play();
+                if(second)
+                {
+                    followupTrack=HaemulAudio.Channel(transient,true,.48f);
+                    followupTrack.clip=second;
+                    double begin=AudioSettings.dspTime+.06;
+                    danceTrack.PlayScheduled(begin);
+                    followupTrack.PlayScheduled(begin+(double)track.samples/track.frequency);
+                }
+                else danceTrack.Play();
             }
             if(kind==StarEvent.Dance) Disco(dance,p);
             else Voltage(dance,p);
@@ -276,7 +286,8 @@ namespace HaemulBibim.Board
         void EndDance()
         {
             if(danceTrack) danceTrack.Stop();
-            danceTrack=null;
+            if(followupTrack) followupTrack.Stop();
+            danceTrack=followupTrack=null;
             for(int i=0;i<dancers.Length;i++)
             {
                 var a=dancers[i];if(!a) continue;

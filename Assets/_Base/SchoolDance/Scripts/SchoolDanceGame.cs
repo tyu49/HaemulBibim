@@ -54,6 +54,9 @@ namespace HaemulBibim.SchoolDance
         private int localSeat = -1;
         private bool cameraFree, isOnline, isPlaying, isHolding, canRestart;
         private TeacherState teacherState;
+        private AudioSource watchMusic, classroom;
+        // 수업 음악은 녹음이 작아서 댄스 음악과 크기를 맞춘다.
+        private const float ClassroomGain = 2.2f;
 
         /// <summary>인트로가 끝났다.</summary>
         public event Action IntroFinished;
@@ -138,6 +141,9 @@ namespace HaemulBibim.SchoolDance
                 effects.PlayOneShot(bannerSound);
                 hud.ShowBanner(level == 1 ? "재경기!" : $"재경기 {level}!", $"{string.Join(", ", roundSeats.Select(seat => players[seat].Name))}   더 어려워집니다", 2.2f);
             }
+            if (!classroom) classroom = HaemulAudio.Channel(gameObject, true, 0f);
+            classroom.clip = HaemulAudio.Clips.classroomMusic;
+            if (classroom.clip) classroom.Play();
             music.pitch = roundPitch = 1f + 0.06f * level;
             if (!music.isPlaying) music.Play();
             musicTarget = musicVolume;
@@ -145,6 +151,7 @@ namespace HaemulBibim.SchoolDance
 
         public void SetTeacher(TeacherState state)
         {
+            if (state != TeacherState.Watching && watchMusic) watchMusic.Stop();
             teacherState = state;
             teacher.SetState(state);
             hud.Letterbox = false;
@@ -156,6 +163,10 @@ namespace HaemulBibim.SchoolDance
             if (state == TeacherState.Watching)
             {
                 music.volume = 0f;
+                if (classroom) classroom.volume = 0f;
+                if (!watchMusic) watchMusic = HaemulAudio.Channel(gameObject, true, Mathf.Min(1f, musicVolume * 1.6f));
+                watchMusic.clip = HaemulAudio.Clips.teacherWatching;
+                if (watchMusic.clip) watchMusic.Play();
                 effects.PlayOneShot(turnSound);
                 Shake(0.35f);
                 LookFrom(new Pose(home.position + home.forward * 0.2f, home.rotation), homeFov - 1.5f, 16f);
@@ -185,7 +196,9 @@ namespace HaemulBibim.SchoolDance
         public void Shoot(int[] targets)
         {
             teacherState = TeacherState.Shooting;
+            if (watchMusic) watchMusic.Stop();
             music.volume = musicTarget = 0f;
+            if (classroom) classroom.volume = 0f;
             hud.Letterbox = true;
             foreach (int seat in targets) seats[seat].Freeze(teacher.transform.position);
             teacher.Shoot(targets.Select(seat => seats[seat]).ToArray(), Aim, Hit, () =>
@@ -214,6 +227,7 @@ namespace HaemulBibim.SchoolDance
         private void Hit(SchoolDanceSeat target)
         {
             effects.PlayOneShot(gunSound);
+            HaemulAudio.OneShot(HaemulAudio.Clips.shotReaction, .52f);
             hud.Flash();
             Shake(1f);
             target.GetShot(teacher.transform.position);
@@ -244,6 +258,8 @@ namespace HaemulBibim.SchoolDance
             hud.ShowClock(false);
             hud.SetHint(DanceHint.None);
             chalkLoop.mute = true;
+            if (classroom) classroom.Stop();
+            if (watchMusic) watchMusic.Stop();
             musicTarget = musicVolume;
             effects.PlayOneShot(resultSound);
             for (int i = 0; i < players.Count; i++) seats[i].ShowRank(ranks[i], dances[i % dances.Length]);
@@ -271,7 +287,12 @@ namespace HaemulBibim.SchoolDance
 
         private void Update()
         {
-            music.volume = Mathf.MoveTowards(music.volume, musicTarget, Time.deltaTime * 2.5f);
+            bool studying = classroom && classroom.isPlaying && teacherState == TeacherState.Writing;
+            for (int i = 0; studying && i < players.Count; i++)
+                if (seats[i].IsDancing) studying = false;
+            float step = Time.deltaTime * 2.5f;
+            if (classroom) classroom.volume = Mathf.MoveTowards(classroom.volume, studying ? Mathf.Min(1f, musicTarget * ClassroomGain) : 0f, step * ClassroomGain);
+            music.volume = Mathf.MoveTowards(music.volume, studying ? 0f : musicTarget, step);
             Keyboard keyboard = Keyboard.current;
             if (canRestart && keyboard?.spaceKey.wasPressedThisFrame == true)
             {

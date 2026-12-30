@@ -225,6 +225,27 @@ namespace HaemulBibim.Board
             resume();
         }
 
+        /// <summary>서버 전용. 라이벌 이벤트 카드의 1대1. 이긴 사람이 prize를 받고 차례가 끝난다.</summary>
+        public void StartRivalDuel(ulong user, ulong rival, int prize)
+        {
+            if (IsServer && board.TryPauseTurn(out Action resume)) StartCoroutine(RivalDuel(user, rival, prize, resume));
+        }
+
+        private IEnumerator RivalDuel(ulong user, ulong rival, int prize, Action resume)
+        {
+            ulong winner = ulong.MaxValue;
+            bool done = false;
+            if (duel.StartDuel(user, rival, result => { winner = result; done = true; }))
+                while (!done) yield return null;
+
+            if (winner == user || winner == rival)
+            {
+                status.AddMoney(winner, prize);
+                yield return new WaitForSecondsRealtime(1.4f);
+            }
+            resume();
+        }
+
         /// <summary>벌거나 잃을 돈에 황금 돼지, 감봉, 보험증을 적용한다. BoardPlayerStatus가 부른다.</summary>
         private int AdjustMoney(ulong clientId, int amount)
         {

@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "반짝이는 목걸이를 {amount}에 샀습니다."
   eventImage: {fileID: 21300000, guid: d0530756a27a5e06be9408815a4386e0, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 18
+  amount: 36
   moneyEventId: 11
   statType: 0

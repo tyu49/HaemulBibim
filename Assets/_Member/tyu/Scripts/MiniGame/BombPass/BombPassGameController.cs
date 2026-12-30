@@ -33,8 +33,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [SerializeField] private bool useRectBoundsClamp = true;
 
         [Header("이동 및 감지")]
-        [SerializeField] private float moveSpeed = 6.5f;
-        [SerializeField] private float passRadius = 1.37f;
+        [SerializeField] private float walkSpeed = 4.6f;
+        [SerializeField] private float runSpeed = 8f;
+        [SerializeField] private float passRadius = 1.8f;
         [SerializeField] private Vector2 arenaHalfExtents = new Vector2(8.5f, 8.5f);
         [SerializeField] private OverlapRadiusTargetFinder targetFinder;
         [SerializeField] private BombPassNetworkSync networkSync;
@@ -365,7 +366,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                     slotColor,
                     spawnPos,
                     arenaHalfExtents,
-                    moveSpeed,
+                    walkSpeed,
+                    runSpeed,
                     passRadius,
                     useRectBoundsClamp,
                     showModelAfterReset: false);
@@ -460,7 +462,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                         localSlot,
                         localParticipant.transform.position,
                         localParticipant.ModelYaw,
-                        localParticipant.IsMoving);
+                        localParticipant.Gait);
 
                     if (localParticipant.ConsumePassRequest())
                     {
@@ -605,7 +607,15 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void FixedUpdate()
         {
-            if (isPlayingDeathSequence || CurrentPhase != BombPassPhase.Playing)
+            if (CurrentPhase != BombPassPhase.Playing)
+            {
+                // 라운드 사이에는 숨을 고르고 가득 찬 채로 다시 시작한다.
+                foreach (BombPassParticipant participant in activeParticipants)
+                    participant.Rest();
+                return;
+            }
+
+            if (isPlayingDeathSequence)
                 return;
 
             for (int i = 0; i < activeParticipants.Count; i++)

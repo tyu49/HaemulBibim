@@ -112,6 +112,7 @@ namespace HaemulBibim.Board
 
             // 1. 역으로 들어간다.
             PlaceDoor(from.Landmark);
+            HaemulAudio.OneShot(HaemulAudio.Clips.trainDoor);
             ShowShot(StationShot(from, out _), 0.8f);
             pawn.GetComponent<Animator>().speed = hopSpeed;
             yield return Hop(pawn, doorPoint, hopSpeed, () => Dust(pawn.transform.position, 6));
@@ -174,6 +175,7 @@ namespace HaemulBibim.Board
 
             // 4. 반대편 역에서 튀어나와 칸에 착지한다.
             PlaceDoor(to.Landmark);
+            HaemulAudio.OneShot(HaemulAudio.Clips.trainDoor);
             pawn.transform.position = insidePoint.position;
             train.Release();
             ShowTraffic(true);

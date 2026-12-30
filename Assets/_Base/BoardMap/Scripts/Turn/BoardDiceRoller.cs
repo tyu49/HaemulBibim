@@ -49,6 +49,25 @@ namespace HaemulBibim.Board
                 if (child != arena && child != diceCamera.transform) child.gameObject.SetActive(visible);
         }
 
+        /// <summary>주사위 몸통 색을 바꾼다. null이면 원래 색이다.</summary>
+        public void SetTint(Color? color)
+        {
+            MaterialPropertyBlock block = null;
+            if (color.HasValue)
+            {
+                block = new MaterialPropertyBlock();
+                block.SetColor("_BaseColor", color.Value);
+            }
+
+            foreach (Transform die in dice)
+            foreach (Renderer part in die.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] materials = part.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                    if (materials[i] != null && materials[i].name.StartsWith("Dice_Body")) part.SetPropertyBlock(block, i);
+            }
+        }
+
         /// <summary>first, second가 나오도록 굴린다. onHit에는 부딪힌 세기(0~1)가 전달된다.</summary>
         public IEnumerator Play(int first, int second, int seed, Action<float> onHit)
         {

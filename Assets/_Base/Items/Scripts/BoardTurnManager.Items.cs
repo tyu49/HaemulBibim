@@ -70,17 +70,18 @@ namespace HaemulBibim.Board
             if (Phase.Value == BoardTurnPhase.WaitForRoll && Deadline.Value < until) Deadline.Value = until;
         }
 
-        /// <summary>굴리기 전에 차례를 멈춘다. resume을 부르면 주사위를 기다리는 단계로 돌아간다.</summary>
+        /// <summary>굴리기 전이나 도착한 뒤에 차례를 멈춘다. resume을 부르면 멈춘 단계로 돌아간다.</summary>
         public bool TryPauseTurn(out Action resume)
         {
             resume = null;
-            if (!IsServer || Phase.Value != BoardTurnPhase.WaitForRoll) return false;
+            BoardTurnPhase paused = Phase.Value;
+            if (!IsServer || paused != BoardTurnPhase.WaitForRoll && paused != BoardTurnPhase.TurnEnd) return false;
             ulong actor = rules.Active.ClientId;
             Enter(BoardTurnPhase.MiniGame, 0f);
             resume = () =>
             {
                 if (IsSpawned && Phase.Value == BoardTurnPhase.MiniGame && rules.Active != null && rules.Active.ClientId == actor)
-                    Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
+                    Enter(paused, paused == BoardTurnPhase.TurnEnd ? turnEndSeconds : rollLimitSeconds);
             };
             return true;
         }

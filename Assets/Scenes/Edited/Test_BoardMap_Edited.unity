@@ -80114,7 +80114,6 @@ MonoBehaviour:
   hopSound: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
   arriveSound: {fileID: 8300000, guid: 5e0139f288657574f9dbb8a2bb6bb09c, type: 3}
   arrowSound: {fileID: 8300000, guid: 9db50bc31afe0664fa28faafa2fc02c9, type: 3}
-  chooseSound: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!1001 &1811982504
 PrefabInstance:
   m_ObjectHideFlags: 0

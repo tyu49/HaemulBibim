@@ -39,7 +39,7 @@ namespace HaemulBibim.Board
         [SerializeField] private ParticleSystem landingDust;
         [SerializeField] private ParticleSystem arriveBurst;
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip turnSound, diceSound, sumSound, hopSound, arriveSound, arrowSound, chooseSound;
+        [SerializeField] private AudioClip turnSound, diceSound, sumSound, hopSound, arriveSound, arrowSound;
 
         private readonly Queue<IEnumerator> queue = new Queue<IEnumerator>();
         private readonly List<BoardBranchArrow> arrows = new List<BoardBranchArrow>();
@@ -102,6 +102,33 @@ namespace HaemulBibim.Board
             Refresh();
         }
 
+        private AudioSource background;
+        private bool backgroundPaused;
+
+        private void UpdateMusic()
+        {
+            var star = manager.StarView;
+            AudioClip clip = HaemulAudio.Clips.BoardTrack(manager.MapIndex.Value, out float gain);
+            if (star && star.RainMusic) (clip, gain) = (star.RainMusic, 1f);
+            bool pause = UnityEngine.SceneManagement.SceneManager.GetActiveScene() != gameObject.scene || (star && star.DancePlaying);
+            if (!background) background = HaemulAudio.Channel(gameObject, true, .28f);
+            if (background.clip != clip)
+            {
+                background.Stop();
+                background.clip = clip;
+                background.volume = .28f * gain;
+                backgroundPaused = false;
+            }
+            if (!clip) return;
+            if (pause && background.isPlaying) { background.Pause(); backgroundPaused = true; }
+            else if (!pause && !background.isPlaying)
+            {
+                if (backgroundPaused) background.UnPause();
+                else background.Play();
+                backgroundPaused = false;
+            }
+        }
+
         private void OnEnable()
         {
             manager.StateChanged += Refresh;
@@ -120,6 +147,8 @@ namespace HaemulBibim.Board
             manager.PlayerRelocated -= OnPlayerRelocated;
             manager.MapChangeStarted -= OnMapChangeStarted;
             DisableSubway();
+            if (background) background.Stop();
+            backgroundPaused = false;
         }
 
         // ---------- 상태 반영 ----------
@@ -198,6 +227,7 @@ namespace HaemulBibim.Board
         {
             if (!manager.IsSpawned) return;
 
+            UpdateMusic();
             if (!playing && queue.Count > 0) StartCoroutine(PlayQueue());
             ShowPhase();
             UpdateIdlePawns();
@@ -253,13 +283,17 @@ namespace HaemulBibim.Board
 
         // ---------- 연출 재생 ----------
 
-        private void OnRollStarted(ulong actor, int first, int second, int seed, int id) =>
-            queue.Enqueue(PlayRoll(SlotOf(actor), first, second, seed, id));
+        private void OnRollStarted(ulong actor, int first, int second, int seed, int id, bool special) =>
+            queue.Enqueue(PlayRoll(SlotOf(actor), first, second, seed, id, special));
 
         private void OnMoveStarted(ulong actor, int[] path, int total, int stepsLeft, int id) =>
             queue.Enqueue(PlayMove(SlotOf(actor), path, total, stepsLeft, id));
 
-        private void OnMapChangeStarted(int newMap, int id) => queue.Enqueue(PlayMapChange(newMap, id));
+        private void OnMapChangeStarted(int newMap, int id)
+        {
+            HaemulAudio.OneShot(HaemulAudio.Clips.transitionWind, .32f);
+            queue.Enqueue(PlayMapChange(newMap, id));
+        }
 
         private IEnumerator PlayQueue()
         {
@@ -272,10 +306,11 @@ namespace HaemulBibim.Board
             playing = false;
         }
 
-        private IEnumerator PlayRoll(int slot, int first, int second, int seed, int id)
+        private IEnumerator PlayRoll(int slot, int first, int second, int seed, int id, bool special)
         {
             ClearArrows();
             hud.ShowDice(true);
+            dice.SetTint(special ? SpecialDicePanel.Gold : (Color?)null);
             if (slot >= 0) followCamera.Follow(pawns[slot].transform, 9f);
 
             yield return dice.Play(first, second, seed, strength =>
@@ -534,7 +569,7 @@ namespace HaemulBibim.Board
         {
             choiceSent = true;
             arrow.Choose();
-            PlaySound(chooseSound);
+            HaemulAudio.Click();
             manager.RequestBranchRpc(arrow.Option);
         }
 

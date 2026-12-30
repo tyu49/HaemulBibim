@@ -32,15 +32,26 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [SerializeField] private TextMeshProUGUI number;
         [SerializeField] private CanvasGroup controls;
         [SerializeField] private RectTransform slapIcon;
+        [SerializeField] private RectTransform runIcon;
+        [SerializeField] private CanvasGroup stamina;
+        [SerializeField] private Image staminaFill;
+        [SerializeField] private Vector3 staminaOffset = new(0f, -0.57f, -0.75f);
+        [SerializeField] private AudioSource source;
+        [SerializeField] private AudioClip tiredSound;
+        [SerializeField] private Color staminaFull = new(0.36f, 0.86f, 0.42f), staminaLow = new(1f, 0.72f, 0.16f);
         [SerializeField] private MiniGameRankList ranks;
         [SerializeField] private GameObject retry;
         [SerializeField] private Color calm = new(1f, 0.95f, 0.72f), hurry = new(1f, 0.3f, 0.25f);
 
+        private float staminaWidth;
+        private bool wasTired, wasRunning;
         private int shownNumber, shownFuse, shownHolder = BombPassMatchRules.InvalidParticipantId;
 
         private void Awake()
         {
             controls.alpha = 0f;
+            stamina.alpha = 0f;
+            staminaWidth = staminaFill.rectTransform.sizeDelta.x;
             number.text = string.Empty;
             fuse.gameObject.SetActive(false);
             retry.SetActive(false);
@@ -105,6 +116,38 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             controller.RestartMatch();
         }
 
+        // 내 말 발밑의 스태미나. 다른 사람이 지친 것은 땀과 느린 걸음으로 보인다.
+        private void FollowStamina()
+        {
+            BombPassParticipant mine = controller.CurrentPhase == BombPassPhase.Playing ? controller.GetParticipant(controller.LocalParticipantId) : null;
+            bool shown = mine != null && mine.IsAlive;
+            stamina.alpha = Mathf.MoveTowards(stamina.alpha, shown ? 1f : 0f, Time.deltaTime * 6f);
+            if (!shown) return;
+
+            stamina.transform.position = view.WorldToScreenPoint(mine.CenterPosition + staminaOffset);
+            RectTransform fill = staminaFill.rectTransform;
+            float height = fill.sizeDelta.y;
+            fill.sizeDelta = new Vector2(Mathf.Lerp(height, staminaWidth, mine.Stamina), height);
+            bool blink = mine.IsTired && Mathf.Repeat(Time.time * 6f, 1f) < 0.5f;
+            staminaFill.color = blink ? Color.white : mine.IsTired ? hurry : Color.Lerp(staminaLow, staminaFull, mine.Stamina * 1.6f - 0.3f);
+
+            if (mine.IsTired && !wasTired)
+            {
+                source.PlayOneShot(tiredSound);
+                Tween.CompleteAll(stamina.transform);
+                Tween.PunchScale(stamina.transform, Vector3.one * 0.5f, 0.4f, 8f);
+            }
+            wasTired = mine.IsTired;
+
+            bool running = mine.Gait == BombPassGait.Run;
+            if (running && !wasRunning)
+            {
+                Tween.StopAll(runIcon);
+                Tween.Scale(runIcon, 0.78f, 1f, 0.15f);
+            }
+            wasRunning = running;
+        }
+
         private void ShowNumber(int value)
         {
             if (shownNumber == value) return;
@@ -128,6 +171,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         // 말이 움직인 다음에 따라간다.
         private void LateUpdate()
         {
+            FollowStamina();
             BombPassParticipant holder = controller.CurrentPhase == BombPassPhase.Playing ? controller.GetParticipant(controller.BombHolderId) : null;
             bool shown = holder != null && holder.IsAlive;
             fuse.gameObject.SetActive(shown);

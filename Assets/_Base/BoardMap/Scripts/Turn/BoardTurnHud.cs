@@ -37,11 +37,13 @@ namespace HaemulBibim.Board
 
         private Transform stepsTarget;
         private float bannerAge = 99f, sumAge = 99f, stepsAge = 99f, diceShown;
-        private bool diceVisible, rollSent, cinematic;
+        private bool diceVisible, rollSent, cinematic, finishShown, specialShown;
+        private SpecialDicePanel special;
 
         private void Awake()
         {
             rollButton.onClick.AddListener(Roll);
+            special = SpecialDicePanel.Create(rollButton, bannerText.font, Roll);
             startButton.onClick.AddListener(() => manager.RequestStartRpc());
             banner.gameObject.SetActive(false);
             diceView.gameObject.SetActive(false);
@@ -61,7 +63,8 @@ namespace HaemulBibim.Board
         {
             if (rollSent || !CanRoll) return;
             rollSent = true;
-            manager.RequestRollRpc();
+            if (manager.IsSpecialDice.Value) manager.RequestSpecialRollRpc(special.First, special.Second);
+            else manager.RequestRollRpc();
         }
 
         private bool CanRoll => manager.IsMyTurn && manager.Phase.Value == BoardTurnPhase.WaitForRoll;
@@ -80,6 +83,23 @@ namespace HaemulBibim.Board
             bannerAge = 0f;
             bannerBackground.color = BoardTurnView.PlayerColors[slot];
             bannerText.text = manager.IsExtraRoll.Value ? "한 번 더!" : manager.IsMyTurn ? "내 차례!" : $"{NameOf(slot)}의 차례!";
+            banner.gameObject.SetActive(true);
+        }
+
+        private void ShowSpecialBanner()
+        {
+            bannerAge = 0f;
+            bannerBackground.color = SpecialDicePanel.Gold;
+            bannerText.text = "특수 주사위!";
+            banner.gameObject.SetActive(true);
+            HaemulAudio.OneShot(HaemulAudio.Clips.coin, 0.6f);
+        }
+
+        private void ShowFinishBanner()
+        {
+            bannerAge = 0f;
+            bannerBackground.color = new Color(0.95f, 0.62f, 0.1f);
+            bannerText.text = "게임 종료!";
             banner.gameObject.SetActive(true);
         }
 
@@ -133,18 +153,27 @@ namespace HaemulBibim.Board
             BoardTurnPhase phase = online ? manager.Phase.Value : BoardTurnPhase.Waiting;
             bool waiting = phase == BoardTurnPhase.Waiting;
             if (phase != BoardTurnPhase.WaitForRoll) rollSent = false;
+            if (phase == BoardTurnPhase.MatchEnd && !finishShown) ShowFinishBanner();
+            finishShown = phase == BoardTurnPhase.MatchEnd;
 
             roundText.transform.parent.gameObject.SetActive(online && !waiting);
             roundText.text = !online ? string.Empty
-                : manager.HasNextMap ? $"{manager.RoundInMap} / {manager.RoundsPerMap} 라운드"
-                : $"{manager.RoundInMap} 라운드";
+                : $"{manager.RoundInMap} / {manager.RoundsPerMap} 라운드";
             startButton.gameObject.SetActive(online && waiting && manager.IsServer);
-            rollButton.gameObject.SetActive(online && CanRoll);
+            bool specialDice = online && phase == BoardTurnPhase.WaitForRoll && manager.IsSpecialDice.Value;
+            rollButton.gameObject.SetActive(online && CanRoll && !specialDice);
+            special.Show(specialDice && CanRoll && !rollSent);
+            if (specialDice && !specialShown) ShowSpecialBanner();
+            // 아이템 대결로 잠깐 멈췄다 돌아올 때는 같은 특수 주사위이므로 다시 알리지 않는다.
+            specialShown = online && manager.IsSpecialDice.Value && (specialShown || specialDice);
         }
 
         private void Update()
         {
             if (!BoardSettingsMenu.IsOpen && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Roll();
+
+            // 고르던 눈이 있으면 시간이 끝나기 직전에 그대로 굴린다.
+            if (special.gameObject.activeSelf && manager.RemainingSeconds < 0.5f) Roll();
 
             group.alpha = Mathf.MoveTowards(group.alpha, cinematic ? 0f : 1f, Time.deltaTime * 3f);
             UpdatePrompt();
@@ -175,6 +204,9 @@ namespace HaemulBibim.Board
                         break;
                     case BoardTurnPhase.Waiting:
                         message = manager.IsServer ? $"{manager.Players.Count}명 접속 중" : "방장이 시작하기를 기다리는 중";
+                        break;
+                    case BoardTurnPhase.WaitForRoll when manager.IsSpecialDice.Value && !mine:
+                        message = $"특수 주사위의 눈을 고르는 중 {seconds}초";
                         break;
                     case BoardTurnPhase.WaitForRoll:
                         message = mine ? $"남은 시간 {seconds}초" : $"주사위를 기다리는 중 {seconds}초";

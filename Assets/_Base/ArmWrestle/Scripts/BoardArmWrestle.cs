@@ -116,6 +116,7 @@ namespace HaemulBibim.ArmWrestle
             nextEmote.Clear();
 
             isSceneReady = isSceneClosed = false;
+            yield return BoardMiniGames.GuideOnce("팔씨름 대회");
             CoverRpc();
             yield return new WaitForSecondsRealtime(panel.CoverDuration + 0.15f);
             SceneEventProgressStatus started = NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Additive);

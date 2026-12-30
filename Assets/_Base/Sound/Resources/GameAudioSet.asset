@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 668b6a8689a4e28775b48a13ee18ea93, type: 3}
+  m_Name: GameAudioSet
+  m_EditorClassIdentifier: Assembly-CSharp::GameAudioSet
+  uiClick: {fileID: 8300000, guid: 6cf6770fd4673f44e81d0c1e71c32a28, type: 3}
+  mainMenuMusic: {fileID: 8300000, guid: bf82f479195b534428c499d693476de4, type: 3}
+  lobbyMusic: {fileID: 8300000, guid: 0a0ccf4b981e1e2448dbe292bef36af7, type: 3}
+  map1Music: {fileID: 8300000, guid: 09be73a0ee0b02345b27eabbb833b53c, type: 3}
+  map2Music: {fileID: 8300000, guid: f12714628fac0b549917f9996d129d7e, type: 3}
+  map3Music: {fileID: 8300000, guid: 5d01768608679ff4d844574e3fb3e1ac, type: 3}
+  map4Music: {fileID: 8300000, guid: ad228d9c3e8a1f24db1a3a85a1da728a, type: 3}
+  transitionWind: {fileID: 8300000, guid: c077b6f8b4cbdd24e8cd6105ec83c2eb, type: 3}
+  transaction: {fileID: 8300000, guid: be203ac0c12b1904c87456dd0dce640f, type: 3}
+  jail: {fileID: 8300000, guid: a6725cf53fb68cf40a1feee2201f6259, type: 3}
+  trainDoor: {fileID: 8300000, guid: dfe6418c8847afc408683674c7607956, type: 3}
+  badCard: {fileID: 8300000, guid: 275830c3e410d844b88eca54c3582f7f, type: 3}
+  fired: {fileID: 8300000, guid: dcb1bef6af27d49469e46905b134676e, type: 3}
+  shock: {fileID: 8300000, guid: 9b58eeb0b8dc55a48842fbfb42dbf163, type: 3}
+  courtEntrance: {fileID: 8300000, guid: ac1d4869fcc099644ba6120844155f6f, type: 3}
+  armStrain: {fileID: 8300000, guid: 93be306a4a226e844ae32e283c1091b4, type: 3}
+  teacherWatching: {fileID: 8300000, guid: cea652ab6131ae94ca5a8540f3ad50b7, type: 3}
+  shotReaction: {fileID: 8300000, guid: 4aaddb3f78c0d46469453c97470e606e, type: 3}
+  bombWarning: {fileID: 8300000, guid: ed3b063c22fc1f24aae191d27c9bcb00, type: 3}
+  randomDeath: {fileID: 8300000, guid: 2f9d6be87c0a4135b7e14c80d3a5f619, type: 3}
+  dogBark: {fileID: 8300000, guid: 11aa6c7880ae85a4a875b8517d8c9175, type: 3}
+  classroomMusic: {fileID: 8300000, guid: c957acf4f28499044b113c1f19c2bc1e, type: 3}
+  goodCard: {fileID: 8300000, guid: 1661df303112c7b4e9d51bd5ddf63b3a, type: 3}
+  coin: {fileID: 8300000, guid: a76ea3f4ca5890f4f9ec2665360fefc3, type: 3}
+  itemThrow: {fileID: 8300000, guid: 43c235e36b598e94493ecfd3a85e57c6, type: 3}
+  itemHit: {fileID: 8300000, guid: 625b174729b6a3c40a98c04efed40cc9, type: 3}
+  itemBlock: {fileID: 8300000, guid: dd88700fc2158a6489a7d80db820f92e, type: 3}
+  itemBoost: {fileID: 8300000, guid: d199f66292be9834db5706506be2aed7, type: 3}
+  reward: {fileID: 8300000, guid: d7a77c593ea738d4ebabdd8bf98a4207, type: 3}
+  cardFlip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
+  bombMusic: {fileID: 8300000, guid: 473b50b9d33f978419c6a58d8e53aa42, type: 3}
+  timerMusic: {fileID: 8300000, guid: 15ac7b291ade27f438417338b271551d, type: 3}
+  memoryMusic: {fileID: 8300000, guid: 0a0ccf4b981e1e2448dbe292bef36af7, type: 3}
+  raceWaitMusic: {fileID: 8300000, guid: 0a0ccf4b981e1e2448dbe292bef36af7, type: 3}
+  map1Extra:
+  - {fileID: 8300000, guid: 713a88bc839e75c47a748208c3436f18, type: 3}
+  map1Gain:
+  - 1
+  - 1.9
+  map2Extra:
+  - {fileID: 8300000, guid: 72039bdac6847ec48bb81cbd24443052, type: 3}
+  - {fileID: 8300000, guid: 3262d235e94b0174d8c0c0630b874c59, type: 3}
+  map2Gain:
+  - 0.6
+  - 0.9
+  - 0.8
+  map3Extra: []
+  map3Gain:
+  - 0.5
+  map4Extra:
+  - {fileID: 8300000, guid: ce8e4229760f1634eb8914b14d527b7c, type: 3}
+  - {fileID: 8300000, guid: 5b187b95a08b8af42a61dcf4f3338d0f, type: 3}
+  map4Gain:
+  - 0.31
+  - 0.35
+  - 0.54

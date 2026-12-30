@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "해외여행을 떠나려고 항공권을 {amount}에 샀습니다."
   eventImage: {fileID: 21300000, guid: 9fa14e6327105839a9413acc5960de7e, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 30
+  amount: 60
   moneyEventId: 12
   statType: 0

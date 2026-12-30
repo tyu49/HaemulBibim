@@ -567,6 +567,8 @@ namespace BoardGameRelayLobby
                 LoadingScreen.Show(sceneName, load, "대기실로 들어가는 중");
             else if (sceneName == GameSceneName)
                 LoadingScreen.Show(sceneName, load);
+            else if (sceneName == FinalStandings.SceneName)
+                LoadingScreen.Show(sceneName, load, "시상식장으로 가는 중");
         }
 
         private void HandleSceneLoadCompleted(
