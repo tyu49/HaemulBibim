@@ -85,6 +85,7 @@ namespace HaemulBibim.Board
             account.SavedDue = board.Round.Value + savingsRounds;
             status.Transfer(Visitor, -amount);
             SetAccount(Visitor, account);
+            TransactionSoundRpc();
         }
 
         /// <summary>만기 전에 찾는다. 이자는 없다.</summary>
@@ -96,6 +97,7 @@ namespace HaemulBibim.Board
             status.Transfer(Visitor, account.Saved);
             account.Saved = account.SavedPayout = account.SavedDue = 0;
             SetAccount(Visitor, account);
+            TransactionSoundRpc();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -108,6 +110,7 @@ namespace HaemulBibim.Board
             account.DebtDue = board.Round.Value + loanRounds;
             status.Transfer(Visitor, amount);
             SetAccount(Visitor, account);
+            TransactionSoundRpc();
         }
 
         /// <summary>가진 돈으로 갚을 수 있는 만큼 갚는다.</summary>
@@ -121,6 +124,7 @@ namespace HaemulBibim.Board
             status.Transfer(Visitor, -paid);
             account.Debt -= paid;
             SetAccount(Visitor, account);
+            TransactionSoundRpc();
         }
 
         private bool IsValidAmount(int amount, int limit) => amount > 0 && amount <= limit && amount % step == 0;
@@ -161,6 +165,13 @@ namespace HaemulBibim.Board
         }
 
         private BankAccount AccountOf(ulong clientId) => accounts.TryGetValue(clientId, out BankAccount account) ? account : default;
+
+        /// <summary>맡긴 원금에서 빚을 뺀 값. 결산에서 총재산을 셀 때 서버만 쓴다.</summary>
+        public int NetOf(ulong clientId)
+        {
+            BankAccount account = AccountOf(clientId);
+            return account.Saved - account.Debt;
+        }
 
         private void SetAccount(ulong clientId, BankAccount account)
         {

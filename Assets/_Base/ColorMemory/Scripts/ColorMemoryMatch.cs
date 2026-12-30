@@ -8,6 +8,8 @@ namespace HaemulBibim.ColorMemory
     /// <summary>진행을 보여 주는 쪽. 혼자 할 때는 화면이 바로 받고, 온라인에서는 방장이 모두에게 전한다.</summary>
     public interface IColorStage
     {
+        /// <summary>시작하기 전에 3, 2, 1을 센다. 0이면 시작이다.</summary>
+        void Count(int number);
         void BeginRound(int round, int length);
         /// <summary>음수면 화면을 끈다.</summary>
         void ShowColor(int color);
@@ -33,6 +35,8 @@ namespace HaemulBibim.ColorMemory
         private static readonly int[] Lengths = { 4, 6, 8 };
         private static readonly float[] OnSeconds = { 0.7f, 0.6f, 0.5f };
         private const float OffSeconds = 0.18f;
+        private const int CountFrom = 3;
+        private const float CountLead = 0.6f, CountStep = 0.9f;
         private const float RoundLead = 1.3f, GoDelay = 0.35f;
         private const float BaseSeconds = 4f, SecondsPerColor = 1.1f;
         // 통신이 늦은 만큼 마감 뒤에도 잠깐 받아 주고, 보고한 시간이 실제와 이보다 다르면 실제 시간을 쓴다.
@@ -65,6 +69,14 @@ namespace HaemulBibim.ColorMemory
 
         public IEnumerator Run()
         {
+            yield return new WaitForSeconds(CountLead);
+            for (int number = CountFrom; number > 0; number--)
+            {
+                stage.Count(number);
+                yield return new WaitForSeconds(CountStep);
+            }
+            stage.Count(0);
+
             for (int round = 0; round < Lengths.Length; round++)
             {
                 sequence = CreateSequence(Lengths[round]);

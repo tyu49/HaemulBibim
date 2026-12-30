@@ -12,6 +12,8 @@ namespace HaemulBibim.Board
         public const float Reveal = 1.55f, Teaser = 2.8f, Sigma = 1.8f, SixSeven = 7f;
         public const float Rise = 3.6f, Travel = .32f, Disco = 30f, Burn = 20f;
         public const float MeteorIntro = 6.4f;
+        // Taco rain and meteors clear themselves after a minute; every screen counts it on server time.
+        public const float Weather = 60f;
         public static float Duration(StarEvent kind) => kind switch
         {
             StarEvent.Dance => Teaser + Disco,
@@ -33,7 +35,7 @@ namespace HaemulBibim.Board
         ulong starActor;
         int starTicket;
         bool choosingStar, tacoActive, giantActive, sansActive, meteorsActive;
-        double starUntil, nextLaser;
+        double starUntil, nextLaser, tacoUntil, meteorsUntil;
 
         bool OfferStarCards(ulong actor, BoardPathNode tile, Action finish)
         {
@@ -74,10 +76,10 @@ namespace HaemulBibim.Board
             choosingStar = false;
             StarEvent kind = availableEvents[starRandom.Next(availableEvents.Count)];
             if (kind == StarEvent.Sans) sansActive = true;
-            if (kind == StarEvent.EmojiMeteor) meteorsActive = true;
             double start = NetworkManager.ServerTime.Time + StarTiming.Reveal;
+            if (kind == StarEvent.EmojiMeteor) { meteorsActive = true; meteorsUntil = start + StarTiming.Weather; }
             starUntil = start + StarTiming.Duration(kind);
-            if (kind == StarEvent.Taco) tacoActive = true;
+            if (kind == StarEvent.Taco) { tacoActive = true; tacoUntil = start + StarTiming.Weather; }
             if (kind == StarEvent.Giant)
             {
                 nextLaser = start + StarTiming.Rise;
@@ -116,6 +118,8 @@ namespace HaemulBibim.Board
         void TickStarEvents()
         {
             double now = NetworkManager.ServerTime.Time;
+            if (now >= tacoUntil) tacoActive = false;
+            if (now >= meteorsUntil) meteorsActive = false;
             if (finishStar != null)
             {
                 if (ActiveClientId.Value != starActor || Phase.Value != BoardTurnPhase.MiniGame)

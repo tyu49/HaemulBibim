@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "세금 {amount}을 냈습니다."
   eventImage: {fileID: 21300000, guid: 4f3830e441d95db8ad9b9ff45ac6dff8, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 12
+  amount: 24
   moneyEventId: 1
   statType: 0

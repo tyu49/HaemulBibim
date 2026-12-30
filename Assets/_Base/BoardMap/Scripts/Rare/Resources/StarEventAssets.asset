@@ -19,3 +19,13 @@ MonoBehaviour:
   meteorDust: {fileID: 198703437598541787, guid: c522efb07b2d0764a85c536cf246a8fc, type: 3}
   meteorImpact: {fileID: 8300000, guid: cbf974ce10991ae4b99aeeda7f94d5c8, type: 3}
   meteorBurst: {fileID: 4800000, guid: 3e3f3d72c83f487e82fdf5b905aa3488, type: 3}
+  danceMusic: {fileID: 8300000, guid: 53298c9be1057354685c3b993320fe12, type: 3}
+  danceFollowup: {fileID: 8300000, guid: 171e6b72b0a990b4190a480ae80da859, type: 3}
+  voltageMusic: {fileID: 8300000, guid: 81423de5a7f81a745954245538740ab2, type: 3}
+  voltageBurst: {fileID: 8300000, guid: 0074d387a35b8d3408fc8601b0c4896d, type: 3}
+  bearArrival: {fileID: 8300000, guid: fa388ba6ca02acf4b83fffbf79592db0, type: 3}
+  bearBlast: {fileID: 8300000, guid: 0074d387a35b8d3408fc8601b0c4896d, type: 3}
+  tacoRain: {fileID: 8300000, guid: 6ecf30a4966b5004cb63bb2462dabd5a, type: 3}
+  cardFlip: {fileID: 8300000, guid: 683d173173f832540ba9935000577dcc, type: 3}
+  bearLaser: {fileID: 8300000, guid: 063cf5b415772024eb6f1cdcfbb87811, type: 3}
+  danceFollowupAlt: {fileID: 8300000, guid: c14e4f5af3f6ea3418e94a663a7da7ef, type: 3}

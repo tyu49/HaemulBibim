@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "장례식에 다녀와 조의금 {amount}을 냈습니다."
   eventImage: {fileID: 21300000, guid: bf9cf50e472654dc97da8c516f797e71, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 8
+  amount: 16
   moneyEventId: 4
   statType: 0

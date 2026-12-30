@@ -97,6 +97,8 @@ namespace HaemulBibim.Board
                 corners[slot].Portrait.texture = textures[slot];
                 heads[slot] = FindHead(pawns[slot].transform);
             }
+
+            if (mapManager != null) gameObject.AddComponent<BoardSpeechPanel>().Bind(mapManager, corners);
         }
 
         private void OnDestroy()

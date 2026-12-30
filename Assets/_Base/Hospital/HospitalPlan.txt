@@ -1,0 +1,126 @@
+# 폐병원의 평면도. 모델(build_hospital.py), 씬(HospitalBuilder), 규칙(HospitalPlan.cs)이 모두 이 파일을 읽는다.
+# 한 칸은 2.4m. - 와 | 는 벽, d 는 문. 위쪽이 북쪽(+Z), 왼쪽 위 칸이 (0, 0)이다.
+map
++--+--+--+--+--+--+--+--+--+--+--+--+
+|        d        |        |        |
++  +  +  +  +  +  +  +  +  +  +  +  +
+|        |        |        d        |
++--+dd+--+--+dd+--+--+dd+--+--+dd+--+
+|                                   |
++--+dd+--+  +--+--+--+--+  +--+dd+--+
+|        d  |           d  |        |
++  +  +  +  +  +  +  +  +  +  +  +  +
+|        |  d           |  d        |
++--+--+--+  +--+--+--+--+  +--+--+dd+
+|                                   |
++--+dd+--+--+dd+--+--+dd+--+--+dd+--+
+|        |        |        d        |
++  +  +  +  +  +  +  +  +  +  +  +  +
+|        d        |        |        |
++--+--+--+--+--+--+--+--+--+--+--+--+
+end
+# 종류 x 행(칸 단위, 북쪽 끝이 0) 방향(도, 90의 배수)
+start 1.0 5.5 90
+exit 11.93 2.5 270
+exit 0.07 5.5 90
+monster 7.5 0.6 180
+# 퓨즈 후보: 묶음(0 북쪽, 1 가운데, 2 남쪽)을 돌아가며 뽑는다.
+fuse0 0.35 0.3 0
+fuse0 5.6 0.3 0
+fuse0 6.35 1.4 0
+fuse0 11.6 0.35 0
+fuse1 0.3 4.6 0
+fuse1 6.0 3.35 0
+fuse1 11.6 3.4 0
+fuse2 0.35 7.6 0
+fuse2 5.6 7.6 0
+fuse2 6.35 7.6 0
+fuse2 11.6 7.6 0
+# 숨는 곳. 문이 앞(방향)을 본다.
+locker 2.75 2.17 180
+locker 6.0 2.83 0
+locker 9.45 2.17 180
+locker 3.17 4.5 90
+locker 8.83 3.5 270
+locker 2.5 5.83 0
+locker 6.0 5.17 180
+locker 9.5 5.83 0
+locker 2.83 1.5 270
+locker 8.83 0.4 270
+locker 0.17 3.4 90
+locker 11.83 6.6 270
+locker 3.17 6.5 90
+# 병실 침대와 가구
+bed 0.3 1.1 0
+bed 1.2 0.45 0
+bed 2.1 0.45 0
+screen 1.65 0.5 90
+wheelchair 2.0 1.65 270
+bed 3.8 0.45 0
+bed 4.5 0.45 0
+screen 4.15 0.5 90
+trolley 5.2 1.3 0
+cabinet 5.5 1.86 180
+desk 7.5 0.35 180
+cabinet 8.3 1.86 180
+trolley 6.9 1.6 90
+bed 9.7 0.45 0
+bed 10.6 0.45 0
+screen 10.15 0.5 90
+wheelchair 11.4 1.4 270
+desk 1.3 4.5 0
+cabinet 2.0 4.86 180
+trolley 0.5 3.9 90
+optable 5.9 4.1 90
+trolley 5.3 3.4 0
+trolley 6.9 4.5 90
+cabinet 4.6 3.14 0
+cabinet 7.2 4.86 180
+bed 9.6 3.45 0
+bed 11.5 4.1 0
+screen 10.6 3.8 0
+bed 0.45 6.5 0
+bed 1.9 7.45 0
+screen 1.4 7.4 90
+bed 4.2 7.45 0
+cabinet 5.86 6.8 270
+wheelchair 3.6 7.4 90
+desk 7.6 7.5 0
+trolley 8.5 7.6 0
+cabinet 6.5 6.14 0
+bed 9.5 7.45 0
+bed 10.6 7.45 0
+screen 10.05 7.5 90
+gurney 5.38 2.2 90
+wheelchair 7.4 2.75 270
+bench 0.55 2.17 180
+bench 9.75 2.85 0
+gurney 8.4 5.8 90
+trolley 1.1 5.17 0
+wheelchair 5.35 5.8 90
+bench 10.6 5.17 180
+ivstand 0.75 0.3 0
+ivstand 2.5 0.25 0
+ivstand 4.7 0.3 0
+ivstand 10.2 1.0 0
+ivstand 5.1 4.4 0
+ivstand 1.0 6.3 0
+ivstand 4.6 7.3 0
+ivstand 11.0 7.4 0
+# 천장 등: tube는 늘 깜박이고 guide는 퓨즈 3개를 모으면 켜진다.
+tube 1.5 5.5 90
+tube 7.5 2.5 90
+tube 8.5 4.0 0
+tube 4.5 1.0 90
+tube 10.5 6.9 90
+oplamp 5.9 4.1 0
+guide 3.5 3.2 0
+guide 3.5 4.8 0
+guide 8.5 3.2 0
+guide 8.5 5.2 0
+guide 2.0 2.5 90
+guide 5.5 2.5 90
+guide 8.2 2.5 90
+guide 10.4 2.5 90
+guide 6.0 5.5 90
+guide 11.0 5.5 90

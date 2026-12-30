@@ -26480,7 +26480,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 8300000, guid: 473b50b9d33f978419c6a58d8e53aa42, type: 3}
+  m_Resource: {fileID: 8300000, guid: 6eead39bab8787b4eb322a453e25c471, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 0.4
   m_Pitch: 1
@@ -58906,10 +58906,10 @@ MonoBehaviour:
   effects: {fileID: 148783763}
   titleSound: {fileID: 8300000, guid: c8db79524bdbfb04f8edc7aaedd9de25, type: 3}
   jumpSound: {fileID: 8300000, guid: 929011dd476ca0143b27212dc175ce54, type: 3}
-  slideSound: {fileID: 8300000, guid: 0ba57f383ff62564dbf7e010bea51bc0, type: 3}
+  slideSound: {fileID: 8300000, guid: 88f7e39462a50fc478f739afade51fed, type: 3}
   laneSound: {fileID: 8300000, guid: 9e6498be0ab9f8047a0e36d156c96da7, type: 3}
   turnSound: {fileID: 8300000, guid: 1ce62b1ad43af97438f4a33414aac9fd, type: 3}
-  hitSound: {fileID: 8300000, guid: 625b174729b6a3c40a98c04efed40cc9, type: 3}
+  hitSound: {fileID: 8300000, guid: b0625b2d09025244b92705261514666f, type: 3}
   drinkSound: {fileID: 8300000, guid: a04cd7d0514693341b256b89ac663cb3, type: 3}
   warnSound: {fileID: 8300000, guid: 73d53def0b2341046b3d4d9e3f67a601, type: 3}
   tackleSound: {fileID: 8300000, guid: a793c83a54dcb974294d0276ff868b03, type: 3}

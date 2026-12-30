@@ -154,6 +154,7 @@ namespace HaemulBibim.Court
 
         private IEnumerator PlayIntro()
         {
+            HaemulAudio.OneShot(HaemulAudio.Clips.courtEntrance);
             yield return intro.Play(view, transform, parties[0].transform);
             cameraFree = true;
             hud.ShowPlayers(players[0], parties[0].BodyColor, players[1], parties[1].BodyColor);
@@ -366,7 +367,7 @@ namespace HaemulBibim.Court
             winner.Play(CourtActor.Victory, 0.1f);
             crowned = winner.transform;
             crown.gameObject.SetActive(true);
-            PlayMusic(victoryMusic, 0.5f);
+            PlayMusic(victoryMusic, 0.9f);
             effects.PlayOneShot(cheerSound, 0.6f);
             Burst(FrontOf(seat) + Vector3.up * 0.9f, 60, new Color(1f, 0.85f, 0.25f));
             Tween.Position(partyLights[seat].transform, partyLights[seat].transform.position + FrontOf(seat) - partyHomes[seat].position, 0.4f);
@@ -392,7 +393,7 @@ namespace HaemulBibim.Court
             }
             judge.DropGavel().gameObject.SetActive(false);
             judge.Play(CourtActor.Balance);
-            PlayMusic(victoryMusic, 0.5f);
+            PlayMusic(victoryMusic, 0.9f);
             FrameFront();
             yield return new WaitForSeconds(0.7f);
             hud.ShowDelta(0, 0);

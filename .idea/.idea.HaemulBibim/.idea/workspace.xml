@@ -10,60 +10,89 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-<<<<<<< HEAD
-    <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="" />
-=======
-    <list default="true" id="0c04b306-bcaa-4e58-8f25-8155bc7a7448" name="변경" comment="">
+    <list default="true" id="33397696-0540-434e-a432-4d4bb6046fcf" name="변경" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.HaemulBibim/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Scripts/Network/RelaySessionManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/BoardGameRelayLobby/Scripts/Network/RelaySessionManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Edited/Test_BoardMap_Edited.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Edited/Test_BoardMap_Edited.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/Scenes/MainMenu.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/MainMenu.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMap.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMap.unity" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/TextMesh Pro/Resources/Fonts &amp; Materials/LiberationSans SDF.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMapEventEdit.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Scenes/Test_BoardMapEventEdit.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Unity/SoundSystem/Editor/GameSoundCatalog.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Unity/SoundSystem/Editor/GameSoundCatalog.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/Unity/SoundSystem/Editor/GameSoundWindow.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/Unity/SoundSystem/Editor/GameSoundWindow.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/ArmWrestle/Scripts/ArmWrestleGame.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/ArmWrestle/Scripts/ArmWrestleGame.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/ArmWrestle/Scripts/BoardArmWrestle.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/ArmWrestle/Scripts/BoardArmWrestle.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Editor/MiniGamePreview.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Editor/MiniGamePreview.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Models/Turn/Materials/Particle.mat" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Models/Turn/Materials/Particle.mat" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/MiniGame/BoardMiniGames.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/MiniGame/BoardMiniGames.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/Resources/StarEventAssets.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/Resources/StarEventAssets.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarAssets.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarAssets.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarEventView.Laser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarEventView.Laser.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarEventView.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Rare/StarEventView.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Subway/BoardTurnView.Subway.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Subway/BoardTurnView.Subway.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnHud.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnHud.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnManager.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/Emote/EmotePanel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Emote/EmotePanel.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/HealthWalk/Scripts/BoardCurtain.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/HealthWalk/Scripts/BoardCurtain.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/BoardPlayerStatus.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/BoardPlayerStatus.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnView.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/BoardMap/Scripts/Turn/BoardTurnView.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/ColorMemory/Scripts/ColorMemoryGame.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/ColorMemory/Scripts/ColorMemoryGame.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Court/Court.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Court/Court.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Court/Scripts/CourtGame.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Court/Scripts/CourtGame.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/HealthWalk/HealthWalk.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/HealthWalk/HealthWalk.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/HealthWalk/Scripts/BoardHealthWalk.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/HealthWalk/Scripts/BoardHealthWalk.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/HorseRace/Scripts/Board/BoardHorseRace.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/HorseRace/Scripts/Board/BoardHorseRace.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/HorseRace/Scripts/Race/RaceBgmManager.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/HorseRace/Scripts/Race/RaceBgmManager.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardBank.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardBank.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardFacility.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardFacility.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardItems.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardItems.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardShop.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardShop.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardTurnManager.Items.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/BoardTurnManager.Items.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/JailCages.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/JailCages.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/ItemHud.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/ItemHud.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/ItemShowcase.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/ItemShowcase.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/RewardCard.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/RewardCard.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/RewardPanel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Items/Scripts/UI/RewardPanel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/MainMenu/MainMenuScreen.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/MainMenu/MainMenuScreen.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuButtonFx.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuButtonFx.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuDancer.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/MainMenu/MenuDancer.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/MainMenu/SettingsPanel.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/MainMenu/SettingsPanel.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/OfficeEscape/OfficeEscape.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/OfficeEscape/OfficeEscape.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/KHGCareerCatalog.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/KHGCareerCatalog.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/PlayerCorner.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/PlayerCorner.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/PlayerCorners.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/PlayerCorner/PlayerCorners.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Careers.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Careers.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Life.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.Life.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHGLandingPreview.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_BasicSupport.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_BasicSupport.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Bonus.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Bonus.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Busking.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Busking.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_CasinoJob.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_CasinoJob.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_ChickenShop.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_ChickenShop.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_ContestPrize.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_ContestPrize.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_FoundMoney.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_FoundMoney.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_HiddenInheritance.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_HiddenInheritance.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_HolidayGift.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_HolidayGift.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Inheritance.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Inheritance.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Lottery.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Lottery.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_PartTimeJob.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_PartTimeJob.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Pension.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Pension.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_PublicGrant.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_PublicGrant.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Salary.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Salary.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Scholarship.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Scholarship.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Title.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Title.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Tutoring.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_EarnMoney_Tutoring.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Bereavement.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Bereavement.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Boom.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Boom.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Club.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Club.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Counseling.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Counseling.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_EarlyGraduation.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_EarlyGraduation.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Employment.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Employment.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Fired.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Fired.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_JobChange.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_JobChange.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Lawsuit.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Lawsuit.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Marriage.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Marriage.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Prime.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Prime.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Promotion.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Promotion.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Recession.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Recession.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Retirement.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Retirement.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/SchoolDance/SchoolDance.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/SchoolDance/SchoolDance.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/SchoolDance/Scripts/BoardSchoolDance.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/SchoolDance/Scripts/BoardSchoolDance.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/SchoolDance/Scripts/SchoolDanceGame.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/SchoolDance/Scripts/SchoolDanceGame.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/DanceTime2.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/DanceTime2.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/UI클릭.ogg.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/UI클릭.ogg.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/Wind.ogg.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/Wind.ogg.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/mainMenu.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/mainMenu.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/map1BGM.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/map1BGM.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/감옥 갇힐때절규하는소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/감옥 갇힐때절규하는소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/거대 곰돌이 등장소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/거대 곰돌이 등장소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/구매 또는 판매 소리(은행,백화점).mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/구매 또는 판매 소리(은행,백화점).mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/기차문열리는소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/기차문열리는소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/깨지는소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/깨지는소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/넘어지는 소리(카툰스러운).mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/넘어지는 소리(카툰스러운).mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/넘어지는,미끄러지는 소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/넘어지는,미끄러지는 소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/노란색칸이벤트안좋은거떴을때소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/노란색칸이벤트안좋은거떴을때소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/대기방bgm.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/대기방bgm.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/댄스타임1(미러볼)두번째노래(첫번째끝나고재생).mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/댄스타임1(미러볼)두번째노래(첫번째끝나고재생).mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/댄스타임1(미러볼)첫번째노래.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/댄스타임1(미러볼)첫번째노래.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/법원 입장소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/법원 입장소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/법정 승리했을때.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/법정 승리했을때.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 뒤돌아보셨을때 bgm.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 뒤돌아보셨을때 bgm.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 수업중일때(춤추지않을때) bgm.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 수업중일때(춤추지않을때) bgm.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 총쐈을때,부장님한테 죽었을때.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/선생님 총쐈을때,부장님한테 죽었을때.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/선생님이 총쏴서 죽일때효과음.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/선생님이 총쏴서 죽일때효과음.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/죽는사운드(랜덤).mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/죽는사운드(랜덤).mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/짖는소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/짖는소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/충격적인 일을 당했을때.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/충격적인 일을 당했을때.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/타코비 음악.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/타코비 음악.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/터지는 소리.ogg.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/터지는 소리.ogg.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/판사봉소리.wav.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/판사봉소리.wav.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/팔씨름할때 끙끙앓는소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/팔씨름할때 끙끙앓는소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/폭탄 터지기 전 불길한 소리.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/폭탄 터지기 전 불길한 소리.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/폭탄돌리기 폭탄 넘겨받았을때.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/폭탄돌리기 폭탄 넘겨받았을때.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Base/Sound/해고 사운드.mp3.meta" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Base/Sound/해고 사운드.mp3.meta" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/01.Script/SO/BoardEventSO.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/01.Script/SO/BoardEventSO.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHG_BoardTest.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/02.Scene/KHG_BoardTest.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Rival.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Rival.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Talent.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_Special_Talent.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_AISubscription.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_AISubscription.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_BrokenPhone.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_BrokenPhone.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_CardBill.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_CardBill.asset" afterDir="false" />
@@ -71,54 +100,29 @@
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Fine.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Fine.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Funeral.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Funeral.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_ImpulseBuy.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_ImpulseBuy.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_LoanPayment.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_LoanPayment.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Lottery.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Lottery.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_RentalFraud.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_RentalFraud.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Robbery.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Robbery.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Surgery.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Surgery.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Tax.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Tax.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Title.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Title.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Travel.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Travel.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Valuables.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_Valuables.asset" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_WeddingGift.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_SpendMoney_WeddingGift.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Accident.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Accident.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Burnout.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Burnout.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Conflict.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Conflict.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Fatigue.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Fatigue.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Flu.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Flu.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_FoodPoisoning.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_FoodPoisoning.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_HeadInjury.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_HeadInjury.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Inactivity.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Inactivity.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_MemoryLoss.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_MemoryLoss.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Overtime.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Overtime.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Overwork.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Overwork.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_PoorDiet.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_PoorDiet.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Smartphone.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Smartphone.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Strain.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Strain.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Stress.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Stress.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Wrist.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatDown_Wrist.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Certificate.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Certificate.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Checkup.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Checkup.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Debate.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Debate.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Diet.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Diet.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Experiment.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Experiment.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Farm.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Farm.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Hiking.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Hiking.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Hobby.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Hobby.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Language.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Language.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Massage.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Massage.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Military.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Military.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Reading.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Reading.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_SelfImprovement.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_SelfImprovement.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Sleep.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Sleep.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Study.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Study.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Workout.asset" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/KHG/05.SO/BoardEventData/Event_StatUp_Workout.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/BoardFreeCameraController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/BoardFreeCameraController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/WSH/02.Prefab/Canvas.prefab" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/WSH/02.Prefab/Canvas.prefab" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/BombTag.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/BombTag.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FinalResultCyber.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FinalResultCyber.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveSecondTimerTest.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/FiveSecondTimerTest.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/Lobby.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scene/Lobby.unity" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardEventLandingBridge.Careers.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardEventLandingBridge.Careers.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardEventLandingBridge.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardEventLandingBridge.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardTurnView.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/Board/TyuBoardTurnView.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/BombPass/BombPassAudioController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/BombPass/BombPassAudioController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerHud.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerHud.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerParticipantView.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/Scripts/MiniGame/FiveSecondTimer/FiveSecondTimerParticipantView.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Assets/_Member/tyu/TImer/FiveTimer.unity" beforeDir="false" afterPath="$PROJECT_DIR$/Assets/_Member/tyu/TImer/FiveTimer.unity" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/EditorBuildSettings.asset" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectAuditorSettings.asset" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" beforeDir="false" afterPath="$PROJECT_DIR$/ProjectSettings/ProjectSettings.asset" afterDir="false" />
     </list>
->>>>>>> main
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -151,6 +155,7 @@
     <commands />
     <urls />
   </component>
+  <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="false" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
       <entry key="MS100" value="1.0000322576308582" />
@@ -227,45 +232,11 @@
     "Device#class com.jetbrains.rider.plugins.unity.run.devices.UnityEditorDeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider#Unity 연결 대상: 연결 대상": "Unity 에디터",
     "DeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider": "Unity 에디터",
     "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.cidr.known.project.marker": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.readMode.enableVisualFormatting": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "Unity 연결 대상.연결 대상.executor": "Debug",
-    "cidr.known.project.marker": "true",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
     "git-widget-placeholder": "main",
-    "ignore.virus.scanning.warn.message": "true",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "settings.editor.selected.configurable": "com.intellij.mcpserver.settings",
-    "vue.rearranger.settings.migration": "true"
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Device#class com.jetbrains.rider.plugins.unity.run.devices.UnityEditorDeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider#Unity 연결 대상: 연결 대상&quot;: &quot;Unity 에디터&quot;,
-    &quot;DeviceKind#com.jetbrains.rider.plugins.unity.run.devices.UnityDevicesProvider&quot;: &quot;Unity 에디터&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;Unity 연결 대상.연결 대상.executor&quot;: &quot;Debug&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;TYU&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.mcpserver.settings&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+    "node.js.selected.package.tslint": "(autodetect)"
   }
 }]]></component>
   <component name="RunManager" selected="Unity 연결 대상.연결 대상">
@@ -291,10 +262,12 @@
     </configuration>
     <configuration name="Unity 에디터에 연결" type="UNITY_DEBUG_RUN_CONFIGURATION" factoryName="Unity Debug" show_console_on_std_err="false" show_console_on_std_out="false" port="50000" address="localhost" useMixedMode="false">
       <option name="allowRunningInParallel" value="false" />
-      <option name="coreClr" value="false" />
       <option name="listenPortForConnections" value="false" />
       <option name="pid" />
       <option name="projectPathOnTarget" />
+      <option name="runtimes">
+        <list />
+      </option>
       <option name="selectedOptions">
         <list />
       </option>
@@ -319,6 +292,7 @@
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="UnityCheckinConfiguration" checkUnsavedScenes="false" />
   <component name="UnityProjectConfiguration" hasMinimizedUI="true" />
   <component name="UnityProjectDiscoverer">
     <option name="hasUnityReference" value="true" />

@@ -57,6 +57,7 @@ namespace HaemulBibim.Board
 
         private void Land(int slot)
         {
+            HaemulAudio.OneShot(HaemulAudio.Clips.jail);
             followCamera.Shake(0.35f);
             dust.transform.position = pawns[slot].position + Vector3.up * 0.06f;
             dust.Emit(34);

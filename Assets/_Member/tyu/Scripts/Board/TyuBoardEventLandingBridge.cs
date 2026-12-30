@@ -44,7 +44,11 @@ namespace HaemulBibim.Tyu.Board
             if (IsServer)
             {
                 turns.Phase.OnValueChanged += OnPhase;
-                if (status && status.UseCareers) turns.PathAdvanced += TrackPath;
+                if (status && status.UseCareers)
+                {
+                    turns.PathAdvanced += TrackPath;
+                    turns.MapIndex.OnValueChanged += CountMapAsLap;
+                }
             }
         }
 
@@ -54,6 +58,7 @@ namespace HaemulBibim.Tyu.Board
             {
                 turns.Phase.OnValueChanged -= OnPhase;
                 turns.PathAdvanced -= TrackPath;
+                turns.MapIndex.OnValueChanged -= CountMapAsLap;
             }
             ResetCareers();
             if (popupPanel != null)
@@ -144,6 +149,10 @@ namespace HaemulBibim.Tyu.Board
                 message = ApplyMoney(actor, card, out moneyDelta);
             else if (personal)
                 message = ApplyStats(actor, card);
+            else if (card.LifeEffect == KHGLifeEffect.Club)
+                message = GiveClubItem(actor, card);
+            else if (card.LifeEffect == KHGLifeEffect.Rival)
+                message = CallRival(actor, card);
 
             double until = NetworkManager.ServerTime.Time + displaySeconds;
             turns.Deadline.Value = Math.Max(turns.Deadline.Value, until);
@@ -242,6 +251,15 @@ namespace HaemulBibim.Tyu.Board
             if (!card || !card.EventImage)
                 return;
 
+            if (card.LifeEffect == KHGLifeEffect.Fired)
+                HaemulAudio.OneShot(HaemulAudio.Clips.fired);
+            else if (card.LifeEffect is KHGLifeEffect.Lawsuit or KHGLifeEffect.Bereavement)
+                HaemulAudio.OneShot(HaemulAudio.Clips.shock);
+            else if (moneyDelta < 0 || card.LifeEffect == KHGLifeEffect.Recession ||
+                     (card.EventType && card.EventType.EventType == BoardEventType.StatDown))
+                HaemulAudio.OneShot(HaemulAudio.Clips.badCard);
+            else
+                HaemulAudio.OneShot(HaemulAudio.Clips.goodCard, .55f);
             hideAt = until;
             float remaining = (float)Math.Max(0.1, until - NetworkManager.ServerTime.Time);
             if (popupPanel != null)
@@ -571,6 +589,7 @@ namespace HaemulBibim.Tyu.Board
             var style = new GUIStyle(textStyle) { fontStyle = FontStyle.Bold };
             style.normal.textColor = enabled && primary ? Color.white : new Color32(83, 53, 35, 255);
             bool result = enabled && GUI.Button(rect, label, style);
+            if (result) HaemulAudio.Click();
             if (!enabled)
                 GUI.Label(rect, label, style);
             GUI.color = saved;

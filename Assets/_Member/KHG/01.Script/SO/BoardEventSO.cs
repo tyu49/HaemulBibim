@@ -52,6 +52,6 @@ public class BoardEventSO : ScriptableObject
 public enum KHGLifeEffect
 {
     None = 0, Promotion = 66, Fired = 67, JobChange = 68, Retirement = 69,
-    Marriage = 70, EarlyGraduation = 71, Recession = 72, Boom = 73,
+    Marriage = 70, EarlyGraduation = 71, Recession = 72, Boom = 73, Rival = 74,
     Club = 75, Talent = 76, Counseling = 77, Lawsuit = 78, Prime = 79, Bereavement = 80
 }

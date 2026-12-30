@@ -67,7 +67,12 @@ namespace HaemulBibim.Board
             SetOpen(false);
         }
 
-        private void Toggle() => SetOpen(!IsOpen);
+        public void Close()
+        {
+            if (IsOpen) SetOpen(false);
+        }
+
+        public void Toggle() => SetOpen(!IsOpen);
 
         private void SetOpen(bool open)
         {

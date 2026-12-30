@@ -128,6 +128,7 @@ namespace HorseRace.Racing
 		{
 			if (isActiveAndEnabled && !(_source == null))
 			{
+				if (track != null) HaemulAudio.StopMusic();
 				EndTimeStop();
 				PlayTrack(_source, track);
 			}

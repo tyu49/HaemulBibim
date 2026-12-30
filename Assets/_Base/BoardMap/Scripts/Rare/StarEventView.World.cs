@@ -72,7 +72,7 @@ namespace HaemulBibim.Board
                 float x=Repeat(i*1.3247179f,1)*size-size*.5f;
                 float z=Repeat(i*.75487767f,1)*size-size*.5f;
                 V point=origin+new V(x+Sin(i+phase*2)*.58f,y-1.3f,z);
-                float s=(.45f+(i%5)*.08f)*Clamp01(y)*Clamp01(t*4);
+                float s=(.45f+(i%5)*.08f)*Clamp01(y)*Clamp01(t*4)*Clamp01((StarTiming.Weather-t)/1.5f);
                 drops[i]=Matrix4x4.TRS(point,Quaternion.Euler(phase*115+i,phase*81+i*71,i*13+phase*103),V.one*s);
             }
             if(SystemInfo.supportsInstancing)
@@ -126,8 +126,15 @@ namespace HaemulBibim.Board
         {
             if(!world)return;
             if(sansStage) PositionSans(now);
-            if(drops!=null)Rain((float)(now-rainTime));
-            if(meteors!=null) TickMeteors(now);
+            if(drops!=null)
+            {
+                float age=(float)(now-rainTime);
+                if(age<StarTiming.Weather) Rain(age); else drops=null;
+            }
+            if(meteors!=null)
+            {
+                if(now-meteorsSince<StarTiming.Weather-MeteorWindup) TickMeteors(now); else StopMeteors();
+            }
             if(giant)
             {
                 float t=(float)(now-risenAt);

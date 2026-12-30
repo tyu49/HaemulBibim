@@ -45,6 +45,7 @@ namespace HaemulBibim.Menu
         // 카메라의 PhysicsRaycaster가 불러 준다. 20초는 클릭한 때부터 다시 센다.
         public void OnPointerClick(PointerEventData eventData)
         {
+            HaemulAudio.Click();
             if (waiting) Touch(false);
             else PlayRandomDance(blendTime);
         }

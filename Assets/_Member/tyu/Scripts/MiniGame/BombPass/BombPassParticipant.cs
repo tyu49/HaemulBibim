@@ -29,10 +29,21 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         [Header("폭탄 피격 넉백 설정")]
         [SerializeField] private float knockbackStunDuration = 0.1f;
         [SerializeField] private float knockbackPhysicsDuration = 0.2f;
-        [SerializeField] private float knockbackDistanceSeconds = 1.0f;
+        [SerializeField] private float knockbackDistance = 6.5f;
         [SerializeField] private float knockbackLinearDamping = 2.0f;
         [SerializeField] private float knockbackSpeedCompensation = 0.85f;
         [SerializeField] private float knockbackUpwardSpeed = 2.6f;
+
+        [Header("스태미나 (가득 찬 상태가 1)")]
+        [SerializeField, Tooltip("가득 찬 채로 달릴 수 있는 시간(초)")] private float runSeconds = 2.4f;
+        [SerializeField, Tooltip("바닥에서 가득 찰 때까지 걸리는 시간(초)")] private float recoverSeconds = 3.6f;
+        [SerializeField, Tooltip("달리기를 멈추고 차오르기 시작할 때까지(초)")] private float recoverDelay = 0.35f;
+        [SerializeField, Tooltip("바닥나면 이만큼 찰 때까지 달리지 못한다")] private float tiredUntil = 0.4f;
+        [SerializeField, Tooltip("지쳤을 때 걷는 속도에 곱한다")] private float tiredSpeedScale = 0.75f;
+        [SerializeField] private float walkAnimationSpeed = 0.62f;
+        [SerializeField] private float tiredAnimationSpeed = 0.42f;
+        [SerializeField] private ParticleSystem runDust;
+        [SerializeField] private ParticleSystem tiredSweat;
 
         private Rigidbody body;
         private IBombParticipantInput inputSource;
@@ -42,7 +53,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private bool useRectBoundsClamp = true;
         private Vector3 spawnPosition;
         private Vector3 slideVelocity;
-        private float moveSpeed = 6.5f;
+        private float walkSpeed = 4.6f;
+        private float runSpeed = 8f;
+        private float recoverWait;
         private float passRadius = 3f;
         private float fixedY = 1f;
         private float floorY;
@@ -50,10 +63,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private float slapRemaining;
         private float physicsFreeRemaining;
         private bool isPhysicsFree;
-        private bool isMoving;
         private bool isRemoteControlled;
         private bool hasRemoteTarget;
-        private bool remoteIsRunning;
+        private BombPassGait remoteGait;
         private bool isModelVisible = true;
         private Vector3 remoteTargetPosition;
         private float remoteTargetYaw;
@@ -74,7 +86,10 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         public bool IsStunned => stunRemaining > 0f;
         public bool IsSlapping => slapRemaining > 0f || IsAnimatorInSlapState();
         public bool IsPhysicsFree => isPhysicsFree;
-        public bool IsMoving => isMoving;
+        public BombPassGait Gait { get; private set; }
+        /// <summary>0~1. 이 컴퓨터에서 조작하는 말만 정확하다.</summary>
+        public float Stamina { get; private set; } = 1f;
+        public bool IsTired { get; private set; }
         public bool IsRemoteControlled => isRemoteControlled;
         public float ModelYaw => modelRoot != null ? modelRoot.eulerAngles.y : transform.eulerAngles.y;
         public Vector3 CenterPosition => transform.position;
@@ -142,7 +157,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                     modelRoot.rotation = Quaternion.RotateTowards(modelRoot.rotation, targetRot, modelTurnSpeed * 1.4f * Time.deltaTime);
                 }
 
-                isMoving = remoteIsRunning;
+                Gait = remoteGait;
             }
 
             UpdateAnimatorState();
@@ -159,7 +174,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             Color color,
             Vector3 initialPosition,
             Vector2 arenaBoundsHalfExtents,
-            float participantMoveSpeed,
+            float participantWalkSpeed,
+            float participantRunSpeed,
             float bombPassRadius,
             bool clampToRectBounds = true,
             bool showModelAfterReset = true)
@@ -172,7 +188,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             floorY = initialPosition.y - GetGroundedY();
             arenaHalfExtents = arenaBoundsHalfExtents;
             useRectBoundsClamp = clampToRectBounds;
-            moveSpeed = participantMoveSpeed;
+            walkSpeed = participantWalkSpeed;
+            runSpeed = participantRunSpeed;
             passRadius = bombPassRadius;
 
             if (inputSource == null)
@@ -196,9 +213,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             slapRemaining = 0f;
             physicsFreeRemaining = 0f;
             isPhysicsFree = false;
-            isMoving = false;
+            Rest();
             hasRemoteTarget = false;
-            remoteIsRunning = false;
             slideVelocity = Vector3.zero;
 
             deathEffectPlayer?.StopAndReset();
@@ -230,14 +246,14 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             isRemoteControlled = remoteControlled;
             hasRemoteTarget = false;
-            remoteIsRunning = false;
+            remoteGait = BombPassGait.Idle;
         }
 
-        public void ApplyRemoteState(Vector3 position, float yawDegrees, bool running)
+        public void ApplyRemoteState(Vector3 position, float yawDegrees, BombPassGait gait)
         {
             remoteTargetPosition = position;
             remoteTargetYaw = yawDegrees;
-            remoteIsRunning = running;
+            remoteGait = gait;
 
             if (!hasRemoteTarget)
             {
@@ -290,8 +306,25 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             }
         }
 
+        /// <summary>제자리에 서서 스태미나를 가득 채운다.</summary>
+        public void Rest()
+        {
+            Gait = remoteGait = BombPassGait.Idle;
+            FillStamina();
+        }
+
+        private void FillStamina()
+        {
+            Stamina = 1f;
+            recoverWait = 0f;
+            IsTired = false;
+        }
+
         public void SetBombHeld(bool held)
         {
+            // 폭탄을 떠안은 사람은 곧바로 쫓아갈 수 있게 기운이 가득 찬다.
+            if (held && !HasBomb)
+                FillStamina();
             HasBomb = held;
             RefreshVisuals();
         }
@@ -305,7 +338,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             slapRemaining = 0f;
             physicsFreeRemaining = 0f;
             isPhysicsFree = false;
-            isMoving = false;
+            Gait = BombPassGait.Idle;
             slideVelocity = Vector3.zero;
             inputSource?.ClearBufferedInput();
             UpdateAnimatorState();
@@ -321,7 +354,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             slapRemaining = 0f;
             physicsFreeRemaining = 0f;
             isPhysicsFree = false;
-            isMoving = false;
+            Gait = BombPassGait.Idle;
             slideVelocity = Vector3.zero;
             inputSource?.ClearBufferedInput();
             if (body != null)
@@ -364,7 +397,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             inputSource?.ClearBufferedInput();
 
             float damping = Mathf.Max(0.1f, knockbackLinearDamping);
-            float targetDistance = moveSpeed * Mathf.Max(0f, knockbackDistanceSeconds);
+            float targetDistance = Mathf.Max(0f, knockbackDistance);
             float horizontalSpeed = targetDistance * damping * Mathf.Max(0.1f, knockbackSpeedCompensation);
 
             if (isPhysicsFree)
@@ -440,7 +473,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             if (isPhysicsFree)
             {
-                isMoving = false;
+                Gait = BombPassGait.Idle;
                 physicsFreeRemaining = Mathf.Max(0f, physicsFreeRemaining - fixedDeltaTime);
                 ClampKnockbackInsideArena();
 
@@ -456,7 +489,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             if (stunRemaining > 0f)
             {
-                isMoving = false;
+                Gait = BombPassGait.Idle;
                 TickResidualSlide(fixedDeltaTime);
                 return;
             }
@@ -465,17 +498,21 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 return;
 
             Vector2 move = inputSource != null ? inputSource.GetMoveInput() : Vector2.zero;
-            if (move.sqrMagnitude > 0.0001f)
+            bool moving = move.sqrMagnitude > 0.0001f;
+            bool running = moving && !IsTired && inputSource.WantsRun;
+            TickStamina(running, fixedDeltaTime);
+            if (moving)
             {
-                isMoving = true;
+                Gait = IsTired ? BombPassGait.Tired : running ? BombPassGait.Run : BombPassGait.Walk;
+                float speed = running ? runSpeed : IsTired ? walkSpeed * tiredSpeedScale : walkSpeed;
                 slideVelocity = Vector3.zero;
                 Vector3 moveDir = new Vector3(move.x, 0f, move.y);
                 RotateModelToward(moveDir, fixedDeltaTime);
-                MoveClampedOnPlane(moveDir * (moveSpeed * fixedDeltaTime));
+                MoveClampedOnPlane(moveDir * (speed * fixedDeltaTime));
                 return;
             }
 
-            isMoving = false;
+            Gait = BombPassGait.Idle;
             if (slideVelocity.sqrMagnitude > 0.0025f)
             {
                 TickResidualSlide(fixedDeltaTime);
@@ -484,6 +521,25 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
             slideVelocity = Vector3.zero;
             body.linearVelocity = Vector3.zero;
+        }
+
+        private void TickStamina(bool running, float deltaTime)
+        {
+            if (running)
+            {
+                Stamina = Mathf.Max(0f, Stamina - deltaTime / runSeconds);
+                recoverWait = recoverDelay;
+                IsTired = Stamina <= 0f;
+                return;
+            }
+
+            recoverWait -= deltaTime;
+            if (recoverWait > 0f)
+                return;
+
+            Stamina = Mathf.Min(1f, Stamina + deltaTime / recoverSeconds);
+            if (Stamina >= tiredUntil)
+                IsTired = false;
         }
 
         private void RotateModelToward(Vector3 worldDirection, float deltaTime)
@@ -497,10 +553,28 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
 
         private void UpdateAnimatorState()
         {
+            bool moving = IsAlive && Gait != BombPassGait.Idle && !isPhysicsFree && stunRemaining <= 0f;
+            SetEmitting(runDust, moving && Gait == BombPassGait.Run);
+            SetEmitting(tiredSweat, moving && Gait == BombPassGait.Tired);
+
             if (animator == null || !animator.isActiveAndEnabled)
                 return;
 
-            animator.SetBool(runningParamHash, IsAlive && isMoving && !isPhysicsFree && stunRemaining <= 0f);
+            animator.SetBool(runningParamHash, moving);
+            // 걷는 동작이 따로 없어 달리는 동작을 느리게 튼다. 때리는 동작은 늘 제 속도로 나온다.
+            animator.speed = !moving || IsSlapping || Gait == BombPassGait.Run ? 1f
+                : Gait == BombPassGait.Tired ? tiredAnimationSpeed : walkAnimationSpeed;
+        }
+
+        private static void SetEmitting(ParticleSystem particles, bool on)
+        {
+            if (particles == null || particles.isEmitting == on)
+                return;
+
+            if (on)
+                particles.Play();
+            else
+                particles.Stop(false, ParticleSystemStopBehavior.StopEmitting);
         }
 
         private bool IsAnimatorInSlapState()

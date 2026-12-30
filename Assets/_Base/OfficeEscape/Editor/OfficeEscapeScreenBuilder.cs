@@ -53,6 +53,10 @@ namespace HaemulBibim.OfficeEscape.EditorTools
             Transform result = Spot("ResultView", root, viewAt, new Vector3(0f, 1.05f, 4.4f) - viewAt);
 
             AudioSource effects = Source(root, "Effects", 1f), music = Source(root, "Music", 0.4f);
+            // 인트로 소리는 채널로 방송된다. 듣는 쪽이 씬에 있어야 들린다.
+            var introSound = new GameObject("IntroSound", typeof(AudioSource), typeof(HorseRace.Racing.CoreSystem.SoundManager));
+            introSound.transform.SetParent(root, false);
+            Set(introSound.GetComponent<HorseRace.Racing.CoreSystem.SoundManager>(), ("_soundChannel", AssetDatabase.LoadAssetAtPath<Object>(Race + "Data/SoundEventChannel.asset")));
             music.loop = true;
             AudioClip victory = AssetDatabase.FindAssets("GANGNAM t:AudioClip", new[] { Race + "Audio" }).Select(id => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(id))).First();
             Set(game, ("view", camera), ("map", map), ("boss", boss), ("playerPrefab", player), ("starts", starts), ("door", door), ("podium", podium), ("scoldSpot", scold), ("resultView", result),

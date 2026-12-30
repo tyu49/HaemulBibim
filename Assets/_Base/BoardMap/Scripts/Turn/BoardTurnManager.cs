@@ -20,7 +20,8 @@ namespace HaemulBibim.Board
         TurnEnd,      // 도착 후 짧은 여운
         MapChange,    // 다음 맵으로 넘어가는 컷신
         MiniGame,     // 도착한 칸이나 라운드 사이의 미니게임. 끝날 때까지 차례를 넘기지 않는다
-        Reroll        // 굴린 뒤 "한 번 더" 아이템을 쓸지 고르는 시간
+        Reroll,       // 굴린 뒤 "한 번 더" 아이템을 쓸지 고르는 시간
+        MatchEnd      // 한 판이 끝났다. 곧 결산 씬으로 넘어간다
     }
 
     public struct BoardTurnPlayer : INetworkSerializable, IEquatable<BoardTurnPlayer>
@@ -53,7 +54,7 @@ namespace HaemulBibim.Board
 
         [Header("맵 (수명 순서대로)")]
         [SerializeField] private BoardEraMap[] maps = new BoardEraMap[0];
-        [Tooltip("한 맵에서 진행하는 라운드 수. 다 지나면 다음 맵으로 바뀌고, 마지막 맵은 계속 이어진다.")]
+        [Tooltip("한 맵에서 진행하는 라운드 수. 다 지나면 다음 맵으로 바뀌고, 마지막 맵까지 다 지나면 결산으로 간다.")]
         [SerializeField, Min(1)] private int roundsPerMap = 8;
         [Tooltip("처음 시작할 맵 번호. 0이면 첫 맵이다. 테스트할 때 바꿔 쓴다.")]
         [SerializeField, Min(0)] private int startMap;
@@ -91,8 +92,8 @@ namespace HaemulBibim.Board
         public NetworkList<BoardTurnPlayer> Players { get; private set; }
 
         public event Action StateChanged;
-        /// <summary>굴린 사람, 눈 두 개, 연출 시드, 보고 번호</summary>
-        public event Action<ulong, int, int, int, int> RollStarted;
+        /// <summary>굴린 사람, 눈 두 개, 연출 시드, 보고 번호, 특수 주사위로 고른 눈인지</summary>
+        public event Action<ulong, int, int, int, int, bool> RollStarted;
         /// <summary>움직이는 사람, 밟을 칸들, 주사위 합, 출발 시점의 남은 칸, 보고 번호</summary>
         public event Action<ulong, int[], int, int, int> MoveStarted;
         public event Action<int, int> MapChangeStarted;
@@ -143,6 +144,7 @@ namespace HaemulBibim.Board
             MapIndex.OnValueChanged += OnNumberChanged;
             MapStartRound.OnValueChanged += OnNumberChanged;
             IsLoading.OnValueChanged += OnBoolChanged;
+            IsSpecialDice.OnValueChanged += OnBoolChanged;
             LoadedCount.OnValueChanged += OnNumberChanged;
             ExpectedCount.OnValueChanged += OnNumberChanged;
             Players.OnListChanged += OnPlayersChanged;
@@ -184,6 +186,8 @@ namespace HaemulBibim.Board
             MapIndex.OnValueChanged -= OnNumberChanged;
             MapStartRound.OnValueChanged -= OnNumberChanged;
             IsLoading.OnValueChanged -= OnBoolChanged;
+            IsSpecialDice.OnValueChanged -= OnBoolChanged;
+            nextSpeech.Clear();
             LoadedCount.OnValueChanged -= OnNumberChanged;
             ExpectedCount.OnValueChanged -= OnNumberChanged;
             Players.OnListChanged -= OnPlayersChanged;
@@ -209,7 +213,7 @@ namespace HaemulBibim.Board
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void RequestRollRpc(RpcParams rpc = default)
         {
-            if (Phase.Value == BoardTurnPhase.WaitForRoll && IsActiveSender(rpc)) Roll();
+            if (Phase.Value == BoardTurnPhase.WaitForRoll && !IsSpecialDice.Value && IsActiveSender(rpc)) Roll();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
@@ -254,8 +258,8 @@ namespace HaemulBibim.Board
         // ---------- 서버 → 전원 (일회성 연출) ----------
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void PlayRollRpc(ulong actor, int first, int second, int seed, int id) =>
-            RollStarted?.Invoke(actor, first, second, seed, id);
+        private void PlayRollRpc(ulong actor, int first, int second, int seed, int id, bool special) =>
+            RollStarted?.Invoke(actor, first, second, seed, id, special);
 
         [Rpc(SendTo.ClientsAndHost)]
         private void PlayMoveRpc(ulong actor, int[] path, int diceTotal, int stepsLeft, int id) =>
@@ -283,7 +287,7 @@ namespace HaemulBibim.Board
                     }
                     break;
                 case BoardTurnPhase.TurnStart:
-                    if (expired && !SkipJailedTurn()) Enter(BoardTurnPhase.WaitForRoll, rollLimitSeconds);
+                    if (expired && !SkipJailedTurn()) WaitForRoll();
                     break;
                 case BoardTurnPhase.WaitForRoll:
                     if (expired) Roll();
@@ -310,6 +314,9 @@ namespace HaemulBibim.Board
                         if (!SkipEliminated()) EndMatch();
                         else if (rules.Round == round || !StartRoundGame(round)) StartTurn(extra && rules.Active == before);
                     }
+                    break;
+                case BoardTurnPhase.MatchEnd:
+                    if (expired) OpenFinalResult();
                     break;
                 case BoardTurnPhase.MapChange:
                     if (expired || AllReported()) StartTurn();
@@ -343,6 +350,12 @@ namespace HaemulBibim.Board
                 return;
             }
 
+            if (IsLastRoundDone)
+            {
+                EndMatch();
+                return;
+            }
+
             if (HasNextMap && (forceNextMap || rules.Round - MapStartRound.Value >= roundsPerMap))
             {
                 ChangeMap();
@@ -353,6 +366,7 @@ namespace HaemulBibim.Board
             Round.Value = rules.Round;
             Remaining.Value = 0;
             IsExtraRoll.Value = extraRoll;
+            IsSpecialDice.Value = false;
             if (gameManager != null) gameManager.SyncTurnStarted(SlotOf(rules.Active.ClientId), rules.Round);
             Enter(BoardTurnPhase.TurnStart, turnStartSeconds);
         }
@@ -370,12 +384,6 @@ namespace HaemulBibim.Board
             }
 
             return false;
-        }
-
-        private void EndMatch()
-        {
-            gameManager.GameEnd();
-            Phase.Value = BoardTurnPhase.Waiting;
         }
 
         private int SlotOf(ulong clientId)
@@ -414,10 +422,16 @@ namespace HaemulBibim.Board
         private void Roll()
         {
             rules.Roll(out int first, out int second);
+            StartRoll(first, second, false);
+        }
+
+        private void StartRoll(int first, int second, bool special)
+        {
             total = first + second;
             Remaining.Value = total;
+            IsSpecialDice.Value = false;
             EnterPresentation(BoardTurnPhase.Rolling, rollingTimeoutSeconds);
-            PlayRollRpc(rules.Active.ClientId, first, second, UnityEngine.Random.Range(1, int.MaxValue), sequence);
+            PlayRollRpc(rules.Active.ClientId, first, second, UnityEngine.Random.Range(1, int.MaxValue), sequence, special);
         }
 
         private void AfterRoll()
@@ -496,7 +510,7 @@ namespace HaemulBibim.Board
                 if (!IsSpawned || id != sequence || Phase.Value != BoardTurnPhase.Moving) return;
 
                 if (result.MoneyDelta != 0) status.AddMoney(actor, result.MoneyDelta);
-                if (gameManager.CurrentPhase == GamePhase.GameOver) Phase.Value = BoardTurnPhase.Waiting;
+                if (gameManager.CurrentPhase == GamePhase.GameOver) EndMatch();
                 else Enter(BoardTurnPhase.TurnEnd, turnEndSeconds);
             });
         }
@@ -617,7 +631,7 @@ namespace HaemulBibim.Board
             for (int i = Players.Count - 1; i >= 0; i--)
                 if (Players[i].ClientId == id) Players.RemoveAt(i);
 
-            if (Phase.Value == BoardTurnPhase.Waiting || !rules.Remove(id)) return;
+            if (Phase.Value == BoardTurnPhase.Waiting || Phase.Value == BoardTurnPhase.MatchEnd || !rules.Remove(id)) return;
 
             eventRunning = false;
             if (!SkipEliminated()) EndMatch();

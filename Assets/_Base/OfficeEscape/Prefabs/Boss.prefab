@@ -260,12 +260,15 @@ MonoBehaviour:
   chargeSpeed: 10
   turnSpeed: 1600
   dashDistance: {x: 3, y: 7.5}
-  lookSeconds: 1.6
-  investigateSeconds: 2.4
-  alertSeconds: 0.6
-  sightDistance: 4.8
-  sightAngle: 64
-  chaseSpeed: 3.7
-  loseSeconds: 0.5
-  noticeSeconds: 0.7
+  lookSeconds: 1.1
+  investigateSeconds: 0.6
+  alertSeconds: 0.5
+  sightDistance: 5.4
+  sightAngle: 80
+  hearDistance: 1.8
+  chaseSpeed: 3.8
+  loseSeconds: 1.2
+  huntCount: 1
+  huntDistance: 5
+  noticeSeconds: 0.6
   pounceSeconds: 1.4

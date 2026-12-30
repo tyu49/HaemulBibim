@@ -21227,9 +21227,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1518745722}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &132226644
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22229,9 +22226,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1518745722}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &637309504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22492,9 +22486,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1518745722}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &796156189
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22946,9 +22937,6 @@ MonoBehaviour:
   hoverScale: 1.045
   enterDelay: 0
   enterDistance: 0
-  sound: {fileID: 1518745722}
-  hoverClip: {fileID: 8300000, guid: 7ce9f478f73ae45448c645ec44365fd6, type: 3}
-  clickClip: {fileID: 8300000, guid: f25d7cca1b044ce43b49d9cb42af6f78, type: 3}
 --- !u!114 &1378691568
 MonoBehaviour:
   m_ObjectHideFlags: 0

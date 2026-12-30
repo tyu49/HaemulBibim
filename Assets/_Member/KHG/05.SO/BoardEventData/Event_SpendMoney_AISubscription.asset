@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "이번 달 AI 구독료로 {amount}이 빠져나갔습니다."
   eventImage: {fileID: 21300000, guid: 445ce5fbe71352c59ced687775234200, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 3
+  amount: 6
   moneyEventId: 6
   statType: 0

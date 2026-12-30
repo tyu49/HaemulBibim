@@ -3383,9 +3383,9 @@ MonoBehaviour:
   haltSound: {fileID: 8300000, guid: 75b17549140f16649b2e9d3bcbe7af74, type: 3}
   turnSound: {fileID: 8300000, guid: 8c189044a9782c9469d2c31894664c57, type: 3}
   cockSound: {fileID: 8300000, guid: d32876535f61ae040b96b55739cfeea0, type: 3}
-  gunSound: {fileID: 8300000, guid: e9df033c107d28241a6ebce843157dfc, type: 3}
+  gunSound: {fileID: 8300000, guid: c41f7a0e93b84d2688d05e7f1a6b3c92, type: 3}
   inflateSound: {fileID: 8300000, guid: 7909e57c3ca39084a94d3565dd59676f, type: 3}
-  popSound: {fileID: 8300000, guid: 21edcde7712fe8649887b578fc2ac8e8, type: 3}
+  popSound: {fileID: 8300000, guid: 0074d387a35b8d3408fc8601b0c4896d, type: 3}
   bannerSound: {fileID: 8300000, guid: c8db79524bdbfb04f8edc7aaedd9de25, type: 3}
   resultSound: {fileID: 8300000, guid: a9c90dbd51c698a4aa4f727b712ae9f7, type: 3}
 --- !u!4 &387011578

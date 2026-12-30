@@ -41,8 +41,18 @@ namespace HaemulBibim.Board.EditorTools
         [MenuItem(Menu + "칼퇴근 대작전", priority = 35)]
         private static void OfficeEscape() => Play("Assets/_Base/OfficeEscape/OfficeEscape.unity");
 
+        [MenuItem(Menu + "멧돼지 라이딩", priority = 36)]
+        private static void BoarRace() => Play("Assets/_Base/BoarRace/BoarRace.unity");
+
+        [MenuItem(Menu + "폐병원 탈출", priority = 37)]
+        private static void Hospital() => Play("Assets/_Base/Hospital/Hospital.unity");
+
+        [MenuItem("Tools/HaemulBibim/결산 화면 테스트", priority = 38)]
+        private static void FinalResult() => Play("Assets/_Member/tyu/Scene/FinalResultCyber.unity");
+
         [MenuItem(Menu + "팔씨름 대회", true), MenuItem(Menu + "기억력 시험", true), MenuItem(Menu + "폭탄 돌리기", true),
-         MenuItem(Menu + "5초 감각", true), MenuItem(Menu + "칼퇴근 대작전", true)]
+         MenuItem(Menu + "5초 감각", true), MenuItem(Menu + "칼퇴근 대작전", true), MenuItem(Menu + "멧돼지 라이딩", true), MenuItem(Menu + "폐병원 탈출", true),
+         MenuItem("Tools/HaemulBibim/결산 화면 테스트", true)]
         private static bool CanPlay() => !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling;
 
         private static void Play(string path)

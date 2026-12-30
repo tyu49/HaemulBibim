@@ -95,7 +95,11 @@ namespace HaemulBibim.Board
         public void Dispose()
         {
             foreach(var ps in new[]{fire,sparks,waves})
-                if(ps) Object.Destroy(ps.GetComponent<ParticleSystemRenderer>().sharedMaterial);
+            {
+                if(!ps) continue;
+                Object.Destroy(ps.GetComponent<ParticleSystemRenderer>().sharedMaterial);
+                Object.Destroy(ps.gameObject);
+            }
         }
     }
 }

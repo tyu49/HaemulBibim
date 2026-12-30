@@ -126,6 +126,7 @@ namespace HaemulBibim.SchoolDance
             resultDone.Clear();
 
             isSceneReady = isSceneClosed = false;
+            yield return BoardMiniGames.GuideOnce("몰래 춤추기");
             CoverRpc();
             yield return new WaitForSecondsRealtime(panel.CoverDuration + 0.15f);
             SceneEventProgressStatus started = NetworkManager.SceneManager.LoadScene(sceneName, LoadSceneMode.Additive);

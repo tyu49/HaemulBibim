@@ -59,7 +59,8 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private bool isDrillSpinRampActive;
         private float drillRampElapsed;
 
-        private AudioSource lastSlapVoice;
+        private AudioSource lastSlapVoice, warningVoice;
+        private bool warningPlayed;
         private float lastSlapTime = -10f;
 
         private void Awake()
@@ -178,6 +179,12 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 return;
             }
 
+            var warning = HaemulAudio.Clips.bombWarning;
+            if (!warningPlayed && warning && remaining <= warning.length)
+            {
+                warningPlayed = true;
+                warningVoice = PlaySfx(warning, .74f, 1f, remaining);
+            }
             tickTimer -= Time.deltaTime;
             if (tickTimer > 0f)
                 return;
@@ -217,6 +224,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         {
             isEliminationActive = true;
             StopTickAudio();
+            if (Random.value < .35f) PlaySfx(HaemulAudio.Clips.randomDeath, .68f, 1f);
         }
 
         private void HandleMatchFinished(IReadOnlyList<BombPassRankingEntry> rankings)
@@ -350,6 +358,9 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         private void StopTickAudio()
         {
             tickTimer = 0f;
+            if (warningVoice && warningVoice.isPlaying) channel?.StopVoice(warningVoice, .03f);
+            warningVoice = null;
+            warningPlayed = false;
             channel?.StopTickAudio();
         }
 
@@ -359,6 +370,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             isDrillSpinRampActive = false;
             drillRampElapsed = 0f;
             tickTimer = 0f;
+            StopTickAudio();
             channel?.StopAllImmediate();
         }
 

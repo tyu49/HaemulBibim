@@ -140,7 +140,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             MatchFinishedClientRpc(ids, names, rankArr, rounds);
         }
 
-        public void SubmitLocalMovement(int slotId, Vector3 position, float yaw, bool running)
+        public void SubmitLocalMovement(int slotId, Vector3 position, float yaw, BombPassGait gait)
         {
             if (!IsNetworkActive || slotId != localSlotId)
                 return;
@@ -150,7 +150,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
                 return;
 
             sendTimer = 0f;
-            SubmitMovementServerRpc(slotId, position, yaw, running);
+            SubmitMovementServerRpc(slotId, position, yaw, gait);
         }
 
         public void RequestSlap(int slotId)
@@ -170,7 +170,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
-        private void SubmitMovementServerRpc(int slotId, Vector3 position, float yaw, bool running, RpcParams rpc = default)
+        private void SubmitMovementServerRpc(int slotId, Vector3 position, float yaw, BombPassGait gait, RpcParams rpc = default)
         {
             if (!slotToClientId.TryGetValue(slotId, out ulong ownerId) || ownerId != rpc.Receive.SenderClientId)
                 return;
@@ -185,14 +185,14 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             // 서버 쪽 위치 동기화 (폭탄 거리 판정 정확도 보장)
             if (rpc.Receive.SenderClientId != NetworkManager.LocalClientId)
             {
-                participant.ApplyRemoteState(position, yaw, running);
+                participant.ApplyRemoteState(position, yaw, gait);
             }
 
-            BroadcastMovementClientRpc(slotId, position, yaw, running, rpc.Receive.SenderClientId);
+            BroadcastMovementClientRpc(slotId, position, yaw, gait, rpc.Receive.SenderClientId);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void BroadcastMovementClientRpc(int slotId, Vector3 position, float yaw, bool running, ulong senderClientId)
+        private void BroadcastMovementClientRpc(int slotId, Vector3 position, float yaw, BombPassGait gait, ulong senderClientId)
         {
             if (controller == null || NetworkManager.LocalClientId == senderClientId)
                 return;
@@ -201,7 +201,7 @@ namespace HaemulBibim.Tyu.MiniGame.BombPass
             if (participant == null || !participant.IsAlive || participant.IsPhysicsFree)
                 return;
 
-            participant.ApplyRemoteState(position, yaw, running);
+            participant.ApplyRemoteState(position, yaw, gait);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]

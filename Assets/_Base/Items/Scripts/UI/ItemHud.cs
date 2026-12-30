@@ -45,8 +45,11 @@ namespace HaemulBibim.Board
         private BoardTurnManager Board => items.Board;
         private ulong Me => items.NetworkManager.LocalClientId;
 
+        private Canvas canvas;
+
         private void Awake()
         {
+            canvas = bar.GetComponentInParent<Canvas>(true);
             for (int i = 0; i < slots.Length; i++)
             {
                 int slot = i;
@@ -170,7 +173,8 @@ namespace HaemulBibim.Board
 
         private void Update()
         {
-            if (!bar.gameObject.activeSelf) return;
+            // 미니게임이 보드 화면을 숨긴 동안 숫자키를 받으면 경마장 입력칸의 선택이 풀려 1, 2, 3을 적을 수 없다.
+            if (!bar.gameObject.activeSelf || !canvas.enabled) return;
 
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)

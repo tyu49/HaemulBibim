@@ -63,6 +63,48 @@ namespace HaemulBibim.Tyu.Board
                 if (tile == start) life.PendingLaps++;
         }
 
+        // 한 맵(8라운드)에서 한 바퀴를 다 도는 일은 드물다. 새 맵의 시작 칸에 서는 것도 완주로 쳐서 직업과 급여가 돌게 한다.
+        private void CountMapAsLap(int previous, int next)
+        {
+            if (next <= previous || turns.Phase.Value == BoardTurnPhase.Waiting) return;
+            foreach (var player in turns.Players)
+                if (turns.IsPlaying(player)) LifeOf(player.ClientId).PendingLaps++;
+        }
+
+        // 가방이 가득 찼으면 현금으로 준다.
+        private const int ClubCash = 10;
+        private string GiveClubItem(ulong actor, BoardEventSO card)
+        {
+            var items = FindAnyObjectByType<BoardItems>();
+            if (!items) return card.Description;
+            var gift = (BoardItemType)UnityEngine.Random.Range(0, items.Catalog.Count);
+            if (items.TryAdd(actor, gift)) return $"{card.EventName}\n선물: {items.Catalog[gift].name}";
+            int before = status.GetMoney(actor);
+            status.AddMoney(actor, ClubCash);
+            return $"{card.EventName}\n가방이 가득 차서 현금 +{status.GetMoney(actor) - before}만 원";
+        }
+
+        // 카드를 다 보여 준 뒤 무작위 상대와 팔씨름을 한다. 이긴 사람이 카드에 적힌 돈을 받는다.
+        private string CallRival(ulong actor, BoardEventSO card)
+        {
+            var items = FindAnyObjectByType<BoardItems>();
+            var rivals = new List<BoardTurnPlayer>();
+            foreach (var player in turns.Players)
+                if (player.ClientId != actor && turns.IsPlaying(player)) rivals.Add(player);
+            if (!items || !status.UseCareers || rivals.Count == 0) return $"{card.EventName}\n겨룰 상대가 없습니다.";
+
+            var rival = rivals[UnityEngine.Random.Range(0, rivals.Count)];
+            followUp = FaceRival(items, actor, rival.ClientId, card.Amount);
+            return $"{card.EventName}\n{rival.Name}와(과) 1대1 팔씨름 · 승리 시 현금 +{card.Amount}만 원";
+        }
+
+        // 단계가 바뀌면 이 컴포넌트의 코루틴은 모두 멈추므로 대결은 BoardItems가 끝까지 진행한다.
+        private static IEnumerator FaceRival(BoardItems items, ulong actor, ulong rival, int prize)
+        {
+            items.StartRivalDuel(actor, rival, prize);
+            yield break;
+        }
+
         private void Publish(ulong actor, Life life)
         {
             var account = GetOrCreateAccount(actor);
@@ -239,7 +281,7 @@ namespace HaemulBibim.Tyu.Board
         }
 
         private bool IsCareerCard(BoardEventSO card) => card == employmentCard ||
-            card.LifeEffect is not (KHGLifeEffect.None or KHGLifeEffect.Lawsuit or KHGLifeEffect.Club);
+            card.LifeEffect is not (KHGLifeEffect.None or KHGLifeEffect.Lawsuit or KHGLifeEffect.Club or KHGLifeEffect.Rival);
 
         private string ResolveCareerCard(ulong actor, BoardEventSO card)
         {

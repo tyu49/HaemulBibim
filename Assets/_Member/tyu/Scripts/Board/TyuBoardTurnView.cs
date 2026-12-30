@@ -39,7 +39,7 @@ namespace HaemulBibim.Tyu.Board
         [SerializeField] private ParticleSystem landingDust;
         [SerializeField] private ParticleSystem arriveBurst;
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip turnSound, diceSound, sumSound, hopSound, arriveSound, arrowSound, chooseSound;
+        [SerializeField] private AudioClip turnSound, diceSound, sumSound, hopSound, arriveSound, arrowSound;
 
         private readonly Queue<IEnumerator> queue = new Queue<IEnumerator>();
         private readonly List<BoardBranchArrow> arrows = new List<BoardBranchArrow>();
@@ -415,7 +415,7 @@ namespace HaemulBibim.Tyu.Board
         {
             choiceSent = true;
             arrow.Choose();
-            PlaySound(chooseSound);
+            HaemulAudio.Click();
             manager.RequestBranchRpc(arrow.Option);
         }
 

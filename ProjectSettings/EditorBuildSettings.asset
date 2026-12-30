@@ -56,6 +56,15 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Base/Court/Court.unity
     guid: 24dad4a3a0254314f9ce50d8fdee29d9
+  - enabled: 1
+    path: Assets/_Member/tyu/Scene/FinalResultCyber.unity
+    guid: 9ca52b9e199b1ba4ab22084e82ce5a4b
+  - enabled: 1
+    path: Assets/_Base/Hospital/Hospital.unity
+    guid: 849d6f311185c3446b06a5e8b0418a8b
+  - enabled: 1
+    path: Assets/_Base/BoarRace/BoarRace.unity
+    guid: 6b870ca4dd936fc4ea666607dd6b3b07
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

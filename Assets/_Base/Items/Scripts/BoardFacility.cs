@@ -55,6 +55,9 @@ namespace HaemulBibim.Board
             return true;
         }
 
+        [Rpc(SendTo.ClientsAndHost, InvokePermission = RpcInvokePermission.Server)]
+        protected void TransactionSoundRpc() => HaemulAudio.Transaction();
+
         protected virtual void OnOpened() { }
 
         protected bool IsVisitor(RpcParams rpc) => IsVisiting && rpc.Receive.SenderClientId == Visitor;

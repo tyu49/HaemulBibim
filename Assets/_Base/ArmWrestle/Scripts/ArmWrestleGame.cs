@@ -200,9 +200,14 @@ namespace HaemulBibim.ArmWrestle
             LookFrom(home, homeFov - (4 - number) * 1.5f, 9f);
         }
 
+        private AudioSource strainAudio;
+
         public void Go()
         {
             isLive = true;
+            if (!strainAudio) strainAudio = HaemulAudio.Channel(gameObject, true, .6f);
+            strainAudio.clip = HaemulAudio.Clips.armStrain;
+            if (strainAudio.clip) strainAudio.Play();
             crown.gameObject.SetActive(false);
             // 창 모드에서 연타하다가 다른 창을 누르지 않게 한다.
             if (IsFighter) Cursor.lockState = CursorLockMode.Confined;
@@ -276,6 +281,7 @@ namespace HaemulBibim.ArmWrestle
         private void EndLive()
         {
             isLive = false;
+            if (strainAudio) strainAudio.Stop();
             Cursor.lockState = CursorLockMode.None;
             CloseArc();
             hud.Danger = 0f;

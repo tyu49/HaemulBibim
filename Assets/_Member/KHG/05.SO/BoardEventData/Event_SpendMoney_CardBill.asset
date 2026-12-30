@@ -16,6 +16,6 @@ MonoBehaviour:
   description: "지난달 카드값으로 {amount}이 빠져나갔습니다."
   eventImage: {fileID: 21300000, guid: 63d4358409b8500c8f80e1bbf8c8bb0c, type: 3}
   eventType: {fileID: 11400000, guid: 7d44d989c8604c2439a7c23676dac0e4, type: 2}
-  amount: 14
+  amount: 28
   moneyEventId: 8
   statType: 0

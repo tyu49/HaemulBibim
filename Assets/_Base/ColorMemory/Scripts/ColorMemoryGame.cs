@@ -42,7 +42,7 @@ namespace HaemulBibim.ColorMemory
         [SerializeField] private AudioSource music;
         [Tooltip("발판과 같은 순서. 화면에 뜰 때와 밟을 때 같은 음이 난다.")]
         [SerializeField] private AudioClip[] tones;
-        [SerializeField] private AudioClip goSound, hopSound, wrongSound, rightSound, tickSound, cheerSound, victoryMusic;
+        [SerializeField] private AudioClip countSound, goSound, hopSound, wrongSound, rightSound, tickSound, cheerSound, victoryMusic;
 
         private readonly List<ColorMemoryPlayer> players = new();
         private readonly List<int> shown = new();
@@ -102,6 +102,20 @@ namespace HaemulBibim.ColorMemory
         }
 
         // ---------- 진행 (IColorStage) ----------
+
+        public void Count(int number)
+        {
+            hud.ShowCount(number);
+            if (number <= 0)
+            {
+                effects.PlayOneShot(rightSound, 0.8f);
+                return;
+            }
+            effects.PlayOneShot(countSound);
+            Shake(0.25f);
+            // 셀 때마다 화면 쪽으로 한 걸음씩 다가간다.
+            LookFrom(new Pose(home.position + home.forward * (0.55f * (4 - number)), home.rotation), homeFov - (4 - number), 9f);
+        }
 
         public void BeginRound(int round, int count)
         {
@@ -204,6 +218,7 @@ namespace HaemulBibim.ColorMemory
             confetti.transform.position = winner.Center + new Vector3(0f, 0.6f, 1.6f);
             confetti.Play();
             effects.PlayOneShot(cheerSound, 0.8f);
+            HaemulAudio.StopMusic();
             music.clip = victoryMusic;
             music.Play();
             Shake(0.8f);
