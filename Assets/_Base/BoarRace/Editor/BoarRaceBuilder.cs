@@ -166,13 +166,13 @@ namespace HaemulBibim.BoarRace.EditorTools
             AudioSource music = Source(audio, "Music", "Ride", 0.5f), wind = Source(audio, "Wind", "Wind", 0.35f), effects = Source(audio, "Effects", null, 0.9f);
 
             var props = new GameObject("Props", typeof(BoarProps)).GetComponent<BoarProps>();
-            Set(props, ("models", new[] { "Cactus_A", "Cactus_B", "Rock_A", "Rock_B", "Skull", "Wagon", "Weed" }.Select(Wrapped).ToArray()), ("fruit", Wrapped("Fruit")));
+            Set(props, ("models", new[] { "Cactus_A", "Cactus_B", "Rock_A", "Rock_B", "Skull", "Wagon", "Weed" }.Select(Wrapped).ToArray()), ("fruit", Wrapped("Fruit")), ("wild", BuildWild(props.transform)));
 
             var intro = new GameObject("Intro", typeof(BoarRaceIntro)).GetComponent<BoarRaceIntro>();
             Set(intro, ("effects", effects), ("wind", wind), ("snortSound", Clip("Snort")), ("gruntSound", Clip("Grunt")), ("hoofSound", Clip("Hoof_1")), ("whipSound", Clip("Whip")));
 
             Transform herd = new GameObject("Mounts").transform;
-            BoarMount[] mounts = Enumerable.Range(0, 4).Select(i => BuildMount(herd, i)).ToArray();
+            BoarMount[] mounts = Enumerable.Range(0, 4).Select(i => BuildMount(herd, i, props.transform.GetComponentInChildren<BoarWild>(true))).ToArray();
 
             ParticleSystem lines = SpeedLines(camera.transform);
             BlowingSand(camera.transform);
@@ -205,9 +205,16 @@ namespace HaemulBibim.BoarRace.EditorTools
 
         // ---------- 멧돼지와 탄 사람 ----------
 
-        private static BoarMount BuildMount(Transform parent, int index)
+        private sealed class BoarParts
         {
-            Transform root = Child(parent, "Mount_" + (index + 1)), boar = Child(root, "Boar");
+            public Transform Boar, Head, Tail, Blanket, Saddle;
+            public Transform[] Legs;
+            public Renderer[] Hides;
+        }
+
+        private static BoarParts BuildBoar(Transform root, bool saddled)
+        {
+            Transform boar = Child(root, "Boar");
             boar.localScale = Vector3.one * BoarScale;
             Dictionary<string, Vector3> joints = File.ReadAllLines(Base + "Source~/boar.txt").Select(line => line.Split(' ')).ToDictionary(row => row[0], row => new Vector3(Number(row[1]), Number(row[2]), Number(row[3])));
             Transform Part(string name)
@@ -218,11 +225,80 @@ namespace HaemulBibim.BoarRace.EditorTools
             }
             // 몸이 출렁여도 발은 땅에 붙어 있도록 피벗을 배 아래에 둔다.
             Part("Boar_Body");
-            Part("Boar_Saddle");
-            Transform blanket = Part("Boar_Blanket"), head = Part("Boar_Head"), tail = Part("Boar_Tail");
+            Transform head = Part("Boar_Head"), tail = Part("Boar_Tail");
             Transform[] legs = new[] { "FL", "FR", "BL", "BR" }.Select(leg => Part("Boar_Leg_" + leg)).ToArray();
-            Transform saddle = Child(boar, "Seat");
-            saddle.localPosition = joints["Seat"];
+            // 안장과 담요는 탄 사람의 것이라 갈아타도 그대로다. 나머지 가죽만 바뀐다.
+            Renderer[] hides = boar.GetComponentsInChildren<Renderer>();
+            Transform blanket = saddled ? Part("Boar_Blanket") : null, seat = Child(boar, "Seat");
+            if (saddled) Part("Boar_Saddle");
+            seat.localPosition = joints["Seat"];
+            return new BoarParts { Boar = boar, Head = head, Tail = tail, Blanket = blanket, Saddle = seat, Legs = legs, Hides = hides };
+        }
+
+        /// <summary>안장이 없는 멧돼지. 실행 중에 필요한 만큼 복사해 쓴다.</summary>
+        private static BoarWild BuildWild(Transform parent)
+        {
+            Transform root = Child(parent, "WildBoar");
+            BoarParts parts = BuildBoar(root, false);
+            foreach (Renderer part in parts.Hides) part.sharedMaterial = WildHide();
+            Transform sign = Child(root, "Sign"), aim = Child(root, "Aim");
+            aim.localPosition = new Vector3(0f, 1f, 0f);
+            // 하늘과 바위 어느 쪽에 겹쳐도 보이게 노란 원 위에 얼굴을 얹는다.
+            SpriteRenderer disc = Sprite("Disc", sign, WalkIcon("Runner"), 1.15f);
+            disc.color = new Color(1f, 0.79f, 0.2f);
+            disc.sharedMaterial = Overlay();
+            disc.sortingOrder = 4;
+            foreach ((Transform holder, string icon, float size) in new[] { (sign, "BoarFace", 0.8f), (aim, "Aim", 1.9f) })
+            {
+                SpriteRenderer mark = Sprite("Mark", holder, Icon(icon), size);
+                mark.sharedMaterial = Overlay();
+                mark.sortingOrder = 5;
+            }
+            var wild = root.gameObject.AddComponent<BoarWild>();
+            Set(wild, ("boar", parts.Boar), ("head", parts.Head), ("tail", parts.Tail), ("legs", parts.Legs), ("hides", parts.Hides), ("dust", Dust(root)), ("sign", sign), ("aim", aim));
+            root.gameObject.SetActive(false);
+            return wild;
+        }
+
+        // 모래와 바위 사이에서 눈에 띄도록 은빛 가죽과 붉은 눈으로 칠한 색표
+        private static Material WildHide() => LoadOrCreate(Base + "Props/Boar_Wild.mat", () =>
+        {
+            const string file = Base + "Props/Boar_Wild.png";
+            var colors = new Texture2D(2, 2);
+            colors.LoadImage(File.ReadAllBytes(Base + "Props/Boar_Palette.png"));
+            int cell = colors.width / 8;
+            foreach ((string name, string hex) in new[] { ("hide", "#A9B6CC"), ("hide2", "#8793AE"), ("hide3", "#CBD5E4"), ("mane", "#38405C"), ("eye", "#FF4B36") })
+            {
+                int index = Array.IndexOf(palette, name);
+                ColorUtility.TryParseHtmlString(hex, out Color color);
+                colors.SetPixels(index % 8 * cell, index / 8 * cell, cell, cell, Enumerable.Repeat(color, cell * cell).ToArray());
+            }
+            File.WriteAllBytes(file, colors.EncodeToPNG());
+            AssetDatabase.ImportAsset(file);
+            var texture = (TextureImporter)AssetImporter.GetAtPath(file);
+            texture.mipmapEnabled = false;
+            texture.filterMode = FilterMode.Point;
+            texture.textureCompression = TextureImporterCompression.Uncompressed;
+            texture.SaveAndReimport();
+            var material = new Material(surface);
+            material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(file));
+            return material;
+        });
+
+        private static ParticleSystem Dust(Transform root)
+        {
+            ParticleSystem dust = Particles("Dust", root, new Vector2(0.3f, 0.75f), new Vector2(0.6f, 2.8f), new Vector2(0.07f, 0.24f), -0.06f, 45f, 140, new Color(0.93f, 0.76f, 0.58f));
+            dust.transform.localPosition = new Vector3(0f, 0.1f, -0.4f);
+            dust.transform.localRotation = Quaternion.Euler(-35f, 180f, 0f);
+            ParticleSystem.ShapeModule feet = dust.shape;
+            feet.radius = 0.3f;
+            return dust;
+        }
+
+        private static BoarMount BuildMount(Transform parent, int index, BoarWild stray)
+        {
+            Transform root = Child(parent, "Mount_" + (index + 1));
+            BoarParts parts = BuildBoar(root, true);
 
             var avatar = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Avatar), root);
             Animator animator = avatar.GetComponent<Animator>();
@@ -259,16 +335,11 @@ namespace HaemulBibim.BoarRace.EditorTools
             mark.sharedMaterial = Overlay();
             mark.sortingOrder = 5;
 
-            Color sand = new(0.93f, 0.76f, 0.58f);
-            ParticleSystem dust = Particles("Dust", root, new Vector2(0.3f, 0.75f), new Vector2(0.6f, 2.8f), new Vector2(0.07f, 0.24f), -0.06f, 45f, 140, sand);
-            dust.transform.localPosition = new Vector3(0f, 0.1f, -0.4f);
-            dust.transform.localRotation = Quaternion.Euler(-35f, 180f, 0f);
-            ParticleSystem.ShapeModule feet = dust.shape;
-            feet.radius = 0.3f;
+            ParticleSystem dust = Dust(root);
             ParticleSystem burst = Particles("Burst", root, new Vector2(0.35f, 0.9f), new Vector2(3f, 9f), new Vector2(0.04f, 0.13f), 1.6f, 75f, 180, Color.white);
             burst.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             burst.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
-            ParticleSystem snort = Particles("Snort", head, new Vector2(0.3f, 0.65f), new Vector2(1.2f, 3f), new Vector2(0.025f, 0.08f), -0.1f, 24f, 60, new Color(1f, 0.97f, 0.93f));
+            ParticleSystem snort = Particles("Snort", parts.Head, new Vector2(0.3f, 0.65f), new Vector2(1.2f, 3f), new Vector2(0.025f, 0.08f), -0.1f, 24f, 60, new Color(1f, 0.97f, 0.93f));
             snort.transform.localPosition = new Vector3(0f, -0.17f, 0.8f);
             snort.transform.localRotation = Quaternion.Euler(25f, 0f, 0f);
             ParticleSystem boost = Particles("Boost", root, new Vector2(0.25f, 0.6f), new Vector2(1f, 3f), new Vector2(0.05f, 0.17f), -0.3f, 25f, 160, new Color(1f, 0.55f, 0.16f));
@@ -281,7 +352,7 @@ namespace HaemulBibim.BoarRace.EditorTools
             emission.rateOverTime = 75f;
 
             var mount = root.gameObject.AddComponent<BoarMount>();
-            Set(mount, ("boar", boar), ("head", head), ("tail", tail), ("saddle", saddle), ("legs", legs), ("blanket", blanket.GetComponentInChildren<Renderer>()), ("avatar", avatar.GetComponent<BoardPlayerMotion>()), ("lash", lash), ("nameLabel", label),
+            Set(mount, ("boar", parts.Boar), ("head", parts.Head), ("tail", parts.Tail), ("saddle", parts.Saddle), ("legs", parts.Legs), ("hides", parts.Hides), ("wildHide", WildHide()), ("stray", stray), ("blanket", parts.Blanket.GetComponentInChildren<Renderer>()), ("avatar", avatar.GetComponent<BoardPlayerMotion>()), ("lash", lash), ("nameLabel", label),
                 ("medal", medal.gameObject), ("medalNumber", number), ("medalFace", face), ("dust", dust), ("burst", burst), ("snort", snort), ("boost", boost), ("aim", aim.gameObject));
             SetColors(mount, "medalColors", RankColors);
             return mount;

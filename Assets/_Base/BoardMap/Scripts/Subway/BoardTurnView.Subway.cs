@@ -88,7 +88,7 @@ namespace HaemulBibim.Board
                 ArrangeSeats(from);
                 ArrangeSeats(to);
 
-                yield return RideSubway(slot, map.Graph[from], map.Graph[to], map.Train);
+                yield return RideSubway(slot, map.Graph[from], map.Graph[to], map.Train, ticket);
 
                 if (subwayCamera != null) StopCoroutine(subwayCamera);
                 subwayCamera = null;
@@ -104,7 +104,7 @@ namespace HaemulBibim.Board
             manager.ReportSubwayDoneRpc(ticket);
         }
 
-        private IEnumerator RideSubway(int slot, BoardPathNode from, BoardPathNode to, BoardTrain train)
+        private IEnumerator RideSubway(int slot, BoardPathNode from, BoardPathNode to, BoardTrain train, int ticket)
         {
             const float hopSpeed = 1.7f;
             BoardPlayerMotion pawn = pawns[slot];
@@ -151,11 +151,16 @@ namespace HaemulBibim.Board
             }, 0.9f);
             followCamera.Shake(0.15f);
             Dust(train.Rear, 14);
-            StartCoroutine(train.DriveTo(arrival, seconds, Travel));
+            // 습격당하는 날에는 한창 달리던 가운데에서 갑자기 멈춘다.
+            bool ambushed = manager.IsSubwayAmbushed;
+            if (ambushed) seconds *= 0.55f;
+            StartCoroutine(ambushed
+                ? train.DriveTo(departure + train.TravelLength(departure, arrival) * 0.5f, seconds, t => t * t * (2f - t))
+                : train.DriveTo(arrival, seconds, Travel));
             float nextDust = 0f;
             for (float time = 0f; time < seconds && !Gone(); time += Time.deltaTime)
             {
-                progress = time / seconds;
+                progress = time / seconds * (ambushed ? 0.5f : 1f);
                 followCamera.Shake(0.05f * Mathf.Sin(Mathf.PI * progress));
                 if (time >= nextDust)
                 {
@@ -167,10 +172,17 @@ namespace HaemulBibim.Board
             }
 
             if (Gone()) yield break;
-            progress = 1f;
-            followCamera.Shake(0.14f);
-            Dust(train.Middle, 14);
-            yield return Wait(0.6f, Gone);
+            if (ambushed)
+            {
+                yield return BlowUp(train, ticket, Gone);
+            }
+            else
+            {
+                progress = 1f;
+                followCamera.Shake(0.14f);
+                Dust(train.Middle, 14);
+                yield return Wait(0.6f, Gone);
+            }
             if (Gone()) yield break;
 
             // 4. 반대편 역에서 튀어나와 칸에 착지한다.
@@ -200,6 +212,21 @@ namespace HaemulBibim.Board
             });
             if (Gone()) yield break;
             yield return Wait(0.5f, Gone);
+        }
+
+        /// <summary>기차가 폭발한다. 단소살인마와의 싸움이 끝나면 도착역으로 이어진다.</summary>
+        private IEnumerator BlowUp(BoardTrain train, int ticket, Func<bool> gone)
+        {
+            manager.ExplodeSubway(train.Middle);
+            StartCoroutine(train.Derail(0.5f));
+            for (float time = 0f; time < 1.9f && !gone(); time += Time.deltaTime)
+            {
+                followCamera.Shake(0.9f * Mathf.Exp(-2.2f * time));
+                yield return null;
+            }
+
+            manager.ReportSubwayDoneRpc(ticket);
+            while (!manager.IsSubwayResumed && !gone()) yield return null;
         }
 
         // ---------- 카메라 ----------

@@ -49,6 +49,9 @@ namespace HaemulBibim.BoarRace
         /// <summary>처음과 끝의 속도(m/s)</summary>
         public const float StartSpeed = 14.5f, EndSpeed = 18.5f;
         private const float FirstRow = 48f, FirstGap = 17f, LastGap = 12.5f;
+        /// <summary>모두의 평균 위치가 여기를 지나면 그 앞쪽에 야생 멧돼지가 뛰어든다. 셋 이상이면 좌우에서 한 마리씩 온다.</summary>
+        public static readonly float[] WildCalls = { 72f, 155f, 312f, 440f, 655f, 750f };
+        private const float WildLead = 38f;
         private const float LeapClearBefore = 14f, LeapClearAfter = 16f;
 
         /// <summary>달리던 그대로 날아 건너는 골짜기의 시작점</summary>
@@ -59,6 +62,7 @@ namespace HaemulBibim.BoarRace
 
         public readonly List<Hazard> Hazards = new();
         public readonly List<Fruit> Fruits = new();
+        public readonly List<WildBoar> Wilds = new();
 
         public static float SpeedAt(float s) => StartSpeed + (EndSpeed - StartSpeed) * Math.Min(1f, Math.Max(0f, s / Length));
 
@@ -117,6 +121,13 @@ namespace HaemulBibim.BoarRace
             Hazards.Sort((a, b) => a.S.CompareTo(b.S));
             // 부딪힌 것과 먹은 것을 번호로 기억하므로 앞에서부터 차례대로 둔다.
             Fruits.Sort((a, b) => a.S.CompareTo(b.S));
+            foreach (float call in WildCalls)
+            {
+                float from = call + WildLead + Next(0f, 6f);
+                int first = random.Next(2) == 0 ? -1 : 1;
+                Wilds.Add(new WildBoar(from, first, Hazards));
+                Wilds.Add(new WildBoar(from + 6f, -first, Hazards));
+            }
         }
     }
 }

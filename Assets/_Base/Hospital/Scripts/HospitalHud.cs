@@ -5,24 +5,28 @@ using UnityEngine.UI;
 
 namespace HaemulBibim.Hospital
 {
+    /// <summary>화면 아래의 안내. Bound는 함정에 묶인 때, Helped는 다친 채 구해지는 때다.</summary>
+    public enum UseHint { None, Hide, Leave, Search, Help, Helped, Bound }
+
     /// <summary>탈출 화면의 아이콘들. 글자는 시간, 이름, 바뀐 돈과 건강 숫자뿐이다.</summary>
     public sealed class HospitalHud : MonoBehaviour
     {
         private static readonly Color Missing = new(1f, 1f, 1f, 0.22f), Found = new(1f, 0.72f, 0.28f), Green = new(0.36f, 1f, 0.6f), Red = new(1f, 0.33f, 0.28f);
         private const float RippleSeconds = 1.6f;
 
-        [SerializeField] private CanvasGroup play, personKeys, monsterKeys, use, stamina, claw, watch, danger, cover, flash, role;
-        [SerializeField] private Image exitIcon, staminaFill, useIcon, clawFill, roleIcon;
+        [SerializeField] private CanvasGroup play, personKeys, monsterKeys, use, stamina, claw, trap, watch, danger, cover, flash, role;
+        [SerializeField] private Image exitIcon, staminaFill, useIcon, useRing, clawFill, trapFill, roleIcon;
+        [SerializeField] private GameObject useKey;
         [SerializeField] private Image[] fuses, ripples;
-        [SerializeField] private Sprite hideSprite, leaveSprite, searchSprite, monsterSprite, personSprite, exitSprite;
-        [SerializeField] private TextMeshProUGUI timer, watchName, roleName, countdown;
+        [SerializeField] private Sprite hideSprite, leaveSprite, searchSprite, monsterSprite, personSprite, exitSprite, helpSprite, trapSprite, downSprite;
+        [SerializeField] private TextMeshProUGUI timer, watchName, roleName, countdown, trapWait;
         [SerializeField] private GameObject roleMonster, retry;
 
         [Header("한 사람에 하나씩")]
         [SerializeField] private RectTransform[] rows;
         [SerializeField] private Image[] faces;
-        [Tooltip("한 줄에 3개씩")]
-        [SerializeField] private Image[] hearts;
+        [Tooltip("구해지는 동안 차오른다.")]
+        [SerializeField] private Image[] helpRings;
         [SerializeField] private RectTransform[] rewards;
         [SerializeField] private TextMeshProUGUI[] moneyLabels, healthLabels;
 
@@ -33,15 +37,19 @@ namespace HaemulBibim.Hospital
         private Camera view;
         private int shownFuses, nextRipple;
         private bool showsRewards;
+        private readonly PersonState[] shownStates = new PersonState[4];
+        private readonly Color[] faceColors = new Color[4];
+        private UseHint hint;
 
         private void Awake()
         {
-            foreach (CanvasGroup group in new[] { play, personKeys, monsterKeys, use, stamina, claw, watch, danger, flash, role }) group.alpha = 0f;
+            foreach (CanvasGroup group in new[] { play, personKeys, monsterKeys, use, stamina, claw, trap, watch, danger, flash, role }) group.alpha = 0f;
             canvas = GetComponent<Canvas>();
             cover.alpha = 1f;
             foreach (Image fuse in fuses) fuse.color = Missing;
             exitIcon.color = Missing;
             countdown.text = "";
+            foreach (Image ring in helpRings) ring.fillAmount = 0f;
             retry.SetActive(false);
             foreach (RectTransform reward in rewards) reward.gameObject.SetActive(false);
             ripplePlaces = new Vector3[ripples.Length];
@@ -62,7 +70,7 @@ namespace HaemulBibim.Hospital
                 rows[i].gameObject.SetActive(isShown);
                 if (!isShown) continue;
                 rows[i].anchoredPosition += Vector2.down * (line++ * 66f);
-                faces[i].color = people[i].Value;
+                faces[i].color = faceColors[i] = people[i].Value;
             }
         }
 
@@ -85,10 +93,10 @@ namespace HaemulBibim.Hospital
         public void ShowPlay(bool isMonster)
         {
             Tween.Alpha(play, 1f, 0.6f);
-            claw.alpha = isMonster ? 1f : 0f;
+            claw.alpha = trap.alpha = isMonster ? 1f : 0f;
             CanvasGroup keys = isMonster ? monsterKeys : personKeys;
             Tween.Alpha(keys, 1f, 0.4f);
-            Tween.Alpha(keys, 0f, 0.8f, startDelay: 10f);
+            Tween.Alpha(keys, 0f, 0.8f, startDelay: 12f);
         }
 
         /// <summary>붙잡혔거나 나간 뒤에 다른 사람의 눈으로 지켜본다.</summary>
@@ -103,7 +111,7 @@ namespace HaemulBibim.Hospital
         {
             Tween.StopAll(personKeys);
             Tween.StopAll(monsterKeys);
-            foreach (CanvasGroup group in new[] { personKeys, monsterKeys, use, stamina, claw, danger }) group.alpha = 0f;
+            foreach (CanvasGroup group in new[] { personKeys, monsterKeys, use, stamina, claw, trap, danger }) group.alpha = 0f;
         }
 
         public void HidePlay()
@@ -139,20 +147,12 @@ namespace HaemulBibim.Hospital
 
         public void SetPerson(int seat, in HospitalPose pose)
         {
-            for (int i = 0; i < 3; i++)
-            {
-                Image heart = hearts[seat * 3 + i];
-                bool isLeft = i < pose.Lives && pose.State == PersonState.Active;
-                if (heart.enabled == isLeft) continue;
-                heart.enabled = isLeft;
-                if (!isLeft) Tween.PunchScale(rows[seat], Vector3.one * 0.4f, 0.4f);
-            }
-            if (pose.State == PersonState.Caught) faces[seat].color = Missing;
-            else if (pose.State == PersonState.Escaped && faces[seat].sprite != exitSprite)
-            {
-                faces[seat].sprite = exitSprite;
-                faces[seat].color = Green;
-            }
+            helpRings[seat].fillAmount = pose.State == PersonState.Down ? pose.Help : 0f;
+            if (shownStates[seat] == pose.State) return;
+            shownStates[seat] = pose.State;
+            faces[seat].sprite = pose.State switch { PersonState.Escaped => exitSprite, PersonState.Active => personSprite, _ => downSprite };
+            faces[seat].color = pose.State switch { PersonState.Escaped => Green, PersonState.Active => faceColors[seat], _ => Red };
+            Tween.PunchScale(rows[seat], Vector3.one * 0.5f, 0.45f);
         }
 
         public void SetTime(float seconds)
@@ -181,10 +181,30 @@ namespace HaemulBibim.Hospital
             clawFill.color = ready >= 1f ? Red : Color.white;
         }
 
-        public void SetUse(bool canUse, bool isMonster, bool isHidden)
+        /// <summary>다시 놓을 때까지 남은 시간. 더 놓을 수 없으면 -1이다.</summary>
+        public void SetTrap(float wait)
         {
-            use.alpha = Mathf.MoveTowards(use.alpha, canUse ? 1f : 0f, Time.deltaTime * 6f);
-            useIcon.sprite = isMonster ? searchSprite : isHidden ? leaveSprite : hideSprite;
+            float ready = wait < 0f ? 0f : 1f - wait / HospitalRules.TrapCooldown;
+            if (trapFill.fillAmount < 1f && ready >= 1f) Tween.PunchScale(trap.transform, Vector3.one * 0.35f, 0.35f);
+            trapFill.fillAmount = ready;
+            trapFill.color = ready >= 1f ? Red : new Color(1f, 1f, 1f, 0.3f);
+            trapWait.text = wait > 0f ? Mathf.CeilToInt(wait).ToString() : "";
+        }
+
+        /// <param name="progress">둘레에 차오르는 정도(0~1)</param>
+        public void SetUse(UseHint next, float progress = 0f)
+        {
+            use.alpha = Mathf.MoveTowards(use.alpha, next != UseHint.None ? 1f : 0f, Time.deltaTime * 6f);
+            useRing.fillAmount = progress;
+            if (next == UseHint.None || next == hint) return;
+            hint = next;
+            useKey.SetActive(next is not (UseHint.Bound or UseHint.Helped));
+            useIcon.sprite = next switch
+            {
+                UseHint.Search => searchSprite, UseHint.Leave => leaveSprite, UseHint.Help or UseHint.Helped => helpSprite, UseHint.Bound => trapSprite, _ => hideSprite
+            };
+            useRing.color = next == UseHint.Bound ? Red : Green;
+            Tween.PunchScale(useIcon.transform, Vector3.one * 0.25f, 0.3f);
         }
 
         public void SetDanger(float amount) => danger.alpha = amount;

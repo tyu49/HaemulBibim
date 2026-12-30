@@ -11,6 +11,8 @@ namespace HaemulBibim.BoarRace
         void Happened(int seat, BoarEvent what, int index);
         /// <summary>채찍을 휘둘렀다. 맞은 사람이 없으면 target은 -1</summary>
         void Whipped(int seat, int target);
+        /// <summary>야생 멧돼지가 tick에 나타난다.</summary>
+        void Appeared(int index, int tick);
         void Finished(int[] ranks);
     }
 
@@ -20,7 +22,7 @@ namespace HaemulBibim.BoarRace
     public sealed class BoarRaceMatch
     {
         public const float WhipAhead = 8.5f, WhipBehind = 3f, WhipSide = 4.4f;
-        private const int SnapshotEvery = 3, WaitTicks = 25, FirstWaitTicks = 150, MaxLead = 12;
+        private const int SnapshotEvery = 3, WaitTicks = 25, FirstWaitTicks = 150, MaxLead = 12, WildNotice = 40;
         private const float WhipPush = 7.5f, MaxPull = 5.5f, PullPerMeter = 0.16f;
         /// <summary>1등이 들어온 뒤 남은 사람을 기다리는 시간과 전체 제한 시간(틱)</summary>
         private const int AfterFirst = 12 * BoarCourse.TicksPerSecond, Limit = 110 * BoarCourse.TicksPerSecond;
@@ -35,6 +37,7 @@ namespace HaemulBibim.BoarRace
 
         private readonly Seat[] seats;
         private readonly BoarCourse course;
+        private readonly BoarHerd herd;
         private readonly IBoarStage stage;
         private readonly bool[] swung;
         private float left;
@@ -47,6 +50,7 @@ namespace HaemulBibim.BoarRace
         {
             this.stage = stage;
             this.course = course;
+            herd = new BoarHerd(course);
             seats = Enumerable.Range(0, players).Select(i => new Seat { State = BoarRider.Start(StartX(i, players)) }).ToArray();
             swung = new bool[players];
         }
@@ -79,6 +83,7 @@ namespace HaemulBibim.BoarRace
         {
             tick++;
             Pull();
+            CallWilds();
             for (int i = 0; i < seats.Length; i++) StepSeat(i);
             for (int i = 0; i < seats.Length; i++)
             {
@@ -98,7 +103,7 @@ namespace HaemulBibim.BoarRace
             Seat seat = seats[index];
             if (seat.Bot != null)
             {
-                Run(index, seat.Bot.Think(seat.State, index, seats.Length, i => seats[i].State));
+                Run(index, seat.Bot.Think(seat.State, index, seats.Length, i => seats[i].State, herd));
                 return;
             }
             // 밀린 입력은 조금씩 더 돌려 따라잡는다. 흐른 시간보다 앞서 달릴 수는 없다.
@@ -118,8 +123,9 @@ namespace HaemulBibim.BoarRace
 
         private void Run(int index, BoarInput input)
         {
-            BoarRider.Step(ref seats[index].State, input, course, (what, item) =>
+            BoarRider.Step(ref seats[index].State, input, course, herd, index, (what, item) =>
             {
+                if (what == BoarEvent.Grab) herd.Take(item, index);
                 if (what == BoarEvent.Swing) swung[index] = true;
                 else stage.Happened(index, what, item);
             });
@@ -133,6 +139,18 @@ namespace HaemulBibim.BoarRace
         {
             float lead = seats.Max(seat => Position(seat.State));
             foreach (Seat seat in seats) seat.State.Pull = Math.Min(MaxPull, Math.Max(0f, lead - Position(seat.State) - 3f) * PullPerMeter);
+        }
+
+        // 모두의 한가운데가 다가오면 불러, 앞선 사람만 차지하지 않게 한다. 늦게 듣는 컴퓨터도 같은 때부터 움직이게 조금 뒤의 시각으로 정한다.
+        private void CallWilds()
+        {
+            float middle = seats.Average(seat => seat.State.S);
+            for (int i = 0; i < herd.Count; i++)
+            {
+                if (herd.HasStarted(i) || middle < BoarCourse.WildCalls[i / 2] || i % 2 == 1 && seats.Length < 3) continue;
+                herd.Start(i, tick + WildNotice);
+                stage.Appeared(i, tick + WildNotice);
+            }
         }
 
         private void Whip(int index)
@@ -174,7 +192,7 @@ namespace HaemulBibim.BoarRace
                 {
                     ref BoarState a = ref seats[i].State;
                     ref BoarState b = ref seats[j].State;
-                    if (a.IsFinished || b.IsFinished || Math.Abs(Position(a) - Position(b)) > 1.7f) continue;
+                    if (a.IsFinished || b.IsFinished || a.Jump > 0 || b.Jump > 0 || Math.Abs(Position(a) - Position(b)) > 1.7f) continue;
                     float gap = b.X - a.X, overlap = 1.15f - Math.Abs(gap);
                     if (overlap <= 0f) continue;
                     float push = (gap >= 0f ? 1f : -1f) * overlap * 0.12f, edge = BoarCourse.HalfWidth - BoarRider.BodyRadius;

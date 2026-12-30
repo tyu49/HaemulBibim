@@ -80,9 +80,21 @@ MonoBehaviour:
     targeted: 0
     automatic: 1
   - name: "\uB3C4\uC804\uC7A5"
-    effect: "\uC0C1\uB300\uC640 1\uB3001! \uC774\uAE30\uBA74 +30\uB9CC, \uC9C0\uBA74 -5\uB9CC"
+    effect: "\uC0C1\uB300\uC640 1\uB3001! \uC774\uAE30\uBA74 +30\uB9CC, \uC9C0\uBA74 -20\uB9CC"
     price: 10
     icon: {fileID: 21300000, guid: 1032c0e04b8f87d4aa0504d12acdf7e7, type: 3}
     targeted: 1
+    automatic: 0
+  - name: "\uCF5C\uD0DD\uC2DC"
+    effect: "\uC6D0\uD558\uB294 \uD2B9\uC218 \uAC74\uBB3C\uB85C \uBC14\uB85C \uAC04\uB2E4"
+    price: 25
+    icon: {fileID: 21300000, guid: 7c1b5d0e4a2f4c6f9e3a8d5b16f20a91, type: 3}
+    targeted: 0
+    automatic: 0
+  - name: "\uD669\uAE08 \uC8FC\uC0AC\uC704"
+    effect: "\uC774\uBC88 \uC8FC\uC0AC\uC704\uC758 \uB450 \uB208\uC744 \uB9C8\uC74C\uB300\uB85C \uC815\uD55C\uB2E4"
+    price: 20
+    icon: {fileID: 21300000, guid: 7c1b5d0e4a2f4c6f9e3a8d5b16f20a92, type: 3}
+    targeted: 0
     automatic: 0
   sellPercent: 50

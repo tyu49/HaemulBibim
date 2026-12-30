@@ -8,7 +8,7 @@ namespace HaemulBibim.Board
     {
         [Header("특수 주사위")]
         [Tooltip("굴릴 차례마다 특수 주사위가 나올 확률(%)")]
-        [SerializeField, Range(0f, 100f)] private float specialDicePercent = 5f;
+        [SerializeField, Range(0f, 100f)] private float specialDicePercent = 8f;
 
         /// <summary>지금 차례인 사람이 두 눈을 고르는 중인지.</summary>
         public readonly NetworkVariable<bool> IsSpecialDice = new NetworkVariable<bool>();
@@ -21,6 +21,12 @@ namespace HaemulBibim.Board
             if (first < 1 || first > BoardMoveRules.DiceFaces || second < 1 || second > BoardMoveRules.DiceFaces) return;
             rules.SetRoll(first, second);
             StartRoll(first, second, true);
+        }
+
+        /// <summary>서버 전용. 황금 주사위 아이템이 이번 굴림을 특수 주사위로 바꾼다.</summary>
+        public void GrantSpecialDice()
+        {
+            if (IsServer && Phase.Value == BoardTurnPhase.WaitForRoll) IsSpecialDice.Value = true;
         }
 
         private void WaitForRoll()

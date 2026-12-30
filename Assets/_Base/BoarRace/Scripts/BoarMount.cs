@@ -21,6 +21,10 @@ namespace HaemulBibim.BoarRace
         [Tooltip("왼쪽 앞, 오른쪽 앞, 왼쪽 뒤, 오른쪽 뒤")]
         [SerializeField] private Transform[] legs;
         [SerializeField] private Renderer blanket;
+        [Tooltip("야생 멧돼지로 갈아타면 가죽을 바꿔 입힌다.")]
+        [SerializeField] private Renderer[] hides;
+        [SerializeField] private Material wildHide;
+        [SerializeField] private BoarWild stray;
 
         [Header("플레이어")]
         [SerializeField] private BoardPlayerMotion avatar;
@@ -37,17 +41,20 @@ namespace HaemulBibim.BoarRace
         [SerializeField] private GameObject aim;
 
         private static readonly float[] LegPhase = { 0f, 0.12f, 0.52f, 0.64f };
+        private const float HopHeight = 2.1f;
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         private Animator animator;
         private SpriteRenderer aimMark;
         private Camera view;
-        private Vector3 boarHome, headHome;
+        private Vector3 boarHome, boarSize, headHome;
+        private Material homeHide;
         private Quaternion headTurn, tailTurn;
         private Quaternion[] legTurn;
         private string pose;
-        private float pace, stride, lean, twist, whipLeft, dustLeft, turned, spin;
-        private bool wasFlying, isPlaced;
+        private float pace, stride, lean, twist, whipLeft, dustLeft, turned, spin, hop;
+        private bool wasFlying, isPlaced, isHopping;
+        private int ridden = -1;
 
         public Color BodyColor { get; private set; }
         public Transform Chest => avatar.transform;
@@ -60,6 +67,8 @@ namespace HaemulBibim.BoarRace
             animator = avatar.GetComponent<Animator>();
             aimMark = aim.GetComponentInChildren<SpriteRenderer>(true);
             boarHome = boar.localPosition;
+            boarSize = boar.localScale;
+            homeHide = hides[0].sharedMaterial;
             headHome = head.localPosition;
             headTurn = head.localRotation;
             tailTurn = tail.localRotation;
@@ -81,14 +90,15 @@ namespace HaemulBibim.BoarRace
             Play("RideIdle", 0f);
         }
 
-        /// <summary>경주로 위의 자리에 놓고 speed에 맞춰 뛰게 한다.</summary>
-        public void Ride(float s, float x, float speed, float sideSpeed, bool stunned)
+        /// <summary>경주로 위의 자리에 놓고 speed에 맞춰 뛰게 한다. jump는 야생 멧돼지로 옮겨 타는 데 남은 틱이다.</summary>
+        public void Ride(float s, float x, float speed, float sideSpeed, bool stunned, float jump = 0f)
         {
             if (isPlaced) return;
+            Hop(s, x, jump);
             float leap = BoarCourse.LeapAt(s);
-            bool flying = leap > 0.05f;
+            bool flying = leap > 0.05f || isHopping;
             Pose place = BoarTrack.At(s, x, leap);
-            lean = Mathf.Lerp(lean, Mathf.Clamp(sideSpeed / 9f, -1f, 1f), 1f - Mathf.Exp(-14f * Time.deltaTime));
+            lean = Mathf.Lerp(lean, Mathf.Clamp(sideSpeed / 9f, -1f, 1f) * (isHopping ? 0.4f : 1f), 1f - Mathf.Exp(-14f * Time.deltaTime));
             transform.SetPositionAndRotation(place.position, BoarTrack.Facing(s) * Quaternion.Euler(0f, lean * 20f, -lean * 13f));
             pace = speed;
             Gallop(speed, flying, stunned);
@@ -99,7 +109,7 @@ namespace HaemulBibim.BoarRace
             else if (flying) Play("RideAir", 0.12f);
             else Play(speed > 1f ? "RideRun" : "RideIdle", 0.12f);
 
-            if (wasFlying && !flying)
+            if (wasFlying && !flying && !isHopping)
             {
                 dust.Emit(26);
                 Tween.PunchScale(boar, new Vector3(0.18f, -0.26f, 0.14f), 0.3f, 6f);
@@ -108,6 +118,37 @@ namespace HaemulBibim.BoarRace
             if (flying || speed < 3f || (dustLeft -= Time.deltaTime) > 0f) return;
             dustLeft = stunned ? 0.012f : 0.022f;
             dust.Emit(1);
+        }
+
+        // 타던 멧돼지는 그 자리에 두고 사람만 날아가 야생 멧돼지의 등에 내려앉는다.
+        private void Hop(float s, float x, float jump)
+        {
+            hop = jump > 0f ? 1f - jump / BoarRider.JumpTicks : 0f;
+            if (isHopping == jump > 0f) return;
+            isHopping = jump > 0f;
+            boar.gameObject.SetActive(!isHopping);
+            if (!isHopping) return;
+            BoarWild left = Instantiate(stray, transform.parent);
+            left.gameObject.SetActive(true);
+            left.SetHide(hides[0].sharedMaterial);
+            left.Leave(s, x, pace);
+            boost.Stop();
+        }
+
+        /// <summary>지금 타고 있는 멧돼지. 야생이면 가죽이 달라진다.</summary>
+        public void SetBoar(int wild)
+        {
+            if (ridden == wild || isHopping) return;
+            ridden = wild;
+            foreach (Renderer part in hides) part.sharedMaterial = wild >= 0 ? wildHide : homeHide;
+            if (wild < 0) return;
+            burst.Emit(30);
+            dust.Emit(24);
+            boost.Play();
+            Snort();
+            Tween.StopAll(boar);
+            boar.localScale = boarSize;
+            Tween.PunchScale(boar, new Vector3(0.28f, -0.34f, 0.24f), 0.4f, 6f);
         }
 
         // 네 다리가 모였다 뻗는 질주. 몸통은 한 박자 늦게 출렁인다.
@@ -150,13 +191,18 @@ namespace HaemulBibim.BoarRace
 
         public void Kick() => dust.Emit(6);
 
-        public void Whip(BoarMount target)
+        public void Whip(BoarMount target) => Whip(target != null ? target.transform : null, 0.42f);
+
+        /// <summary>야생 멧돼지를 낚아챈다. 휘두르자마자 뛰어오른다.</summary>
+        public void Catch(Transform wild) => Whip(wild, 0.16f);
+
+        private void Whip(Transform target, float seconds)
         {
-            whipLeft = 0.42f;
+            whipLeft = seconds;
             pose = null;
-            Vector3 way = target != null ? transform.InverseTransformPoint(target.transform.position) : new Vector3(1.2f, 0.9f, 5f);
+            Vector3 way = target != null ? transform.InverseTransformPoint(target.position) : new Vector3(1.2f, 0.9f, 5f);
             turned = Mathf.Clamp(Mathf.Atan2(way.x, Mathf.Max(0.2f, way.z)) * Mathf.Rad2Deg, -110f, 110f);
-            lash.Swing(transform, target != null ? target.transform : null, way);
+            lash.Swing(transform, target, way);
         }
 
         /// <summary>맞거나 부딪혔을 때</summary>
@@ -165,7 +211,7 @@ namespace HaemulBibim.BoarRace
             burst.Emit(amount);
             pose = null;
             Tween.StopAll(boar);
-            boar.localScale = Vector3.one;
+            boar.localScale = boarSize;
             Tween.PunchScale(boar, new Vector3(0.3f, -0.3f, 0.3f), 0.35f, 7f);
         }
 
@@ -188,8 +234,10 @@ namespace HaemulBibim.BoarRace
         public void Place(Pose place, string dance, int rank)
         {
             isPlaced = true;
+            isHopping = false;
+            boar.gameObject.SetActive(true);
             Tween.StopAll(boar);
-            boar.localScale = Vector3.one;
+            boar.localScale = boarSize;
             transform.SetPositionAndRotation(place.position, place.rotation);
             for (int i = 0; i < legs.Length; i++) legs[i].localRotation = legTurn[i];
             boar.SetLocalPositionAndRotation(boarHome, Quaternion.identity);
@@ -222,7 +270,10 @@ namespace HaemulBibim.BoarRace
             twist = Mathf.Lerp(twist, whipLeft > 0f ? turned : 0f, 1f - Mathf.Exp(-(whipLeft > 0f ? 26f : 9f) * Time.deltaTime));
             if (!isPlaced)
             {
-                avatar.transform.SetPositionAndRotation(saddle.position, saddle.rotation * Quaternion.Euler(0f, twist, 0f));
+                // 옮겨 타는 동안에는 몸 가운데를 축으로 한 바퀴 돈다.
+                Quaternion sit = saddle.rotation * Quaternion.Euler(0f, twist, 0f), flip = sit * Quaternion.Euler(Mathf.SmoothStep(0f, 1f, hop) * 360f, 0f, 0f);
+                Vector3 middle = Vector3.up * 0.55f;
+                avatar.transform.SetPositionAndRotation(saddle.position + Vector3.up * (HopHeight * 4f * hop * (1f - hop)) + sit * middle - flip * middle, flip);
                 lash.Draw(transform, pace);
             }
             Quaternion facing = view.transform.rotation;

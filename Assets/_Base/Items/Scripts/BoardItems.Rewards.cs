@@ -21,6 +21,11 @@ namespace HaemulBibim.Board
         [SerializeField] private int[] choicesByRank = { 3, 2, 1, 1 };
         [SerializeField] private float rewardSeconds = 20f;
 
+        [Header("미니게임에서 졌을 때 잃는 돈 (1이 1만, 가진 만큼까지만)")]
+        [SerializeField, Min(0)] private int lastPlacePenalty = 15;
+        [Tooltip("네 명이 했을 때 3등")]
+        [SerializeField, Min(0)] private int thirdPlacePenalty = 5;
+
         private readonly Dictionary<ulong, BoardItemType[]> offers = new Dictionary<ulong, BoardItemType[]>();
         private int rewardTicket;
 
@@ -33,6 +38,8 @@ namespace HaemulBibim.Board
 
         private IEnumerator RunRewards(IReadOnlyDictionary<ulong, int> ranks, Action finish)
         {
+            if (TakeRankPenalties(ranks)) yield return new WaitForSecondsRealtime(1.4f);
+
             offers.Clear();
             rewardTicket++;
             foreach (KeyValuePair<ulong, int> entry in ranks)
@@ -59,6 +66,24 @@ namespace HaemulBibim.Board
             yield return new WaitForSecondsRealtime(0.8f);
             CloseRewardRpc();
             finish?.Invoke();
+        }
+
+        /// <summary>꼴찌와, 네 명일 때 3등에게서 돈을 뺀다. 모두 같은 등수면 진 사람이 없다.</summary>
+        private bool TakeRankPenalties(IReadOnlyDictionary<ulong, int> ranks)
+        {
+            if (ranks.Count < 2) return false;
+            int last = ranks.Values.Max();
+            bool taken = false;
+            if (last == ranks.Values.Min()) return false;
+            foreach (KeyValuePair<ulong, int> entry in ranks)
+            {
+                int penalty = entry.Value == last ? lastPlacePenalty : ranks.Count >= BoardTurnManager.MaxPlayers && entry.Value == 3 ? thirdPlacePenalty : 0;
+                penalty = Mathf.Min(penalty, Mathf.Max(0, status.GetMoney(entry.Key)));
+                if (penalty == 0) continue;
+                status.AddMoney(entry.Key, -penalty);
+                taken = true;
+            }
+            return taken;
         }
 
         private BoardItemType[] Draw(int count)

@@ -154,6 +154,7 @@ namespace HaemulBibim.BoarRace
         void IBoarStage.Snapshot(BoarState[] states) => SnapshotRpc(Array.ConvertAll(states, state => new BoarPacket { State = state }));
         void IBoarStage.Happened(int seat, BoarEvent what, int index) => HappenedRpc(seat, what, index);
         void IBoarStage.Whipped(int seat, int target) => WhippedRpc(seat, target);
+        void IBoarStage.Appeared(int index, int tick) => AppearedRpc(index, tick);
         void IBoarStage.Finished(int[] ranks) => FinishedRpc(ranks);
 
         // 자주 보내고 늦은 것은 쓸모가 없으므로 잃어버려도 다시 보내지 않는다.
@@ -165,6 +166,9 @@ namespace HaemulBibim.BoarRace
 
         [Rpc(SendTo.ClientsAndHost)]
         private void WhippedRpc(int seat, int target) { if (game != null) game.Whipped(seat, target); }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        private void AppearedRpc(int index, int tick) { if (game != null) game.Appeared(index, tick); }
 
         [Rpc(SendTo.ClientsAndHost)]
         private void FinishedRpc(int[] ranks) { if (game != null) game.Finished(ranks); }

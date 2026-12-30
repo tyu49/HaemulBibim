@@ -3,7 +3,7 @@ using Unity.Netcode;
 
 namespace HaemulBibim.Board
 {
-    /// <summary>기획표의 아이템 12개. ItemCatalog의 순서와 같다.</summary>
+    /// <summary>기획표의 아이템 12개와 나중에 더한 2개. ItemCatalog의 순서와 같다.</summary>
     public enum BoardItemType : byte
     {
         Pickpocket, // 소매치기 장갑
@@ -17,7 +17,9 @@ namespace HaemulBibim.Board
         Textbook,   // 전공 서적
         Banana,     // 바나나 껍질
         Shield,     // 방패
-        Challenge   // 도전장
+        Challenge,  // 도전장
+        Taxi,       // 콜택시
+        GoldenDice  // 황금 주사위
     }
 
     /// <summary>한 사람에게 걸려 있는 효과. 모두에게 보인다.</summary>

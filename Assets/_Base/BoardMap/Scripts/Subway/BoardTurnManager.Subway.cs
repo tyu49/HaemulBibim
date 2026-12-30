@@ -19,6 +19,9 @@ namespace HaemulBibim.Board
         [Tooltip("모두의 연출이 끝나기를 기다리는 최대 시간")]
         [SerializeField] private float subwayTimeoutSeconds = 45f;
 
+        [Tooltip("달리는 도중 폭발해 단소살인마와 싸우게 될 확률")]
+        [SerializeField, Range(0f, 1f)] private float subwayAmbushChance = 0.5f;
+
         /// <summary>고르는 사람, 출발 칸, 도착 칸, 제한 시간, 확인 번호</summary>
         public event Action<ulong, int, int, float, int> SubwayOffered;
         /// <summary>타는 사람, 출발 칸, 도착 칸, 확인 번호</summary>
@@ -26,11 +29,21 @@ namespace HaemulBibim.Board
         /// <summary>이용하지 않았거나 고르던 사람이 나갔다.</summary>
         public event Action SubwayClosed;
 
+        /// <summary>달리던 기차가 폭발한 자리. 각 컴퓨터에서 불린다.</summary>
+        public event Action<Vector3> SubwayExploded;
+
+        /// <summary>서버에서만 쓴다. 폭발한 뒤의 싸움을 맡고, 끝나면 건네받은 함수를 부른다. 비어 있으면 폭발하지 않는다.</summary>
+        public Action<Action> SubwayAmbush { get; set; }
+        /// <summary>이번 지하철이 도중에 폭발하는지</summary>
+        public bool IsSubwayAmbushed { get; private set; }
+        /// <summary>싸움이 끝나 남은 길을 마저 가도 되는지</summary>
+        public bool IsSubwayResumed { get; private set; }
+
         private readonly HashSet<ulong> subwayReports = new HashSet<ulong>();
         private Action finishSubway;
         private ulong subwayActor;
         private int subwayTicket, subwayDestination;
-        private bool subwayRiding;
+        private bool subwayRiding, subwayAmbushed, subwayFighting;
         private double subwayUntil;
 
 
@@ -88,14 +101,24 @@ namespace HaemulBibim.Board
             int from = rules.Active.Tile;
             subwayRiding = true;
             subwayReports.Clear();
+            subwayFighting = false;
+            subwayAmbushed = SubwayAmbush != null && UnityEngine.Random.value < subwayAmbushChance;
             subwayUntil = NetworkManager.ServerTime.Time + subwayTimeoutSeconds;
             rules.Active.Tile = subwayDestination;
             SyncTile(rules.Active);
-            DepartSubwayRpc(subwayActor, from, subwayDestination, subwayTicket);
+            DepartSubwayRpc(subwayActor, from, subwayDestination, subwayTicket, subwayAmbushed);
         }
 
         [Rpc(SendTo.ClientsAndHost)]
-        private void DepartSubwayRpc(ulong actor, int from, int to, int ticket) => SubwayDeparted?.Invoke(actor, from, to, ticket);
+        private void DepartSubwayRpc(ulong actor, int from, int to, int ticket, bool ambushed)
+        {
+            IsSubwayAmbushed = ambushed;
+            IsSubwayResumed = false;
+            SubwayDeparted?.Invoke(actor, from, to, ticket);
+        }
+
+        /// <summary>화면에서 기차가 폭발했다.</summary>
+        public void ExplodeSubway(Vector3 at) => SubwayExploded?.Invoke(at);
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Everyone)]
         public void ReportSubwayDoneRpc(int ticket, RpcParams rpc = default)
@@ -106,12 +129,33 @@ namespace HaemulBibim.Board
         [Rpc(SendTo.ClientsAndHost)]
         private void CloseSubwayRpc() => SubwayClosed?.Invoke();
 
+        [Rpc(SendTo.ClientsAndHost)]
+        private void ResumeSubwayRpc() => IsSubwayResumed = true;
+
+        // 모두의 화면에서 폭발한 뒤에 싸움을 시작한다. 싸우는 동안에는 제한 시간이 흐르지 않는다.
+        private void StartSubwayFight()
+        {
+            subwayAmbushed = false;
+            subwayFighting = true;
+            subwayReports.Clear();
+            int ticket = subwayTicket;
+            SubwayAmbush(() =>
+            {
+                if (!subwayFighting || ticket != subwayTicket) return;
+                subwayFighting = false;
+                subwayUntil = NetworkManager.ServerTime.Time + subwayTimeoutSeconds;
+                ResumeSubwayRpc();
+            });
+        }
+
         private void TickSubway()
         {
             if (finishSubway == null) return;
 
             // 누가 나가서 이미 다음 차례로 넘어갔다.
             if (Phase.Value != BoardTurnPhase.MiniGame || ActiveClientId.Value != subwayActor) CloseSubway(false);
+            else if (subwayFighting) return;
+            else if (subwayRiding && subwayAmbushed && (NetworkManager.ServerTime.Time >= subwayUntil || EveryoneArrived())) StartSubwayFight();
             else if (NetworkManager.ServerTime.Time >= subwayUntil || (subwayRiding && EveryoneArrived())) CloseSubway(true);
         }
 
@@ -127,14 +171,15 @@ namespace HaemulBibim.Board
             Action finish = finishSubway;
             finishSubway = null;
             if (!subwayRiding) CloseSubwayRpc();
-            subwayRiding = false;
+            subwayRiding = subwayFighting = false;
             if (endTurn) finish();
         }
 
         private void ResetSubway()
         {
             finishSubway = null;
-            subwayRiding = false;
+            subwayRiding = subwayFighting = false;
+            IsSubwayResumed = true;
             SubwayClosed?.Invoke();
         }
     }

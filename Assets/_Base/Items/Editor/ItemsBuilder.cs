@@ -64,7 +64,9 @@ namespace HaemulBibim.Board.EditorTools
                 ("전공 서적", "지능 +3", 5, false, false),
                 ("바나나 껍질", "상대의 다음 이동이 절반이 된다", 20, true, false),
                 ("방패", "상대의 아이템을 한 번 막아 준다", 15, false, true),
-                ("도전장", "상대와 1대1! 이기면 +30만, 지면 -5만", 10, true, false)
+                ("도전장", "상대와 1대1! 이기면 +30만, 지면 -20만", 10, true, false),
+                ("콜택시", "원하는 특수 건물로 바로 간다", 25, false, false),
+                ("황금 주사위", "이번 주사위의 두 눈을 마음대로 정한다", 20, false, false)
             };
             var serialized = new SerializedObject(catalog);
             SerializedProperty items = serialized.FindProperty("items");
@@ -267,8 +269,8 @@ namespace HaemulBibim.Board.EditorTools
         private static void BuildShop(Transform canvas)
         {
             var (dim, card, timer, leave) = Window("Shop", canvas, new Vector2(1340f, 890f), "Bag", "백화점");
-            ItemSlotView[] shelf = Enumerable.Range(0, 12).Select(i =>
-                Slot($"Shelf_{(BoardItemType)i}", card, new Vector2(0f, 1f), new Vector2(116f + i % 4 * 184f, -226f - i / 4 * 188f), 140f, true)).ToArray();
+            ItemSlotView[] shelf = Enumerable.Range(0, 14).Select(i =>
+                Slot($"Shelf_{(BoardItemType)i}", card, new Vector2(0f, 1f), new Vector2(102f + i % 5 * 151f, -226f - i / 5 * 188f), 128f, true)).ToArray();
             Box("BagBack", card, new Vector2(0f, 0f), new Vector2(392f, 96f), new Vector2(712f, 148f), Cream);
             ItemSlotView[] bag = Enumerable.Range(0, 3).Select(i => Slot($"Mine_{i + 1}", card, new Vector2(0f, 0f), new Vector2(208f + i * 184f, 104f), 112f, true)).ToArray();
 

@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: Monster_Skin
+    second: {fileID: 2100000, guid: 071278ec35d37c04cb2a57ef7f15e846, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Ward_Ceil
     second: {fileID: 2100000, guid: 04d0ee46a5c18a141a7966b8eaad9f0b, type: 2}
   - first:

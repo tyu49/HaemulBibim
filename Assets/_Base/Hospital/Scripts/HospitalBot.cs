@@ -22,9 +22,9 @@ namespace HaemulBibim.Hospital
         private readonly List<Vector2> path = new(), trial = new(), spots = new();
         private readonly HashSet<int> known = new();
         private Vector2 position, goal;
-        private float repath, decide, stamina = HospitalRules.StaminaSeconds, hiddenFor, fear, seenAgo = 99f, waited, yaw;
+        private float nextTrap = 3f, repath, decide, stamina = HospitalRules.StaminaSeconds, hiddenFor, fear, seenAgo = 99f, waited, yaw;
         private int checking = -1;
-        private bool isSpent, wantsHide;
+        private bool isSpent, wantsHide, isHelping;
 
         public HospitalBot(HospitalRules rules, int seat, int seed)
         {
@@ -43,14 +43,15 @@ namespace HaemulBibim.Hospital
 
         public void Think(float dt)
         {
-            if (rules.IsOver || me.State != PersonState.Active) return;
+            if (rules.IsOver || me.State is PersonState.Held or PersonState.Escaped) return;
             decide -= dt;
             seenAgo += dt;
-            float speed = isMonster ? Hunt(dt) : Flee(dt);
+            isHelping = false;
+            float speed = isMonster ? Hunt(dt) : me.State == PersonState.Down ? Crawl() : Flee(dt);
             Walk(speed, dt);
             // 막혀서 밀려났거나 사물함을 드나들었으면 실제 위치에서 다시 시작한다.
             if ((position - me.Position).sqrMagnitude > 0.6f) position = me.Position;
-            rules.Report(seat, position, yaw, 0f, isMonster || Vector2.Distance(position, rules.Monster.Position) > 6f);
+            rules.Report(seat, position, yaw, 0f, isMonster || Vector2.Distance(position, rules.Monster.Position) > 6f, isHelping);
         }
 
         private bool Sees(Vector2 target, float range, float half) =>
@@ -60,7 +61,7 @@ namespace HaemulBibim.Hospital
 
         private void OnHeard(int who, Vector2 where, HospitalNoise what)
         {
-            if (who == seat || seenAgo < 1f || Vector2.Distance(where, position) > (what == HospitalNoise.Fuse ? 99f : HearRange)) return;
+            if (who == seat || seenAgo < 1f || Vector2.Distance(where, position) > (what is HospitalNoise.Fuse or HospitalNoise.Trapped ? 99f : what == HospitalNoise.Help ? HospitalRules.HelpHeard : HearRange)) return;
             goal = where;
             waited = 0f;
             decide = 4f;
@@ -74,7 +75,7 @@ namespace HaemulBibim.Hospital
             {
                 HospitalPerson person = rules.People[i];
                 float distance = Vector2.Distance(position, person.Position);
-                if (!rules.IsActive(i) || person.Locker >= 0 || person.SafeLeft > 1f || distance >= nearest || !Sees(person.Position, person.IsLit ? SightRange + 3f : 6.5f, distance < 2f ? 180f : 60f)) continue;
+                if (!rules.IsActive(i) || person.Locker >= 0 || person.SafeLeft > 1f || distance >= nearest || (person.SeenLeft <= 0f && !Sees(person.Position, person.IsLit ? SightRange + 3f : 6.5f, distance < 2f ? 180f : 60f))) continue;
                 nearest = distance;
                 prey = person;
             }
@@ -83,7 +84,7 @@ namespace HaemulBibim.Hospital
                 goal = prey.Position;
                 seenAgo = 0f;
                 checking = -1;
-                if (nearest < 3f && nearest > 1.2f && plan.CanWalk(position, goal)) rules.Lunge();
+                if (nearest < HospitalRules.SwingReach + 0.15f && plan.CanSee(position, goal) && random.NextDouble() < dt * 7f) rules.Swing();
                 return rules.MonsterSpeed;
             }
 
@@ -104,6 +105,9 @@ namespace HaemulBibim.Hospital
                 seenAgo = 9f;
                 decide = 1.2f;
             }
+            // 지나다니는 길목에 함정을 놓는다.
+            nextTrap -= dt;
+            if (nextTrap <= 0f && rules.TrapWait <= 0f && NearDoorway()) { rules.SetTrap(); nextTrap = 4f; }
             waited = Vector2.Distance(position, goal) < 0.6f ? waited + dt : 0f;
             if (decide <= 0f || waited > 0.9f)
             {
@@ -115,7 +119,47 @@ namespace HaemulBibim.Hospital
             return rules.MonsterSpeed;
         }
 
+        private bool NearDoorway()
+        {
+            foreach (Vector2 door in plan.Doorways) if (Vector2.Distance(door, position) < 0.9f) return true;
+            return false;
+        }
+
         // ---------- 사람 ----------
+
+        // 문이 열려 있으면 출구로, 아니면 친구 쪽으로 기어간다.
+        private float Crawl()
+        {
+            if (decide > 0f) return HospitalRules.CrawlSpeed;
+            decide = 1.5f;
+            float least = float.MaxValue;
+            for (int i = 0; i < rules.People.Count; i++)
+            {
+                if (!rules.IsActive(i) || rules.HasPower) continue;
+                float far = plan.FindPath(position, rules.People[i].Position, trial);
+                if (far < 0f || far >= least) continue;
+                least = far;
+                goal = rules.People[i].Position;
+            }
+            if (rules.HasPower) goal = NextPlace();
+            return HospitalRules.CrawlSpeed;
+        }
+
+        // 쓰러진 친구가 가깝고 괴물이 멀면 구하러 간다.
+        private int Friend()
+        {
+            int best = -1;
+            float least = rules.TimeLeft * 1.4f;
+            for (int i = 0; i < rules.People.Count; i++)
+            {
+                if (rules.People[i].State != PersonState.Down || Vector2.Distance(rules.People[i].Position, rules.Monster.Position) < 5.5f) continue;
+                float far = plan.FindPath(position, rules.People[i].Position, trial);
+                if (far >= least) continue;
+                least = far;
+                best = i;
+            }
+            return best;
+        }
 
         private float Flee(float dt)
         {
@@ -143,11 +187,16 @@ namespace HaemulBibim.Hospital
             spots.RemoveAll(spot => Vector2.Distance(position, spot) < 4.5f && plan.CanSee(position, spot) && !IsWaiting(spot));
 
             bool isAfraid = fear > 0.8f;
+            if (!isAfraid && rules.HelpTarget(seat) >= 0)
+            {
+                isHelping = true;
+                return 0f;
+            }
             if (decide <= 0f || (isAfraid && !wantsHide))
             {
                 decide = 0.6f;
                 wantsHide = isAfraid;
-                goal = isAfraid ? Refuge(monster.Position) : NextPlace();
+                goal = isAfraid ? Refuge(monster.Position) : Friend() is >= 0 and var friend ? rules.People[friend].Position : NextPlace();
             }
             if (isAfraid && !isNear && Vector2.Distance(position, goal) < 0.7f && HospitalRules.NearestLocker(plan, position) >= 0)
             {
@@ -224,7 +273,7 @@ namespace HaemulBibim.Hospital
         private void Walk(float speed, float dt)
         {
             if (speed <= 0f) return;
-            if (isMonster) speed = rules.SpeedLimit(seat);
+            speed = isMonster ? rules.SpeedLimit(seat) : Mathf.Min(speed, rules.SpeedLimit(seat));
             repath -= dt;
             if (repath <= 0f)
             {

@@ -46,10 +46,12 @@ namespace HaemulBibim.Board
         private ulong Me => items.NetworkManager.LocalClientId;
 
         private Canvas canvas;
+        private TaxiPanel taxi;
 
         private void Awake()
         {
             canvas = bar.GetComponentInParent<Canvas>(true);
+            taxi = TaxiPanel.Create(Board, useButton.image, detailName.font, () => items.CanUse(BoardItemType.Taxi, Me, Me), tile => items.UseTaxiRpc(tile));
             for (int i = 0; i < slots.Length; i++)
             {
                 int slot = i;
@@ -135,9 +137,15 @@ namespace HaemulBibim.Board
             if (selected < 0 || selected >= items.MyBag.Count) return;
             BoardItemType type = items.MyBag[selected];
             if (!items.CanUse(type, Me, target)) return;
-            items.UseRpc(selected, type, target);
+            if (type == BoardItemType.Taxi) OpenTaxi();
+            else items.UseRpc(selected, type, target);
             selected = -1;
             Refresh();
+        }
+
+        private void OpenTaxi()
+        {
+            if (items.TryGetPlayer(Me, out BoardTurnPlayer player)) taxi.Open(player.Tile);
         }
 
         private void ShowDetail(int slot)

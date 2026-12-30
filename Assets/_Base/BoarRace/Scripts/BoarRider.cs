@@ -6,7 +6,7 @@ namespace HaemulBibim.BoarRace
     [Flags]
     public enum BoarInput : byte { None = 0, Left = 1, Right = 2, Whip = 4 }
 
-    public enum BoarEvent : byte { Swing, Hit, Eat, Leap, Land, Finish }
+    public enum BoarEvent : byte { Swing, Hit, Eat, Leap, Land, Finish, Grab, Ride }
 
     /// <summary>한 마리의 지금 상태. 그대로 네트워크로 보낸다.</summary>
     public struct BoarState
@@ -19,6 +19,10 @@ namespace HaemulBibim.BoarRace
         /// <summary>비틀거리는, 다시 맞지 않는, 빨라진, 채찍을 쉬는 남은 틱</summary>
         public int Stun, Guard, Boost, Cooldown;
         public int LastFruit;
+        /// <summary>야생 멧돼지로 뛰어 옮겨 타는 데 남은 틱</summary>
+        public int Jump;
+        /// <summary>지금 타고 있거나 옮겨 타는 중인 야생 멧돼지. 처음 멧돼지면 -1</summary>
+        public int Wild;
         /// <summary>결승선을 넘은 시각(틱). 아직이면 -1</summary>
         public float FinishedAt;
 
@@ -31,14 +35,14 @@ namespace HaemulBibim.BoarRace
     /// </summary>
     public static class BoarRider
     {
-        public const int StunTicks = 42, GuardTicks = 100, BoostTicks = 55, CooldownTicks = 65;
+        public const int StunTicks = 42, GuardTicks = 100, BoostTicks = 55, CooldownTicks = 65, JumpTicks = 24, RideBoostTicks = 50;
         public const float BodyRadius = 0.45f, BoostSpeed = 6.5f;
         private const float SideMax = 9.5f, SideGain = 60f, SpeedGain = 13f, StunSpeed = 4.5f;
         private const float HazardReach = 0.95f, FruitReach = 1.1f, FruitRadius = 1.25f;
 
-        public static BoarState Start(float x) => new() { X = x, LastFruit = -1, FinishedAt = -1f };
+        public static BoarState Start(float x) => new() { X = x, LastFruit = -1, Wild = -1, FinishedAt = -1f };
 
-        public static void Step(ref BoarState state, BoarInput input, BoarCourse course, Action<BoarEvent, int> happened = null)
+        public static void Step(ref BoarState state, BoarInput input, BoarCourse course, BoarHerd herd, int seat, Action<BoarEvent, int> happened = null)
         {
             float before = state.S;
             state.Tick++;
@@ -47,7 +51,40 @@ namespace HaemulBibim.BoarRace
             if (state.Boost > 0) state.Boost--;
             if (state.Cooldown > 0) state.Cooldown--;
 
-            // 앞으로
+            if (state.Jump > 0) Cross(ref state, herd, happened);
+            else Gallop(ref state, input);
+
+            if (state.IsFinished) return;
+            foreach (float leap in BoarCourse.Leaps)
+            {
+                if (before < leap && state.S >= leap) happened?.Invoke(BoarEvent.Leap, 0);
+                if (before < leap + BoarCourse.LeapLength && state.S >= leap + BoarCourse.LeapLength) happened?.Invoke(BoarEvent.Land, 0);
+            }
+            if ((input & BoarInput.Whip) != 0 && CanSwing(state))
+            {
+                state.Cooldown = CooldownTicks;
+                int wild = herd.Find(state, seat);
+                if (wild < 0) happened?.Invoke(BoarEvent.Swing, 0);
+                else
+                {
+                    state.Wild = wild;
+                    state.Jump = JumpTicks;
+                    state.Guard = JumpTicks + 40;
+                    state.Boost = 0;
+                    happened?.Invoke(BoarEvent.Grab, wild);
+                }
+            }
+            Collide(ref state, course, happened);
+
+            if (state.S < BoarCourse.Length) return;
+            // 같은 틱에 들어와도 앞선 쪽을 가릴 수 있게 넘은 순간을 소수로 남긴다.
+            state.FinishedAt = state.Tick - (state.S - BoarCourse.Length) / Math.Max(0.01f, state.S - before);
+            happened?.Invoke(BoarEvent.Finish, 0);
+        }
+
+        /// <summary>앞으로 달리고 옆으로 꺾는다.</summary>
+        private static void Gallop(ref BoarState state, BoarInput input)
+        {
             float target = state.Stun > 0 ? StunSpeed : BoarCourse.SpeedAt(state.S) + state.Pull + (state.Boost > 0 ? BoostSpeed : 0f);
             if (state.IsFinished) target = 5f;
             float gain = (state.Boost > 0 && state.Speed < target ? SpeedGain * 3f : state.Speed > target ? SpeedGain * 1.4f : SpeedGain) * BoarCourse.Step;
@@ -66,27 +103,26 @@ namespace HaemulBibim.BoarRace
                 state.X = Clamp(state.X, -edge, edge);
                 state.SideSpeed = 0f;
             }
-
-            if (state.IsFinished) return;
-            foreach (float leap in BoarCourse.Leaps)
-            {
-                if (before < leap && state.S >= leap) happened?.Invoke(BoarEvent.Leap, 0);
-                if (before < leap + BoarCourse.LeapLength && state.S >= leap + BoarCourse.LeapLength) happened?.Invoke(BoarEvent.Land, 0);
-            }
-            if ((input & BoarInput.Whip) != 0 && CanSwing(state))
-            {
-                state.Cooldown = CooldownTicks;
-                happened?.Invoke(BoarEvent.Swing, 0);
-            }
-            Collide(ref state, course, happened);
-
-            if (state.S < BoarCourse.Length) return;
-            // 같은 틱에 들어와도 앞선 쪽을 가릴 수 있게 넘은 순간을 소수로 남긴다.
-            state.FinishedAt = state.Tick - (state.S - BoarCourse.Length) / Math.Max(0.01f, state.S - before);
-            happened?.Invoke(BoarEvent.Finish, 0);
         }
 
-        public static bool CanSwing(in BoarState state) => state.Cooldown == 0 && state.Stun == 0 && !state.IsFinished;
+        // 옮겨 타는 동안에는 내려앉을 때 야생 멧돼지가 있을 자리로 곧장 날아간다. 부딪히지도 맞지도 않는다.
+        private static void Cross(ref BoarState state, BoarHerd herd, Action<BoarEvent, int> happened)
+        {
+            WildBoar wild = herd[state.Wild];
+            float age = herd.AgeAt(state.Wild, state.Tick + state.Jump - 1);
+            float s = (wild.SAt(age) - state.S) / state.Jump, x = (wild.XAt(age) - state.X) / state.Jump;
+            state.S += s;
+            state.X += x;
+            state.Speed = s * BoarCourse.TicksPerSecond;
+            state.SideSpeed = x * BoarCourse.TicksPerSecond;
+            if (--state.Jump > 0) return;
+            state.Speed = BoarCourse.SpeedAt(state.S) + BoostSpeed;
+            state.SideSpeed = 0f;
+            state.Boost = RideBoostTicks;
+            happened?.Invoke(BoarEvent.Ride, state.Wild);
+        }
+
+        public static bool CanSwing(in BoarState state) => state.Cooldown == 0 && state.Stun == 0 && state.Jump == 0 && !state.IsFinished;
 
         private static void Collide(ref BoarState state, BoarCourse course, Action<BoarEvent, int> happened)
         {

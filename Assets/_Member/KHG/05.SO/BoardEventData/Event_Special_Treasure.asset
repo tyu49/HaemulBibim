@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0143e23bbe79c9c498062414356a8c19, type: 3}
+  m_Name: Event_Special_Treasure
+  m_EditorClassIdentifier: Assembly-CSharp::BoardEventSO
+  eventName: "\uBCF4\uBB3C\uCC3E\uAE30"
+  description: "\uC218\uC0C1\uD55C \uB545\uC744 \uD30C \uBCF4\uB2C8 \uBCF4\uBB3C \uC0C1\uC790\uAC00 \uB098\uC654\uC2B5\uB2C8\uB2E4.\n\uBB34\uC791\uC704 \uC544\uC774\uD15C 1\uAC1C \uD68D\uB4DD"
+  eventImage: {fileID: 21300000, guid: 7c1b5d0e4a2f4c6f9e3a8d5b16f20ab1, type: 3}
+  eventType: {fileID: 11400000, guid: 14b51d7f8f2b49c992187530c9be64a3, type: 2}
+  amount: 1
+  statType: 0
+  lifeEffect: 75
+  durationTurns: 0
+  secondaryAmount: 0
+  threshold: 0
+  repeatAmount: 0
